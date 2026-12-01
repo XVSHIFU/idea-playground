@@ -1,0 +1,21 @@
+{
+  "id": "paws-pigment",
+  "name": "画笔生喵 · 水彩画室",
+  "category": "视觉与交互",
+  "description": "蘸水彩在纸上涂画，让自己画下的笔触变成一只小猫。",
+  "hint": "选一种颜色，在画纸上画下第一笔。",
+  "label": "水彩 · 小猫",
+  "color": "#efe2d2",
+  "directory": "../paws-pigment",
+  "port": 4369,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "publicDirectories": [],
+  "identity": "画笔生喵 · 水彩画室",
+  "enabled": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "desert-oasis",
+  "name": "沙漠绿洲",
+  "category": "场景与漫游",
+  "description": "在三维沙漠谷地里探索水源，切换到漫游视角观察绿洲。",
+  "hint": "按 V 切换漫游视角，或点击右上角的视角按钮。",
+  "label": "沙漠 · 自由漫游",
+  "color": "#e8cfaa",
+  "directory": "../desert-oasis",
+  "port": 4368,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "publicDirectories": [],
+  "identity": "沙漠绿洲",
+  "enabled": true
+}

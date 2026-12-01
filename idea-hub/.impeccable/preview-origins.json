@@ -520,5 +520,23 @@
     "origin": "http://127.0.0.1:4173/idea-playground/projects/shiokaze-line/index.html",
     "captured": "2026-11-24T10:15:08.483Z",
     "description": "Actual screenshot of the built project in Chromium, scaled and cropped to the project-card size."
+  },
+  {
+    "file": "oasis-journal.png",
+    "origin": "http://127.0.0.1:41541/idea-playground/projects/oasis-journal/index.html",
+    "captured": "2026-12-01T10:36:59.125Z",
+    "description": "Actual opening view captured in Chromium and resized to a 480-pixel-wide project-card preview."
+  },
+  {
+    "file": "desert-oasis.png",
+    "origin": "http://127.0.0.1:41541/idea-playground/projects/desert-oasis/index.html",
+    "captured": "2026-12-01T10:37:18.770Z",
+    "description": "Actual opening view captured in Chromium and resized to a 480-pixel-wide project-card preview."
+  },
+  {
+    "file": "paws-pigment.png",
+    "origin": "http://127.0.0.1:41541/idea-playground/projects/paws-pigment/index.html",
+    "captured": "2026-12-01T10:37:21.733Z",
+    "description": "Actual opening view captured in Chromium and resized to a 480-pixel-wide project-card preview."
   }
 ]

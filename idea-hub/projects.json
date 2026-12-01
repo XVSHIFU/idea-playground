@@ -2022,5 +2022,69 @@
     "publicDirectories": [],
     "identity": "鹈鹕骑自行车 - SVG 2D 动画",
     "enabled": true
+  },
+  {
+    "id": "oasis-journal",
+    "name": "绿洲手记 · Oasis Journal",
+    "category": "游戏与模拟",
+    "description": "在沙丘中开凿泉眼、引水灌溉，看青草、野花和树林回到荒漠。",
+    "hint": "点击「走进荒漠」，用左键使用工具，右键拖动旋转视角。",
+    "label": "生态模拟 · 引水",
+    "color": "#e3d8b5",
+    "directory": "../oasis-journal",
+    "port": 4367,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html",
+      "THREE-LICENSE.txt"
+    ],
+    "publicDirectories": [],
+    "identity": "绿洲手记 · Oasis Journal",
+    "enabled": true
+  },
+  {
+    "id": "desert-oasis",
+    "name": "沙漠绿洲",
+    "category": "场景与漫游",
+    "description": "在三维沙漠谷地里探索水源，切换到漫游视角观察绿洲。",
+    "hint": "按 V 切换漫游视角，或点击右上角的视角按钮。",
+    "label": "沙漠 · 自由漫游",
+    "color": "#e8cfaa",
+    "directory": "../desert-oasis",
+    "port": 4368,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "publicDirectories": [],
+    "identity": "沙漠绿洲",
+    "enabled": true
+  },
+  {
+    "id": "paws-pigment",
+    "name": "画笔生喵 · 水彩画室",
+    "category": "视觉与交互",
+    "description": "蘸水彩在纸上涂画，让自己画下的笔触变成一只小猫。",
+    "hint": "选一种颜色，在画纸上画下第一笔。",
+    "label": "水彩 · 小猫",
+    "color": "#efe2d2",
+    "directory": "../paws-pigment",
+    "port": 4369,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "publicDirectories": [],
+    "identity": "画笔生喵 · 水彩画室",
+    "enabled": true
   }
 ]

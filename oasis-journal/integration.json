@@ -1,0 +1,22 @@
+{
+  "id": "oasis-journal",
+  "name": "绿洲手记 · Oasis Journal",
+  "category": "游戏与模拟",
+  "description": "在沙丘中开凿泉眼、引水灌溉，看青草、野花和树林回到荒漠。",
+  "hint": "点击「走进荒漠」，用左键使用工具，右键拖动旋转视角。",
+  "label": "生态模拟 · 引水",
+  "color": "#e3d8b5",
+  "directory": "../oasis-journal",
+  "port": 4367,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "THREE-LICENSE.txt"
+  ],
+  "publicDirectories": [],
+  "identity": "绿洲手记 · Oasis Journal",
+  "enabled": true
+}
