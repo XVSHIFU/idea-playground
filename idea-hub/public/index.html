@@ -1,33 +1,205 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f5f6f8"><title>小创意游乐场</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffefa">
+  <title>小创意游乐场</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer></script>
 </head>
-<body>
+<body id="top">
   <a class="skip" href="#collection">跳到作品</a>
-  <div class="shell">
-    <aside class="sidebar">
-      <a class="brand" href="./" aria-label="小创意游乐场首页"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h13v24H5zM22 8h13v24H22z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M18 8 8 13v24l10-5M22 8l10 5v24l-10-5" fill="currentColor"/></svg><span>小创意<br>游乐场<span class="brand-en">IDEA PLAYGROUND</span></span></a>
-      <p class="nav-title">找点什么玩</p>
-      <nav id="categories" aria-label="作品分类">
-        <button class="category active" data-category="全部" aria-pressed="true"><span>全部作品</span><span class="count">—</span></button>
-      </nav>
-      <div class="sidebar-note"><span class="small-dot"></span><p>让想法变成<br>可以玩的东西。</p></div>
-    </aside>
-    <main>
-      <header class="topbar"><span>好奇心的自由活动时间</span><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="找一个小创意" aria-label="搜索作品" autocomplete="off"></label></header>
-      <section class="intro" aria-labelledby="intro-title"><div><h1 id="intro-title">今天，玩点<span>不一样的。</span></h1><p>养一只链接里的生物，走进会遗忘的城，<br class="desktop-break">或者，去另一个世界待一会儿。</p></div><a id="random" class="random" href="#collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3M17 14l4 4-4 4M3 18h3c2 0 3-2 4-4m4-4c1-2 2-4 4-4h3M17 2l4 4-4 4"/></svg>帮我挑一个</a></section>
-      <section class="spotlight" aria-labelledby="spotlight-title">
-        <div class="spotlight-copy"><h2 id="spotlight-title">把一只生命，<br>装进一条链接。</h2><p>有的害羞，有的亲近。<br>移动指针，认识你的第一只链接生物。</p><a class="spotlight-link" href="./open/link-creatures" target="_blank" rel="noopener">去认识它<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
-        <a class="spotlight-image" href="./open/link-creatures" target="_blank" rel="noopener" aria-label="进入链接生物"><img src="./previews/link-creatures.png" alt="链接生物的实际游玩画面" fetchpriority="high"><span class="image-caption">链接生物 · 每条链接，都是一颗种子</span></a>
-      </section>
-      <section id="collection" aria-labelledby="collection-title"><div class="collection-heading"><h2 id="collection-title">随便逛逛<span id="result-count"></span></h2><span class="open-note">作品在新标签页打开</span></div><p id="status" role="status">正在打开作品目录…</p><div id="projects" class="projects"></div><div id="empty" class="empty" hidden><h3>还没有找到这个小创意。</h3><p>换个词试试，或者回到全部作品。</p><button id="clear" class="clear-button">查看全部作品</button></div><button id="retry" class="clear-button" hidden>重新加载</button></section>
-      <footer><span>小创意游乐场</span><span>不必有目的，玩一会儿就好。</span><a href="#intro-title">回到上面</a></footer>
-    </main>
-  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M20.6 5.6a5.4 5.4 0 0 0-7.7 0l-.9.9-.9-.9a5.45 5.45 0 1 0-7.7 7.7l8.6 8 8.6-8a5.4 5.4 0 0 0 0-7.7Z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="all" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></symbol>
+    <symbol id="game" viewBox="0 0 24 24"><path d="M6 5q-3 0-4 8T6 19l3-3h6l3 3q5 2 4-6T18 5H6Z"/><path d="M6 10.5h4m-2 2v-4m7 3h.1M18 9h.1"/></symbol>
+    <symbol id="scene" viewBox="0 0 24 24"><path d="m1.5 19 7.2-12L16 19H1.5Zm11-6 3-4L22 19h-7"/><circle cx="17.5" cy="4.5" r="2"/></symbol>
+    <symbol id="story" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Zm9-2v6m-3-3h6"/></symbol>
+    <symbol id="experiment" viewBox="0 0 24 24"><path d="M8 3h8m-7 0v6l-6 9q-1 3 2 3h14q3 0 2-3l-6-9V3M7 13h10"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
+  </svg>
+
+  <header class="wrap masthead">
+    <a class="brand" href="./"><img src="./favicon.svg" width="46" height="42" alt="">小创意游乐场</a>
+    <nav id="views" aria-label="游乐场">
+      <button data-view="discover" aria-pressed="true">
+        <svg class="icon" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>发现
+      </button>
+      <button data-view="favorites" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg>我的收藏</button>
+      <button data-view="recent" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>最近玩过</button>
+    </nav>
+    <label class="search">
+      <svg class="icon" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+      <input id="search" type="search" placeholder="搜索作品" aria-label="搜索作品" autocomplete="off" aria-keyshortcuts="/">
+      <kbd>/</kbd>
+    </label>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="intro-title">
+      <div class="intro">
+        <h2 id="summary" hidden></h2>
+        <h1 id="intro-title">今天，玩点<span>不一样的<svg viewBox="0 0 190 18" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffd03d" d="M2 12Q78-4 187 5L184 14Q90 8 3 18Z"/></svg></span>。</h1>
+        <p>不必有目的，玩一会儿就好。</p>
+        <a id="random" href="#collection">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <g transform="rotate(-14 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.2" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></g>
+          </svg>随机玩一个
+        </a>
+        <svg class="doodle" viewBox="0 0 105 55" aria-hidden="true">
+          <path d="M101 4C85 53 40 48 50 23C60 2 93 51 7 39m9-9L5 39l9 12"/>
+        </svg>
+      </div>
+      <svg class="park" viewBox="0 0 740 284" aria-hidden="true" fill="none" stroke="#1a2035" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <path id="shine" fill="#ffcf36" d="M0-16Q3-3 13 0Q3 2 0 15Q-2 3-13 0Q-3-3 0-16Z"/>
+          <path id="cloud" fill="#fffefa" stroke="none" d="M0 0q2-25 30-22c12-47 85-47 94 2q31-11 37 20Z"/>
+          <path id="rail" d="M-65 328C85 307 140 170 313 179S550 360 802 120"/>
+          <g id="cabin" stroke-width="2.4">
+            <path d="M0 0v12"/>
+            <rect x="-15" y="9" width="30" height="25" rx="9" fill="currentColor"/>
+            <path d="M-15 23v-6q0-8 9-8H6q9 0 9 8v6Z" fill="#fffcf1"/>
+            <path d="M0 9v14"/>
+            <circle r="3.8" fill="#fff"/>
+          </g>
+          <g id="wheel">
+            <circle r="12" fill="#22283c"/>
+            <circle r="5" fill="#ffedbb" stroke="none"/>
+          </g>
+        </defs>
+        <!-- The sky and the hills behind the rides -->
+        <g class="clouds">
+          <use href="#cloud" transform="translate(-86 167) scale(1.2)"/>
+          <use href="#cloud" transform="translate(292 120) scale(.91)"/>
+          <use href="#cloud" transform="translate(581 94) scale(1.3)"/>
+          <use href="#cloud" transform="translate(15 47) scale(.46)"/>
+        </g>
+        <path fill="#fffefa" stroke="none" d="M-600 284q30-38 65-26 23-39 70-4 43-3 53 30H-160q5-41 66-29 31-80 110-31 16-33 81-23 11-93 155-30 87-20 167 38 60-48 155 11 16-71 78-59 10-57 88-46v169Z"/>
+        <path fill="#99dccc" stroke="none" d="M-55 284q186-58 277-35c59-90 147-99 241-35q79-92 183-17 70-56 105-51v146Z"/>
+        <path d="M371 26q7-6 14 4 3-10 13-10m31 20q6-3 10 3 4-7 11-6"/>
+        <use class="glint" href="#shine" x="64" y="100"/>
+        <use href="#shine" x="705" y="50"/>
+        <circle cx="365" cy="154" r="5.5" fill="#ff8264"/>
+        <circle cx="116" cy="47" r="4" fill="#fff"/>
+
+        <!-- Ferris wheel with upright gondolas -->
+        <g transform="translate(543 129)">
+          <path fill="#fffaf0" d="m-5 0-65 150h17L0 16l53 134h17L5 0Z"/>
+          <g class="rotor" stroke-width="2.2">
+            <circle r="101" stroke-width="4"/>
+            <circle r="87"/>
+            <path d="M-101 0h202M0-101v202M-71-71 71 71M-71 71 71-71M-38-80 38 80M-80-38 80 38M-80 38 80-38M-38 80 38-80"/>
+            <circle r="39" stroke-width="3"/>
+            <g transform="translate(0 -101)"><use class="swing" href="#cabin" color="#ff7556"/></g>
+            <g transform="translate(71 -71)"><use class="swing" href="#cabin" color="#ffcf36"/></g>
+            <g transform="translate(101 0)"><use class="swing" href="#cabin" color="#546ffc"/></g>
+            <g transform="translate(71 71)"><use class="swing" href="#cabin" color="#ff7556"/></g>
+            <g transform="translate(0 101)"><use class="swing" href="#cabin" color="#ffcf36"/></g>
+            <g transform="translate(-71 71)"><use class="swing" href="#cabin" color="#546ffc"/></g>
+            <g transform="translate(-101 0)"><use class="swing" href="#cabin" color="#ff7556"/></g>
+            <g transform="translate(-71 -71)"><use class="swing" href="#cabin" color="#ffcf36"/></g>
+          </g>
+          <circle r="21" fill="#ffcf36"/>
+          <path d="M-8-5v4M8-5v4M-5 6q5 6 10 0" stroke-width="3.5"/>
+        </g>
+        <!-- Marquee and trees -->
+        <g transform="translate(675 167)" stroke-width="2.6">
+          <path d="M0 5v-62m0 1 34 11L0-35Z" fill="#ff7053"/>
+          <path fill="#fffefa" d="M-64 47Q-19 31 0-14 19 31 64 47V130H-64Z"/>
+          <path fill="#ff7258" d="M-64 47Q-19 31 0-14-6 25-38 47v65h-26Zm51 0Q0 11 0-14 0 11 13 47v65h-26Zm51 0Q6 25 0-14 19 31 64 47v65H38Z"/>
+          <path d="M-64 47H64"/>
+        </g>
+        <path fill="#70cfa3" d="M36 286q-8-35 25-38-10-38 42-36 3-35 47-35 51 0 48 53 52-19 73 23l75-12q-4-49 44-47 23-45 65-9 37-60 74-2 27-11 38 22 53-35 78 23l103 9v58Z"/>
+        <path fill="#bce873" d="M-37 290q0-26 28-25 4-38 52-24 5-52 55-37 32 12 25 43 48-16 55 28l176-16q12-48 58-26 9-34 48-21 30-41 59-11 19-20 49 8 16-51 67-34 28 11 26 46l94-8v83Z"/>
+        <path d="m65 236 3-7m7 10 6-6m407-12 3-7m8 12 7-5m99-22 1-8m7 12 6-8"/>
+        <!-- Rails and trestles -->
+        <path d="m130 244 61 59m-20-20 78-74 89 92m-73-8 72-80 60 81m290-49 66 57" stroke-width="13"/>
+        <path d="m130 244 61 59m-20-20 78-74 89 92m-73-8 72-80 60 81m290-49 66 57" stroke-width="7" stroke="#fff6dd"/>
+        <path fill="#fff6dd" d="M124 241h14v56h-14zm109-42h15v94h-15zm98-2h15v94h-15zm87 24h15v76h-15zm130 30h15v44h-15zm120-26h15v72h-15Z"/>
+        <g transform="translate(0 10)">
+          <use href="#rail" stroke-width="23"/>
+          <use href="#rail" stroke="#fff6db" stroke-width="18"/>
+          <use href="#rail" stroke-dasharray="3 13" stroke-width="16" stroke-linecap="butt"/>
+          <use href="#rail" stroke-width="11" y="-9"/>
+          <use href="#rail" stroke="#ff9e41" stroke-width="5.5" y="-9"/>
+        </g>
+        <!-- Coaster car and passengers -->
+        <g transform="translate(229 188) rotate(-15)" stroke-width="3.6">
+          <use href="#wheel" x="-75" y="-6"/>
+          <use href="#wheel" x="68" y="-4"/>
+          <g class="riders">
+            <path fill="#ef533b" d="M-97-21v-41q0-18 18-18H81q17 0 15 15L83-20Z"/>
+            <!-- A little star -->
+            <g transform="translate(62 -89) rotate(18)">
+              <path fill="#ffda3f" d="M-10-27Q0-53 10-27L15-17 32-15Q54-13 36 3L24 12 28 30Q31 49 10 36L0 30-16 39Q-35 48-28 25L-25 12-39 0Q-53-14-32-16L-15-17Z"/>
+              <path d="m-13-4 6 3-6 3m26-6-6 3 6 3M-6 7q7 10 13 0"/>
+            </g>
+            <!-- Rabbit -->
+            <g transform="translate(-5 -92) rotate(9)">
+              <path fill="#fffcf3" d="M-42 32c-13-19-6-44 15-57-22-46 5-60 19-9l2 3h10c0-62 37-56 22 5q28 16 19 52l-7 25-65 1Z"/>
+              <path d="M-24-52l4 12m34-4 2-13" stroke="#ff9f88" stroke-width="6"/>
+              <path d="M-24-4v5M5-5v5" stroke-width="6"/>
+              <path d="M-17 8q6 12 14 0" fill="#ff8063"/>
+              <path d="M-33 9h5m37-1h6" stroke="#ff997e" stroke-width="6"/>
+              <path fill="#fffcf3" d="M28 22q22-26 29-12t-19 30"/>
+            </g>
+            <!-- Blue park mascot -->
+            <g transform="translate(-75 -89) rotate(2)">
+              <path fill="#4362fa" d="M-43 23q-7-32 11-46-5-33 19-9 12-3 24 0 20-27 19 6 20 17 11 55l-67 7Z"/>
+              <path d="M-23-8v7M3-8v7" stroke="#fff" stroke-width="7"/>
+              <path d="M-17 7q7 10 15 0" stroke="#fff" stroke-width="4.5"/>
+            </g>
+            <path fill="#ff6b50" d="M-96-65h188q11 0 6 13L83-14H-82q-34 0-36-31-1-20 22-20Z"/>
+            <path d="M-115-53H97L92-42h-207" fill="#ffda48"/>
+            <path fill="#fffaf0" d="M-100-60q-17 2-17 16t18 15q14 0 14-14t-15-17Z"/>
+            <path fill="#ffe347" d="M-17-59H9l-11 14h17L-13-21l7-16h-18Z"/>
+            <path d="M-75-27h25m102-1h18"/>
+            <path fill="#4262fa" d="M-64-62c-3-13 24-15 23-2q0 10-12 10t-11-8Z"/>
+            <path fill="#fffaf0" d="M-32-64q0-9 12-9t11 10q0 9-11 9t-12-10Z"/>
+          </g>
+          <path d="M119-71h30M112-51h23m-287-34h13m0-23 12 9"/>
+        </g>
+        <use href="#shine" transform="translate(350 49) scale(.72)"/>
+        <path fill="#80d49b" d="M585 317q-9-49 38-45 4-54 61-39 14-55 73-37v121Z"/>
+        <path fill="#bee576" d="M644 304q0-32 40-33 0-26 35-25 5-22 39-21v79Z"/>
+        <path d="m79 281 9-5m-26 1 3-6m649-2 1-7m9 10 6-6"/>
+      </svg>
+    </section>
+
+    <section id="collection" aria-label="作品目录">
+      <div class="tools">
+        <nav id="categories" aria-label="作品分类"></nav>
+        <label class="sort">
+          <svg class="icon" aria-hidden="true"><path d="M3 6h10M3 12h8M3 18h5M18 4v16m-4-4 4 4 4-4"/></svg>
+          <select id="sort" aria-label="排列作品">
+            <option value="curated">精选排序</option>
+            <option value="latest">最近收录</option>
+            <option value="oldest">最早收录</option>
+          </select>
+          <svg class="icon" aria-hidden="true"><use href="#chevron"/></svg>
+        </label>
+      </div>
+      <p id="status" role="status">正在打开作品目录…</p>
+      <div id="result-count" role="status" class="sr"></div>
+      <div id="projects"></div>
+      <div id="empty" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#spark"/></svg>
+        <h2>还没有找到这个小创意。</h2>
+        <p>换个词试试，或者回到全部作品。</p>
+        <button id="clear">查看全部作品</button>
+      </div>
+      <button id="retry" hidden>重新加载</button>
+    </section>
+    <footer>
+      <span>小创意游乐场</span>
+      <a href="#top">回到顶部 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
+    </footer>
+  </main>
   <noscript>请启用 JavaScript 查看作品目录。你也可以直接<a href="./open/link-creatures">进入链接生物</a>。</noscript>
 </body>
 </html>
