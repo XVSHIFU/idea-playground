@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#253e45">
+<title>松间听澜 · 云水庭园</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='%23a13828'/%3E%3Cpath d='M16 22v22h32V22M32 11v33' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="./ink.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/utils/":"./vendor/"}}</script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16.5 9.5l5 5m0-5l-5 5"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M18.8 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3.4 9a8.9 8.9 0 1 1 .3 7M3.3 4v5h5"/><path d="M8 14.5l3-4.5 2 2.8 1.5-1.5 2 3.2"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="restore" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5m-16 0h5v5"/></symbol>
+<symbol id="am" viewBox="0 0 24 24"><path d="M1 15h22M5 18h12M9 21h12M6 15a6 6 0 1 1 12 0M12 2v3m-8.5.5L6 8m14.5-2.5L18 8"/></symbol>
+<symbol id="pm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12l2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="dusk" viewBox="0 0 24 24"><path d="M2 17h20M5 20h14M6 16a6 6 0 0 1 12 0M2 11l2 1m18-1l-2 1M12 1v6M9 4l3 3 3-3"/></symbol>
+<symbol id="night" viewBox="0 0 24 24"><path d="M19.5 15A9 9 0 0 1 9 3.3 9.1 9.1 0 1 0 19.5 15Z"/><path d="M17 3v6m-3-3h6m1 4v2m-1-1h2"/></symbol>
+<symbol id="journal" viewBox="0 0 24 24"><path d="M5 3h13a2 2 0 0 1 2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v18M2 8h3m-3 8h3m6-9h5m-5 3h3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="drag" viewBox="0 0 24 24"><path d="M9 14V6a1.5 1.5 0 0 1 3 0v6-2a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2-.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-1q-3 0-5-2l-4-5a1.6 1.6 0 0 1 2-2l2 1M5 8a5.8 5.8 0 1 1 11-3"/></symbol>
+</defs></svg>
+<main>
+<canvas id="view" tabindex="0" aria-label="松间听澜三维庭园。拖动旋转，滚轮或双指缩放，点选景物。也可在拾景笺中选择景物。"></canvas>
+<div class="shade"></div>
+<header class="brand"><h1>松间听澜</h1><span>山水</span></header>
+<nav class="actions" aria-label="观景工具">
+<button id="sound" class="circle" title="开启环境声" aria-label="开启环境声" aria-pressed="false"><svg><use href="#muted"/></svg></button>
+<button id="home" class="circle" title="回到初始视角" aria-label="回到初始视角"><svg><use href="#reset"/></svg></button>
+<button id="full" class="circle" title="沉浸观景" aria-label="沉浸观景"><svg><use href="#expand"/></svg></button>
+</nav>
+<div id="hint" aria-hidden="true"></div>
+<div id="verse" role="status"></div>
+<div class="tools">
+<button id="book" class="glass" aria-haspopup="dialog"><svg><use href="#journal"/></svg><span>拾景笺</span><small id="count">0 / 6</small></button>
+<nav class="times glass" aria-label="时辰">
+<button data-time="0" aria-pressed="true"><svg><use href="#am"/></svg>晨雾</button>
+<button data-time="1" aria-pressed="false"><svg><use href="#pm"/></svg>晴昼</button>
+<button data-time="2" aria-pressed="false"><svg><use href="#dusk"/></svg>暮霞</button>
+<button data-time="3" aria-pressed="false"><svg><use href="#night"/></svg>月夜</button>
+</nav>
+<div class="guide"><svg><use href="#drag"/></svg><span>拖动环看　滚轮缩放　点景互动</span></div>
+</div>
+<dialog id="album" aria-labelledby="albumTitle">
+<div class="albumTop"><h2 id="albumTitle">拾景笺</h2><button class="circle" id="close" aria-label="收起拾景笺"><svg><use href="#close"/></svg></button></div>
+<p id="directions">点选一处景物，或回到庭园里自己寻访。</p>
+<div id="pages"></div>
+</dialog>
+<div id="load"><strong>松间听澜</strong><i></i><span>云水渐开</span></div>
+</main>
+<script type="module" src="./start.js"></script>
+</body>
+</html>

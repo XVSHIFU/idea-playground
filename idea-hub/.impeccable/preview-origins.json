@@ -538,5 +538,11 @@
     "origin": "http://127.0.0.1:41541/idea-playground/projects/paws-pigment/index.html",
     "captured": "2026-12-01T10:37:21.733Z",
     "description": "Actual opening view captured in Chromium and resized to a 480-pixel-wide project-card preview."
+  },
+  {
+    "file": "songjian-tinglan.png",
+    "origin": "http://127.0.0.1:40469/idea-playground/projects/songjian-tinglan/index.html",
+    "captured": "2026-12-12T12:35:37.242Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
   }
 ]
