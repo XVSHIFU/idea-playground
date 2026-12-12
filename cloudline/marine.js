@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { tideMirror } from './tidal.js';
+import { cloudOcclusion, cloudShade, makeCloudBanks, sunbreaks } from './atmosphere.js';
 
 const TAU = Math.PI * 2;
 function randomSource(seed) {
@@ -192,7 +194,7 @@ const skyFragment = `
   varying vec3 ray;
   uniform vec3 zenith, horizon, cloudLight, cloudShade, direction, glow;
   uniform sampler2D cloudMap, tile;
-  uniform float clock, night, gold, rain, mist;
+  uniform float clock, night, gold, rain, mist, windTime;
   void main(){
     vec3 d=normalize(ray);
     float up=max(0.,d.y);
@@ -202,20 +204,38 @@ const skyFragment = `
     vec3 c=mix(horizon,zenith,1.-exp(-up*3.8));
     c=mix(c,glow,halo*(.21+.18*gold)*(1.-rain*.8));
     c+=glow*pow(sa,100.)*(.12-.05*gold)*(1.-rain*.9);
-    vec2 st=uv+vec2(clock*.00043,0.);
+    vec2 st=uv+vec2(windTime*.00056,0.);
+    // A high, more distant shelf with its own drift. Lower clouds exhibit parallax.
+    st.x+=dot(cameraPosition.xz,vec2(-d.z,d.x))*.000102;
+    st.y+=cameraPosition.y*.00078;
     // Do not let the panorama seam change mip level.
     float lod=max(0.,log2(max(length(dFdx(d)),length(dFdy(d)))*485.));
     vec2 n=textureLod(tile,st*vec2(9.,1.5),lod).ba-.5;
     vec2 fine=textureLod(tile,st*vec2(38.,6.33),lod).ba-.5;
     st+=(n*.049+fine*.015)*vec2(.27,.92);
     vec2 layers=textureLod(cloudMap,st,lod).rg;
+    vec2 upper=textureLod(cloudMap,vec2(uv.x+.33+windTime*.00027,uv.y*1.16+.009)+n*vec2(.037,.12)+fine*.024,lod+1.4).rg;
+    float curl=clamp(upper.x/max(.001,upper.y),0.,1.);
+    c=mix(c,mix(cloudShade,cloudLight,.45+.51*curl),upper.g*(.184+.23*n.y)*smoothstep(.06,.2,up)*(1.-smoothstep(.49,.84,up))*(1.-.61*night));
     float opacity=layers.g*smoothstep(.001,.085,up)*(1.-smoothstep(.62,1.,up));
+    // Leave a break in the moving clouds over the eastern snow peak.
+    opacity*=1.-.88*smoothstep(.902,.991,dot(d,normalize(vec3(1.,.292,.141))))*(1.-rain*.65);
     float edge=clamp(layers.r/(layers.g+.001)+.27*n.x+.14*fine.y,0.,1.);
-    vec3 cloud=mix(cloudShade,cloudLight,smoothstep(.17,.82,edge));
+    vec3 cloud=mix(cloudShade,cloudLight,smoothstep(.19,.9,edge));
+    float rim=1.-textureLod(cloudMap,st+vec2(.00065,.0075),lod+1.).g;
+    cloud+=glow*rim*(.18+.22*halo)*(1.-rain)*(1.-night);
     cloud+=glow*halo*(.023+.091*edge+.046*gold)*(1.-rain*.85);
     float streak=smoothstep(.49,.83,textureLod(tile,vec2(uv.x*3.+clock*.00073,up*1.6),lod).b);
     c=mix(c,cloudLight,streak*.23*smoothstep(.13,.6,up)*(1.-up));
     c=mix(c,cloud,opacity*(1.-.49*night)*(1.-pow(sa,9.)*gold*.44));
+    // Angular gaps interrupt the cone of light. Shafts fan from the solar disc.
+    vec3 east=normalize(cross(vec3(0.,1.,0.),direction));
+    vec3 below=cross(east,direction);
+    vec2 delta=vec2(dot(d,east),dot(d,below));
+    float a=atan(delta.x,delta.y);
+    float bands=textureLod(tile,vec2(.17*a+windTime*.0078,.65+windTime*.0013),1.).a;
+    float shafts=smoothstep(.42,.77,bands)*smoothstep(.05,.17,delta.y)*pow(sa,2.7);
+    c+=glow*shafts*(.094+.074*gold)*(1.-night)*(1.-rain*.9)*(1.-opacity*.73);
     if(night>.01){
       float stars=textureLod(cloudMap,uv,lod*.67).b;
       float blink=.74+.26*sin(clock*1.7+n.x*33.+uv.y*12.);
@@ -236,6 +256,8 @@ const skyFragment = `
 
 const seaVertex = `
   uniform float clock;
+  uniform mat4 shoreProjection;
+  varying vec3 mirrorCoord;
   varying vec3 world;
   void main(){
     vec2 p=position.xy;
@@ -246,11 +268,18 @@ const seaVertex = `
        +sin(dot(xz,vec2(-.595,.32))+clock*1.42)*.062
        +sin(dot(xz,vec2(-.12,1.38))-clock*1.86)*.035;
     world=vec3(xz.x,roll*(1.-smoothstep(38.,128.,length(cameraPosition.xz-xz))),xz.y);
+    vec4 q=shoreProjection*vec4(xz.x,0.,xz.y,1.);
+    mirrorCoord=vec3(q.xy,q.w);
     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
   }
 `;
 const seaFragment = `
-  uniform sampler2D tile;
+  uniform sampler2D tile, shoreMap,cloudMap;
+  uniform float windTime,daylight;
+  uniform vec4 shafts[10];
+  uniform vec3 cloudLight,cloudShade;
+  ${cloudOcclusion}
+  varying vec3 mirrorCoord;
   uniform vec3 seaDeep, seaLight, horizon, glow, direction;
   uniform float clock, gold, night, rain, mist;
   uniform vec2 islands[6];
@@ -278,6 +307,7 @@ const seaFragment = `
     float gap=max(0.,sqrt(depth)-31.);
     float shallows=1.-smoothstep(1.,28.,gap);
     float clouds=smoothstep(.14,.9,drift.x);
+    float shadow=coverAt(world,direction,tile,windTime)*daylight;
     float ripple=slope.x*.33+slope.y*.95;
     float hue=clamp(.135+clouds*.56+.15*drift.y+.15*swell.b+ripple*.65,0.,1.);
     vec3 c=mix(seaDeep,seaLight,hue);
@@ -289,6 +319,37 @@ const seaFragment = `
     c*=1.-shore*(.22+.14*bank+.23*ripple);
     float fresnel=pow(1.-clamp(dot(normal,eye),0.,1.),4.);
     c=mix(c,horizon,.37*fresnel+.1*smoothstep(0.,128.,d));
+    c*=vec3(1.)-vec3(.35,.23,.135)*shadow;
+    // Clouds and shafts are seen in the water in the opposite direction.
+    vec3 ray=reflect(-eye,normalize(vec3(slope.x*.23,1.,slope.y*.26)));
+    vec2 arch=vec2(.5+.159155*atan(ray.z,ray.x)+windTime*.00056,asin(clamp(ray.y,0.,.99))*.955);
+    arch+=vec2(dot(cameraPosition.xz,vec2(-ray.z,ray.x))*.000102,cameraPosition.y*.00078);
+    vec2 cloud=textureLod(cloudMap,arch,2.2).rg;
+    vec3 shade=mix(cloudShade,cloudLight,clamp(cloud.r/(cloud.g+.02),0.,1.));
+    c=mix(c,shade,cloud.g*smoothstep(.04,.23,ray.y)*(.16+.125*fresnel)*(.8+gold*.52)*(1.-night*.68));
+    // Sample the low-res island silhouettes through two crossing swells.
+    // The map is cleared to transparent black, so its soft edges already
+    // carry the correct coverage for a premultiplied blend.
+    vec2 uv=.5+.5*mirrorCoord.xy/max(.01,mirrorCoord.z);
+    float nearWater=1.-smoothstep(20.,125.,d);
+    uv+=vec2(.012*dot(slope,vec2(-eye.z,eye.x)),.051*ripple+.013*crest.x)*mix(1.,.65,nearWater);
+    vec4 ink=texture2D(shoreMap,uv);
+    float weight=(.43+.35*fresnel+.11*nearWater)*smoothstep(1.,8.,d)*(1.-.48*mist-.18*rain);
+    vec2 edge=abs(uv-.5);
+    weight*=1.-smoothstep(.47,.5,max(edge.x,edge.y));
+    // Keep the yellow lights visible even when they only fill part of a texel.
+    ink.rgb+=vec3(.64,.37,.11)*night*max(0.,ink.r-ink.b);
+    c+=weight*(ink.rgb*vec3(.91,.94,.99)-ink.a*c);
+    if(daylight>.01){
+      float pool=0.;
+      for(int i=0;i<10;i++){
+        vec4 foot=shafts[i];
+        vec2 delta=(p-foot.xy+vec2(6.,-2.4)*sin(.143*windTime+foot.x))/foot.z;
+        float footprint=max(0.,1.-dot(delta,delta)+.27*ripple);
+        pool+=footprint*footprint*(.76+.24*sin(.26*windTime+foot.x));
+      }
+      c+=glow*daylight*pool*(.16+.28*ripple+.145*smoothstep(.13,.34,ripple+.12*crest.x));
+    }
     // Anisotropic reflected light breaks into individual glitter paths.
     vec3 hvec=normalize(eye+direction);
     float reflection=max(0.,dot(hvec,normal));
@@ -402,6 +463,8 @@ const clamp01 = (n) => Math.max(0, Math.min(1, n));
 export function makeMarine(scene, renderer) {
   const uniforms = {
     clock: { value: 0 },
+    windTime: { value: 0 },
+    daylight: { value: 1 },
     night: { value: 0 },
     gold: { value: 0 },
     rain: { value: 0 },
@@ -412,6 +475,9 @@ export function makeMarine(scene, renderer) {
     islands: { value: Array.from({ length: 6 }, () => new T.Vector2(1e5, 1e5)) },
   };
   for (const { key } of palette) uniforms[key] = { value: new T.Vector3() };
+  uniforms.bufferSize = { value: new T.Vector2() };
+  const shafts = sunbreaks(scene, uniforms);
+  const mirror = tideMirror(renderer, uniforms);
   const sky = new T.Mesh(
     new T.SphereGeometry(1, 32, 16),
     new T.ShaderMaterial({
@@ -424,7 +490,12 @@ export function makeMarine(scene, renderer) {
   );
   const ocean = new T.Mesh(
     new T.PlaneGeometry(2, 2, 82, 82),
-    new T.ShaderMaterial({ uniforms, vertexShader: seaVertex, fragmentShader: seaFragment, side: T.BackSide })
+    new T.ShaderMaterial({
+      uniforms: { ...uniforms, ...mirror.uniforms },
+      vertexShader: seaVertex,
+      fragmentShader: seaFragment,
+      side: T.BackSide,
+    })
   );
   const drops = shower(uniforms);
   const fill = new T.HemisphereLight(0xfffdf8, 0xb6b7c9, 1.93);
@@ -437,6 +508,7 @@ export function makeMarine(scene, renderer) {
   ocean.name = 'Sea';
   drops.name = 'Shower';
   scene.add(sky, ocean, drops, fill, sun);
+  const banks = makeCloudBanks(scene, uniforms);
   function setIslands(centers) {
     const m = uniforms.islands.value;
     for (let j = 0; j < m.length; j++) {
@@ -445,7 +517,7 @@ export function makeMarine(scene, renderer) {
     }
   }
 
-  function update({ time = 0, phase = 1, weather = 0, tunnel = 0 } = {}) {
+  function update({ time = 0, phase = 1, weather = 0, tunnel = 0, reduced = false } = {}) {
     const p = ((phase % 4) + 4) % 4,
       i = Math.floor(p),
       j = (i + 1) % 4;
@@ -460,6 +532,11 @@ export function makeMarine(scene, renderer) {
     const night = at(0, 0, 0, 1);
     const gold = at(0.79, 0, 1, 0);
     uniforms.clock.value = time;
+    uniforms.windTime.value = reduced ? 6 : time;
+    uniforms.daylight.value = (1 - night) * (1 - rain * 0.87) * (1 - mist * 0.29) * (1 - tunnel);
+    banks.visible = tunnel < 0.76;
+    shafts.visible = uniforms.daylight.value > 0.01;
+    renderer.getDrawingBufferSize(uniforms.bufferSize.value);
     uniforms.rain.value = rain;
     uniforms.mist.value = mist * (1 - rain * 0.55);
     uniforms.night.value = night;
@@ -485,5 +562,16 @@ export function makeMarine(scene, renderer) {
     drops.visible = rain > 0.01 && tunnel < 0.25;
   }
   update();
-  return { update, setIslands, sun, fill, ocean, sky, drops };
+  return {
+    update,
+    setIslands,
+    setCoast: mirror.setCoast,
+    shade: cloudShade(uniforms),
+    mirror,
+    sun,
+    fill,
+    ocean,
+    sky,
+    drops,
+  };
 }

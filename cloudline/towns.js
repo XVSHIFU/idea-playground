@@ -1,4 +1,13 @@
 import * as T from 'three';
+import { finish, streetMaterial, streetLight, windowMaterial } from './surfaces.js';
+import { localLight } from './tram.js';
+import { makePromenade } from './promenade.js';
+import { makeShop } from './shops.js';
+import { makeLanes } from './lanes.js';
+import { makeRooms } from './rooms.js';
+import { streetHouse } from './facades.js';
+import { buildQuay, gardenFalls } from './quay.js';
+import { paintCounter, buildCounter } from './counters.js';
 
 // Height is measured from the water to the rail. Everything else is local to
 // the platform, with the train's forward direction along the positive Z axis.
@@ -32,7 +41,7 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 // A small atlas per station keeps all its printed signs in a single draw.
 function stationAtlas(index, name) {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
+  canvas.width = 2048;
   canvas.height = 512;
   const c = canvas.getContext('2d');
   const accent = stationColours[index];
@@ -74,10 +83,55 @@ function stationAtlas(index, name) {
   );
   text(name, 260, 404, 72, paper, 800, 490);
   text(english[index], 260, 474, 35, '#ffe49e');
+  paintCounter(c, index);
   const tex = new T.CanvasTexture(canvas);
   tex.colorSpace = T.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
+}
+
+// A rotating slice through the light cone keeps the edges soft from
+// the train and from the opposite quay, without a screen-space bloom pass.
+function harbourBeam(root, x, y, z) {
+  const light = new T.ShaderMaterial({
+    uniforms: { power: { value: 0 } },
+    vertexShader: `
+      varying vec2 span;
+      varying float opacity;
+      void main() {
+        span=position.xy;
+        vec3 lamp=modelViewMatrix[3].xyz;
+        vec3 axis=modelViewMatrix[0].xyz;
+        vec3 side=cross(axis,normalize(lamp));
+        opacity=(1.-smoothstep(96.,320.,length(lamp)))*smoothstep(.04,.34,length(side));
+        vec3 offset = side / max(.001,length(side)) * span.y * (1.65 + 5.6 * abs(span.x));
+        gl_Position=projectionMatrix*vec4(lamp+axis*span.x*64.+offset,1.);
+      }`,
+    fragmentShader: `
+      uniform float power;
+      varying vec2 span;
+      varying float opacity;
+      void main(){
+        float d=abs(span.x);
+        float profile=1.-smoothstep(.18,1.,abs(span.y));
+        float a=opacity*power*profile*(1.-smoothstep(.01,1.,d))/(1.+3.2*d);
+        gl_FragColor=vec4(1.,.81,.45,a);
+      }`,
+    side: T.DoubleSide,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    forceSinglePass: true,
+  });
+  const screen = new T.Mesh(new T.PlaneGeometry(2, 2, 16, 1), light);
+  screen.geometry.boundingSphere = new T.Sphere(new T.Vector3(), 66);
+  screen.position.set(x, y, z);
+  root.add(screen);
+  return (t, strength) => {
+    screen.visible = strength > 0.008;
+    screen.rotation.y = t * 0.36 + 1.02;
+    light.uniforms.power.value = strength * 0.68;
+  };
 }
 
 export function makeTown(index, name = names[index], height = 8) {
@@ -103,31 +157,61 @@ export function makeTown(index, name = names[index], height = 8) {
 
   // Bake the many small architectural parts into colored triangle batches.
   // Windows and lamps stay separate so a single uniform can bring each to life.
-  const batch = () => ({ positions: [], colors: [], uv: [] });
+  const lightField = streetLight();
+  const rooms = makeRooms(root, index, lightField);
+  const chimneys = [];
+  const chimney = (x, y, z) => chimneys.push([x, y, z]);
+  const batch = () => ({ positions: [], colors: [], uv: [], coating: [] });
   const landscape = batch(),
+    details = batch(),
     windows = batch(),
     bulbs = batch(),
+    counter = batch(),
     signs = batch();
   let layer = landscape;
+  let beacon;
   const rotors = [],
     emitters = [];
-  function tri(a, b, c, tint, shade = 1) {
+  const woodTints = new Set([beamWood, oak, '#714433', '#a46240', '#7a4c34', '#604537', '#b7825e']);
+  function tri(a, b, c, tint, shade = 1, skin) {
     const target = tint === skyGlass ? windows : tint === lightBox ? bulbs : layer;
     target.positions.push(...a, ...b, ...c);
-    if (target === landscape || target === layer) {
+    if (target === windows) {
+      target.uv.push(0, 0, 1, 0, 1, 1);
+    }
+    if (target === layer) {
       const { r, g, b: v } = rgb(tint);
+      if (skin == null)
+        skin =
+          g > r * 1.15 && g > v * 1.27 ? finish.foliage : woodTints.has(tint) ? finish.timber : finish.lime;
+      target.coating.push(skin, skin, skin);
       for (let i = 0; i < 3; i++) target.colors.push(r * shade, g * shade, v * shade);
     }
   }
-  function quad(a, b, c, d, tint, shade) {
-    tri(a, b, c, tint, shade);
-    tri(c, d, a, tint, shade);
+  function quad(a, b, c, d, tint, shade, skin) {
+    tri(a, b, c, tint, shade, skin);
+    tri(c, d, a, tint, shade, skin);
+    if (tint === skyGlass) {
+      const uv = windows.uv;
+      uv.splice(uv.length - 6, 6, 1, 1, 0, 1, 0, 0);
+    }
   }
   function merge(data, material, at = [0, 0, 0]) {
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(data.positions, 3));
     if (data.colors.length) geo.setAttribute('color', new T.Float32BufferAttribute(data.colors, 3));
     if (data.uv.length) geo.setAttribute('uv', new T.Float32BufferAttribute(data.uv, 2));
+    if (data.coating.length) geo.setAttribute('coating', new T.Uint8BufferAttribute(data.coating, 1));
+    if (data === windows) {
+      const occupancy = new Float32Array(data.positions.length / 3);
+      // Assign a constant level to both triangles of each pane.
+      for (let j = 0; j < occupancy.length; j += 3) {
+        const paired = data.uv[j * 2] === 1;
+        const level = paired ? occupancy[j - 1] : 0.12 + 0.88 * Math.abs(sin(j * 247.3 + index * 17));
+        occupancy.fill(level, j, j + 3);
+      }
+      geo.setAttribute('occupancy', new T.BufferAttribute(occupancy, 1));
+    }
     geo.computeVertexNormals();
     const obj = new T.Mesh(geo, material);
     obj.position.set(...at);
@@ -136,7 +220,7 @@ export function makeTown(index, name = names[index], height = 8) {
     return obj;
   }
   // Cuboids are built from half-axes, so braces and roofs can run at any angle.
-  function prism(p, u, v, w, tint) {
+  function prism(p, u, v, w, tint, skin) {
     const base = offset(offset(offset(p, u, -1), v, -1), w, -1);
     const a = offset(base, u, 2),
       b = offset(a, w, 2),
@@ -146,19 +230,20 @@ export function makeTown(index, name = names[index], height = 8) {
       f = offset(b, v, 2),
       g = offset(c, v, 2);
     quad(base, a, b, c, tint, 0.76);
-    quad(g, f, e, d, tint);
+    quad(g, f, e, d, tint, 1, skin);
     quad(base, d, e, a, tint, 0.95);
     quad(a, e, f, b, tint, 0.89);
     quad(b, f, g, c, tint, 0.96);
     quad(c, g, d, base, tint);
   }
-  function box(x, y, z, w, h, d, tint, yaw = 0) {
+  function box(x, y, z, w, h, d, tint, yaw = 0, skin) {
     prism(
       [x, y, z],
       [(cos(yaw) * w) / 2, 0, (-sin(yaw) * w) / 2],
       [0, h / 2, 0],
       [(sin(yaw) * d) / 2, 0, (cos(yaw) * d) / 2],
-      tint
+      tint,
+      skin
     );
   }
   function beam(a, b, w, tint, depth = w) {
@@ -211,8 +296,8 @@ export function makeTown(index, name = names[index], height = 8) {
       c = [x, y + h / 2, z + d / 2],
       e = [x, y + h / 2, z - d / 2];
     signs.positions.push(...a, ...b, ...c, ...c, ...e, ...a);
-    const l = x0 / 1024,
-      r = x1 / 1024,
+    const l = x0 / 2048,
+      r = x1 / 2048,
       t = 1 - y0 / 512,
       u = 1 - y1 / 512;
     signs.uv.push(l, u, r, u, r, t, r, t, l, t, l, u);
@@ -234,7 +319,8 @@ export function makeTown(index, name = names[index], height = 8) {
         [Math.abs(run) / 2, (-rise * side) / 2, 0],
         normal.map((n) => n * 0.1),
         [0, 0, d / 2],
-        tint
+        tint,
+        finish.canopy
       );
       box(edge, y - 0.12, z, 0.18, 0.23, d, beamWood);
       if (ribs)
@@ -256,6 +342,8 @@ export function makeTown(index, name = names[index], height = 8) {
   }
 
   function lamp(x, y, z, h = 3.6) {
+    lightField.lamp(x, y + 0.86, z, 3.64, 4.5, 3.64, 1);
+    lightField.shadow(x, y, z, 0.87, 1.9, 0.87, 0.52);
     cone(x, y, z, 0.19, 0.14, 0.36, coal, 7);
     cone(x, y + 0.3, z, 0.08, 0.062, h - 0.26, coal, 7);
     cone(x, y + h - 0.29, z, 0.12, 0.22, 0.15, brass, 7);
@@ -265,6 +353,8 @@ export function makeTown(index, name = names[index], height = 8) {
     emitters.push([x, y + h + 0.04, z]);
   }
   function flowerbox(x, y, z, w, d) {
+    const saved = layer;
+    layer = details;
     box(x, y + 0.22, z, w, 0.44, d, '#a46240');
     box(x, y + 0.415, z, w + 0.09, 0.09, d + 0.08, '#d88b57');
     box(x, y + 0.49, z, w - 0.045, 0.12, d - 0.02, '#598044');
@@ -283,6 +373,7 @@ export function makeTown(index, name = names[index], height = 8) {
       cap(a, offset(center, [0, 1, 0], 0.076), '#82a53a');
       cap(a, offset(center, [0, -1, 0], 0.17), '#4a7734');
     }
+    layer = saved;
   }
 
   function ribbon(x1, z1, x2, z2, h, sag, n, lanterns = false) {
@@ -320,6 +411,11 @@ export function makeTown(index, name = names[index], height = 8) {
     for (let j = 0; j < 3; j++) box(x + 0.3, 1.615 + j * 0.17, z, 0.078, 0.148, 2.8, j % 2 ? oak : '#bb7648');
   }
   function station() {
+    lightField.shadow(6.51, 0.86, 0, 1.85, 2.74, 1.39, 0.69, 1.32, 9.41);
+    lightField.shadow(4.86, 0.86, 0, 1.9, 3.32, 1.5, 0.4, 2.72, 12.8);
+    lightField.lamp(4.6, 1.58, 0, 3.6, 3.64, 3.13, 0.58, 1.34, 3.67);
+    for (const z of [-6.55, -2.36, 2.36, 6.55])
+      for (const x of [3.59, 6.25]) lightField.shadow(x, 0.8, z, 1.02, 1.5, 1.02, 0.48);
     // Sitting just above the waves, the pier is supported on cross-braced piles.
     for (let z = -13.4; z < 14; z += 4.46) {
       for (const x of [2.09, 5.93]) {
@@ -338,7 +434,7 @@ export function makeTown(index, name = names[index], height = 8) {
       const z = -14 + (j + 0.5) * 0.35;
 
       const timber = pick(['#d59764', '#cd9466', '#dfad7e', '#de9f69']);
-      box(4.34, 0.785, z, 5.54, 0.15, 0.34, timber);
+      box(4.34, 0.785, z, 5.54, 0.15, 0.34, timber, 0, finish.deck);
       // Patches of soft shade under the canopy and grain across the boards.
       if (Math.abs(z) < 7.32) {
         const x = 2.6 + Math.max(0, -z) * 0.08;
@@ -348,9 +444,11 @@ export function makeTown(index, name = names[index], height = 8) {
           [7, 0.862, z + 0.166],
           [7, 0.862, z - 0.166],
           timber,
-          0.61
+          0.71,
+          finish.deck
         );
       }
+      layer = details;
       for (let k = 0; k < 3; k++) {
         const x = scatter(1.93, 4.8),
           p = z + scatter(-0.13, 0.13);
@@ -362,11 +460,12 @@ export function makeTown(index, name = names[index], height = 8) {
           Math.abs(z) < 7.32 ? 0.44 : 0.79
         );
       }
+      layer = landscape;
     }
     box(1.735, 0.865, 0, 0.27, 0.014, 28, '#f3c75f');
     box(1.607, 0.596, 0, 0.055, 0.25, 28, accent);
     for (const z of [-13.9, 13.9]) {
-      for (const x of [3.26, 4.9, 6.5]) box(x, 1.45, z, 0.095, 1.18, 0.095, coal);
+      for (const x of [3.26, 4.9, 6.5]) box(x, 1.45, z, 0.095, 1.18, 0.122, coal);
       for (const y of [1.35, 1.93]) box(4.89, y, z, 3.34, 0.09, 0.095, paper);
     }
     // Thin painted columns keep the view through the shelter open.
@@ -398,23 +497,24 @@ export function makeTown(index, name = names[index], height = 8) {
       lamp(3.79, 0.86, z + Math.sign(z) * 2.71, 2.9);
       flowerbox(3.91, 0.86, z, 0.7, 2.25);
     }
-    for (const dz of [-1.1, 1.1]) box(3.5, 4.116, dz, 0.06, 0.49, 0.06, brass);
-    box(3.48, 3.548, 0, 0.24, 0.94, 2.97, brass);
-    sign(3.35, 3.548, 0, 2.87, 0.86, 328, 512, 0, 515);
+    const centre = -0.37;
+    for (const dz of [-1.03, 1.03]) box(3.5, 4.116, centre + dz, 0.06, 0.49, 0.06, brass);
+    box(3.48, 3.573, centre, 0.24, 0.831, 2.69, brass);
+    sign(3.35, 3.573, centre, 2.59, 0.754, 328, 512, 0, 515);
     for (const z of [-4.45, 4.45]) bench(z);
     // Ticket house and its timetable windows.
-    box(8.65, 2.76, 0, 4.25, 3.84, 9.25, paper);
+    // Leave the service window open into a two-metre-deep shop.
+    box(9.61, 2.76, 0, 2.33, 3.84, 9.25, paper);
+    box(7.49, 2.76, -3.55, 1.93, 3.84, 2.15, paper);
+    box(7.49, 2.76, 3.2175, 1.93, 3.84, 2.815, paper);
+    box(7.49, 4.073, -0.3325, 1.93, 1.214, 4.285, paper);
     box(8.61, 1.36, 0, 4.35, 1.05, 9.37, accent);
     for (const z of [-4.5, -2.56, 1.89, 4.5]) box(6.48, 2.75, z, 0.19, 3.81, 0.21, beamWood);
     box(6.48, 2.85, 3.11, 0.11, 3.27, 1.91, accent);
     box(6.41, 3.05, 3.11, 0.05, 1.55, 1.54, skyGlass);
     box(6.3, 2.34, 2.45, 0.1, 0.13, 0.11, brass);
-    for (let j = 0; j < 5; j++) {
-      const z = -2.18 + j * 0.91;
-      box(6.47, 2.71, z, 0.17, 1.44, 0.9, beamWood);
-      box(6.37, 2.71, z, 0.06, 1.257, 0.78, skyGlass);
-      box(6.33, 2.96, z, 0.05, 0.06, 0.78, oak);
-    }
+    box(6.47, 3.477, -0.34, 0.19, 0.12, 4.56, beamWood);
+    box(6.5, 1.8, -0.34, 0.12, 0.35, 4.56, beamWood);
     box(6.29, 1.97, -0.34, 0.57, 0.14, 4.61, oak);
     box(6.4, 3.93, -0.34, 0.17, 0.87, 3.13, brass);
     sign(6.306, 3.93, -0.34, 3.05, 0.79, 328, 512, 522, 1024);
@@ -427,6 +527,9 @@ export function makeTown(index, name = names[index], height = 8) {
       oval(4.95, 0.868, side * 4.44, 0.66, 1.54, '#855133', 8);
       oval(3.83, 0.867, side * 10, 0.74, 1.37, '#a1663c', 8);
     }
+    layer = counter;
+    buildCounter({ index, box, cone, quad, sign, beam, blob, lightBox });
+    layer = landscape;
     littleClock(3.22, 3.59, -2.34, 0.38);
     beam([3.21, 3.65, -2.36], [3.6, 3.65, -2.36], 0.075, brass);
   }
@@ -514,6 +617,7 @@ export function makeTown(index, name = names[index], height = 8) {
       for (let j = 0; j < 8; j++) box(8 + j * 1.46, 0.827, z, 1, 0.04, 1.88, '#f0dbb0');
     }
     box(12.4, 0.8, 0, 2.38, 0.043, 38, '#e0c894');
+    buildQuay({ index, height, sea, strata, box, beam, quad, tri, lightBox, skyGlass, accent });
   }
 
   function terrace(x, y, z, rx, rz, h, tint) {
@@ -539,6 +643,7 @@ export function makeTown(index, name = names[index], height = 8) {
     }
   }
   function tree(x, y, z, s = 1, kind = 0) {
+    lightField.shadow(x, y + 0.25, z, s * 2.31, s * 2.73, s * 2.31, 0.92);
     oval(x, y + 0.021, z, s * 1.48, s * 1.68, '#6a873f');
     box(x, y + 1.53 * s, z, s * 0.35, s * 3.1, s * 0.36, '#795438');
     const palette =
@@ -565,7 +670,36 @@ export function makeTown(index, name = names[index], height = 8) {
       [0.87, 3.02, 0.64, 1.27],
       [0, 4.15, 0, 1.4],
     ]) {
-      blob(x + a * s, y + b * s, z + c * s, r * s, 1.27 * s, r * s, pick(palette), 6);
+      const canopy = pick(palette);
+      blob(x + a * s, y + b * s, z + c * s, r * s, 1.19 * s, r * s, canopy, 6);
+      if (x < 25 || kind === 1) {
+        layer = details;
+        const angle = b * 4.1 + c + x * 0.64;
+        const dx = cos(angle) * r,
+          dz = sin(angle) * r;
+        beam([x, y + 1.58 * s, z], [x + a * s, y + (b - 0.16) * s, z + c * s], 0.122 * s, beamWood);
+        blob(
+          x + (a + 0.86 * dx) * s,
+          y + (b + 0.41) * s,
+          z + (c + 0.75 * dz) * s,
+          0.86 * s,
+          0.76 * s,
+          0.93 * s,
+          kind === 1 ? '#ffb5bf' : '#81a955',
+          5
+        );
+        blob(
+          x + (a - 0.6 * dz) * s,
+          y + (b - 0.47) * s,
+          z + (c + 0.86 * dx) * s,
+          0.83 * s,
+          0.68 * s,
+          0.78 * s,
+          kind === 1 ? '#df7183' : '#3f7849',
+          5
+        );
+        layer = landscape;
+      }
     }
     if (kind === 1)
       for (let i = 0; i < 7; i++) {
@@ -598,34 +732,50 @@ export function makeTown(index, name = names[index], height = 8) {
     }
   }
 
-  function home(x, y, z, w = 5, h = 5, d = 6, tint = null) {
-    const wall = pick(['#f8dfb2', '#f3dba0', '#f9ead6', '#eeb68b', '#ffedc7']);
-    const top = tint || pick([roofColor, roofColor, '#b35637', '#c46f42', '#3b6571']);
-
-    box(x, y + h / 2, z, w, h, d, wall);
-    box(x, y + h - 0.29, z, w + 0.028, 0.55, d + 0.028, '#ccae87');
-    // Soft footprint and facade trims.
-    oval(x - 0.42, y + 0.056, z, w * 0.84, d * 0.69, '#7e9646', 9);
-    for (const q of [-1, 1])
-      box(x - w / 2 - 0.016, y + h * 0.49, z + q * (d * 0.5 - 0.15), 0.13, h * 0.98, 0.18, oak);
-    box(x, y + 0.29, z, w + 0.12, 0.61, d + 0.1, '#867866');
-    box(x - w / 2 - 0.04, y + 1.14, z, 0.1, 2.24, 1.09, pick([accent, oak, coal]));
-    const floors = h > 4.6 ? 2 : 1;
-    for (let j = 0; j < floors; j++) {
-      const v = y + ((j + 0.52) * h) / floors;
-      for (const side of [-1, 1]) {
-        const wz = z + side * d * 0.31;
-        box(x - w / 2 - 0.04, v, wz, 0.13, 1.33, 1.3, top);
-        box(x - w / 2 - 0.14, v, wz, 0.09, 1.11, 0.98, skyGlass);
-        box(x - w / 2 - 0.2, v - 0.57, wz, 0.28, 0.12, 1.31, paper);
-        for (const tx of [-1, 1]) {
-          const u = x + w * 0.27 * tx;
-          box(u, v, z + side * (d * 0.5 + 0.027), 1.1, 1.2, 0.085, skyGlass);
-        }
-      }
+  // Tilt the blossoms towards the track. A stem and two leaves also
+  // give the beds a silhouette when seen at eye level through the window.
+  function bloom(x, base, z, height, r, color) {
+    const tilt = 0.56 + 0.2 * cos(z * 12 + x),
+      drift = r * 0.34 * sin(x * 6 + z * 8);
+    const mid = [x - r * 0.21, base + height, z + drift];
+    const at = (a, size, depth = 0) => [
+      mid[0] + tilt * cos(a) * size - depth,
+      mid[1] + sin(a) * size * 0.18 + cos(a) * size * (1 - tilt * 0.46) + depth * 0.6,
+      mid[2] + sin(a) * size,
+    ];
+    const leaf = '#54803a';
+    quad([x, base, z - 0.023], [x, base, z + 0.023], add(mid, [0, 0, 0.017]), add(mid, [0, 0, -0.017]), leaf);
+    for (const side of [-1, 1]) {
+      const tip = [x - r * 0.35, base + height * 0.62, z + side * r * 1.2];
+      tri(
+        [x, base, z],
+        [x - r * 0.57, base + height * 0.25, z + side * r * 0.71],
+        tip,
+        side < 0 ? leaf : '#8aa938'
+      );
     }
-    box(x + w * 0.28, y + h + 0.58, z + d * 0.25, 0.57, 2.3, 0.68, '#b58b6e');
-    roof(x, y + h, z, w + 0.78, d + 0.8, w * 0.32, top);
+    for (let j = 0; j < 5; j++) {
+      const a = (tau * j) / 5 + x;
+      quad(mid, at(a - 0.54, r * 0.62), at(a, r, 0.04), at(a + 0.54, r * 0.62), color, 1.16 - 0.13 * cos(a));
+    }
+    const core = (a) => at(a, r * 0.34, r * 0.18);
+    quad(core(0), core(PI * 0.5), core(PI), core(PI * 1.5), '#f5ac27');
+  }
+  function home(x, y, z, w, h, d, tint = null, use = 'house') {
+    lightField.shadow(x, y + 0.09, z, 1.96, 2.04, 1.96, 0.79, w - 0.31, d - 0.31);
+    lightField.shadow(x, y + h, z, 1.49, 1.57, 1.49, 0.54, w - 0.34, d - 0.34);
+    if (use !== 'house') lightField.lamp(x - w * 0.5 - 0.8, y + 1.25, z, 3.5, 3.42, 3.85, 0.72);
+    streetHouse(
+      { tri, quad, box, oval, bloom, pick, index, accent, roofColor, rooms, chimney },
+      x,
+      y,
+      z,
+      w,
+      h,
+      d,
+      tint,
+      use
+    );
   }
   function littleClock(x, y, z, r) {
     const at = (t, a, b) => [x + t, y + cos(a) * b, z + sin(a) * b];
@@ -731,6 +881,7 @@ export function makeTown(index, name = names[index], height = 8) {
     }
     cone(x, y + 21.08 * s, z, 2.76 * s, 0.51 * s, 2.39 * s, '#b13225', 14);
     cone(x, y + 23.4 * s, z, 0.2 * s, 0.04 * s, 2.58 * s, brass, 8);
+    if (s > 1) beacon = harbourBeam(root, x, y + 19.6 * s, z);
     emitters.push([x - 1.99 * s, y + 19.51 * s, z]);
   }
   function shrine(x, y, z) {
@@ -768,7 +919,12 @@ export function makeTown(index, name = names[index], height = 8) {
     cone(x, y + 7.33, z, 7.26, 7.26, 0.66, accent, 20);
     for (let i = 0; i < 14; i++) {
       const a = (i * tau) / 14;
-      box(x + 6.78 * cos(a), y + 4.2, z + 6.78 * sin(a), 0.43, 3.8, 1.45, lightBox, -a);
+      const bar = (r, v, d, h, w, tint) => box(x + r * cos(a), y + v, z + r * sin(a), d, h, w, tint, -a);
+      bar(6.88, 4.2, 0.62, 4.21, 1.84, accent);
+      bar(7.22, 4.2, 0.1, 3.84, 1.55, lightBox);
+      bar(7.29, 4.2, 0.08, 3.85, 0.092, accent);
+      bar(7.29, 5.27, 0.08, 0.13, 1.56, accent);
+      bar(7.2, 2.21, 0.54, 0.21, 2.22, brass);
     }
     for (let i = 0; i < 7; i++) {
       const a = (i * PI) / 14,
@@ -784,6 +940,17 @@ export function makeTown(index, name = names[index], height = 8) {
         18
       );
     }
+    for (let i = 0; i < 9; i++) {
+      const angle = (i * tau) / 9;
+      const seam = (t) => [
+        x + 6.75 * cos(t) * cos(angle),
+        y + 7.98 + 6.62 * sin(t),
+        z + 6.75 * cos(t) * sin(angle),
+      ];
+      for (let j = 0; j < 7; j++) beam(seam((j * PI) / 14), seam(((j + 1) * PI) / 14), 0.117, '#92784f');
+    }
+    cone(x, y + 14.47, z, 0.97, 0.51, 0.56, brass, 12);
+    cone(x, y + 7.88, z, 7.33, 7.18, 0.22, brass, 24);
     for (let i = 0; i < 5; i++) {
       const a = (i * tau) / 5;
       const at = (r, t) => [x - 0.21, y + 17.5 + r * cos(t), z + r * sin(t)];
@@ -820,6 +987,7 @@ export function makeTown(index, name = names[index], height = 8) {
   }
 
   coast();
+  const falls = index === 4 ? gardenFalls(root, { height, box, beam, blob, cone, oval }) : null;
   station();
   const rise = [5.25, 3.4, 6.5, 6.7, 7.5, 4][index];
   const y = 0.81 + rise;
@@ -843,7 +1011,7 @@ export function makeTown(index, name = names[index], height = 8) {
     for (let i = 0; i < 3; i++) market(11.73 - i * 11.73, i % 2);
     for (const side of [-1, 1]) market(17.18 * side, 1);
 
-    home(41, y + 3, 0, 10, 9, 13, '#bd5933');
+    home(41, y + 3, 0, 10, 9, 13, '#bd5933', 'market');
     // A rooftop fruit sign marks the island market.
     blob(41, y + 16.2, 0, 2.16, 3.04, 2.57, '#ffa72e', 10);
     beam([41, y + 18.84, 0], [41, y + 20.07, -0.45], 0.25, oak);
@@ -916,13 +1084,23 @@ export function makeTown(index, name = names[index], height = 8) {
     }
   }
   for (const side of [-1, 1]) {
-    if (index !== 4 && index !== 1) home(16, 0.84, side * 3, 5.33, 4.18, 5, roofColor);
+    if (index !== 4 && index !== 1) home(16, 0.84, side * 4.55, 5.33, 4.18, 4.28, roofColor, 'arcade');
     if (index !== 2 && index !== 4) home(28.9, y, side * 8.65, 5.8, range(4.4, 6.45), 6.3);
-    home(16, 0.84, side * 13.4, 4.8, range(3.7, 7.28), 6.19);
-    if (index !== 3 && index !== 5) home(22, 0.84, side * 21.7, 5.7, range(3.41, 5.55), 6.12);
+    home(index === 5 ? 17 : 16, 0.84, side * 13.4, 4.8, range(3.7, 7.28), 6.19, null, 'shop');
+    if (index !== 3 && index !== 5)
+      home(20.7, 0.84, side * 21.7, 5.7, range(3.41, 5.55), 6.12, null, 'corner');
     for (let j = 0; j < 4; j++) {
       const x = 28 + j * 7.5;
-      home(x, 0.82, side * (24 + sin(j) * 2.46), range(4.41, 6.83), range(3.55, 7.78), 5.8);
+      home(
+        x,
+        0.82,
+        side * [23.4, 26.85, 24.75, 21.92][j],
+        range(4.41, 6.22),
+        range(3.55, 7.78),
+        5.8,
+        null,
+        j === 0 ? 'quay' : 'house'
+      );
       tree(
         x + 3.3,
         0.84,
@@ -947,6 +1125,7 @@ export function makeTown(index, name = names[index], height = 8) {
         z = side * 4.16;
       if (index !== 4) lamp(x, 0.8 + Math.max(0, i - 1) * rise * 0.34, z, 2.55);
     }
+    layer = details;
     const petals =
       index === 2 ? ['#fcffec', '#f6cb3f', '#fff0ba'] : ['#f9746e', '#fff0a3', '#ffcd45', '#f86489'];
     for (let j = 0; j < (index === 2 ? 181 : 54); j++) {
@@ -956,20 +1135,34 @@ export function makeTown(index, name = names[index], height = 8) {
       const w = range(0.1, 0.27),
         h = range(0.98, 1.37);
 
-      const a = ring(x, h, z, w, w, 5);
-      cap(a, [x, h - 0.03, z], pick(petals));
-      cap(a, [x, 0.81, z], '#5e8d3f');
+      const color = pick(petals);
+      // Keep the delivery route clear without shifting later seeded positions.
+      const hill = index === 2 || index === 4;
+      if (hill ? x < 12.83 && Math.abs(z) < 10.32 : x < 9.48 && Math.abs(z) > 6.4) continue;
+      if (x < 18.45 || Math.abs(z) > 12) bloom(x, 0.8, z, h - 0.8, w, color);
     }
+    layer = landscape;
   }
 
-  const solid = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
-  const paned = new T.MeshLambertMaterial({ color: '#345c6c', emissive: '#ffb453', side: T.DoubleSide });
+  for (const [x, y, z] of emitters) lightField.lamp(x, y, z, 2.1, 2.95, 2.1, 0.76);
+  const finishTown = streetMaterial(lightField);
+  const solid = finishTown.solid;
+  const paned = windowMaterial();
   const lit = new T.MeshLambertMaterial({ color: '#fff0bf', emissive: '#ffb857', side: T.DoubleSide });
   const boards = new T.MeshBasicMaterial({ map: stationAtlas(index, name), side: T.DoubleSide });
-  merge(landscape, solid);
-  merge(windows, paned);
-  merge(bulbs, lit);
-  merge(signs, boards);
+  // Keep small props at the tail of the same draw call. Across a bay
+  // they cover less than a pixel, so omit them without hiding the town.
+  const structural = landscape.positions.length / 3;
+  for (const key of ['positions', 'colors', 'coating'])
+    for (const value of details[key]) landscape[key].push(value);
+  const building = merge(landscape, solid);
+  const glass = merge(windows, paned);
+  const lamps = merge(bulbs, lit);
+  rooms.build();
+  const print = merge(signs, boards);
+  const spill = localLight(0.51);
+  spill.mat.side = T.DoubleSide;
+  const sill = merge(counter, spill.mat);
   for (const rotor of rotors) rotor.mesh = merge(rotor.blade, solid, rotor.pos);
   const halo = document.createElement('canvas');
   halo.width = halo.height = 64;
@@ -991,14 +1184,45 @@ export function makeTown(index, name = names[index], height = 8) {
   dots.setAttribute('position', new T.Float32BufferAttribute(emitters.flat(), 3));
   const haze = new T.Points(dots, glow);
   root.add(haze);
-  function update(time, night) {
+  const promenade = makePromenade(root, index);
+  const lanes = makeLanes(root, index);
+  const shop = makeShop(root, index);
+  function update(
+    time,
+    night,
+    eye,
+    rain = 0,
+    localZ = Infinity,
+    elapsed = Infinity,
+    reduced = false,
+    visibility = night,
+    phase = 1,
+    laneClock = time
+  ) {
+    if (beacon) beacon(reduced ? 0 : time, visibility);
+    finishTown.update(night, rain);
+    const nearby = !eye || eye.distanceToSquared(root.position) < 132 * 132;
+    rooms.update(time, night, nearby, reduced, phase, paned, eye);
+    lanes(laneClock, nearby, rain, night, reduced, phase);
+    building.geometry.setDrawRange(0, nearby ? Infinity : structural);
+    print.visible = sill.visible = nearby;
+    if (nearby) spill.update(night);
+    promenade(time, nearby, rain, localZ, elapsed, reduced, night);
+    shop.update(time, night, nearby, localZ);
+    if (falls) falls(time);
     for (const rotor of rotors) rotor.mesh.rotation.x = time * rotor.spin + rotor.pos[2];
-    paned.emissiveIntensity = 0.015 + night * 1.81;
+    paned.emissiveIntensity = 0.015 + night * 1.48;
     lit.emissiveIntensity = 0.14 + night * 2.03;
     boards.color.setScalar(1 - night * 0.29);
     glow.opacity = night * 0.95;
     haze.visible = night > 0.04;
   }
   update(0, 0);
-  return { root, update };
+  function reflect(include) {
+    include(building);
+    include(glass, 'window');
+    include(lamps, 'bulb');
+    for (const r of rotors) include(r.mesh);
+  }
+  return { root, update, greet: shop.greet, reflect, chimneys };
 }

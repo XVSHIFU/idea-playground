@@ -90,7 +90,23 @@ export function makeSound(voices) {
     }
     return enabled;
   }
-  function play(event) {
+  function play(event, station = 0) {
+    if (event === 'wave') {
+      // Two short notes, then a quieter answer as the paw comes up.
+      const root = [392, 440, 523.25, 349.23, 493.88, 329.63][station];
+      tone(root, 0.054, 0.32, 0, 0, 'triangle');
+      tone(root * 1.25, 0.041, 0.48, 0, 0.109);
+      tone(root * 1.5, 0.052, 0.73, 0, 0.52);
+      tone(root * 3.01, 0.009, 0.47, 0, 0.53);
+      return;
+    }
+    if (event === 'hello') {
+      const pitch = [523, 587, 784, 440, 659, 988][station];
+      tone(pitch, 0.058, 0.38);
+      tone(pitch * 1.5, 0.041, 0.98, 0, 0.19);
+      tone(pitch * 3, 0.008, 0.49, 0, 0.19);
+      return;
+    }
     if (event === 'door') {
       tone(740, 0.088, 0.5);
       tone(587, 0.086, 0.62, 0, 0.2);

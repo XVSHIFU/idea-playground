@@ -1,14 +1,12 @@
 import * as T from 'three';
-import { V, frame, at, length, stops, tunnelStart, tunnelEnd, random, clamp, mix, smooth } from './line.js';
-const TAU = Math.PI * 2,
-  rand = random(5042),
+import { V, frame, length, stops, tunnelStart, tunnelEnd, random, mix } from './line.js';
+const rand = random(5042),
   R = (a, b) => mix(a, b, rand()),
   pick = (a) => a[Math.floor(rand() * a.length)];
 const up = V(0, 1, 0),
   unit = new T.BoxGeometry(),
   peg = new T.CylinderGeometry(1, 1, 1, 8),
-  stone = new T.DodecahedronGeometry(1),
-  cone = new T.ConeGeometry(1, 1, 7);
+  stone = new T.DodecahedronGeometry(1);
 const base = new T.MeshLambertMaterial({ vertexColors: true }),
   plain = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
 // Merge the fixed parts of each span by colour. Every frame only the visible
@@ -199,52 +197,6 @@ function tunnel(scene) {
   g.add(scene);
   bulbs.add(scene, plain);
 }
-function coast(scene) {
-  for (let j = 0; j < 22; j++) {
-    const g = new Parts(),
-      a = (j * TAU) / 22,
-      r = R(356, 540);
-    const x = r * Math.sin(a),
-      z = r * Math.cos(a),
-      h = R(12, 56);
-    for (let i = 0; i < 13; i++) {
-      const dx = R(-70, 70),
-        dz = R(-54, 54),
-        y = h * (0.96 - Math.abs(dx) / 107);
-      g.rock(
-        V(x + dx, -4, z + dz),
-        R(22, 62),
-        y,
-        R(24, 55),
-        pick(['#477977', '#56786a', '#708970', '#749679'])
-      );
-      if (i % 2 === 0) g.rock(V(x + dx, 0, z + dz), 44, y * 0.43, 43, '#679069');
-    }
-    g.add(scene);
-  }
-  for (let i = 0; i < 15; i++) {
-    const g = new Parts(),
-      s = (i / 15) * length;
-    const p = frame(s).local(i % 3 === 1 ? R(83, 119) : -R(61, 125), 0);
-    const size = R(0.52, 1.55);
-    p.y = 0;
-    g.rock(p, 15 * size, 4 * size, 19 * size, '#afa18b');
-    g.rock(p, 13 * size, 6 * size, 17 * size, '#738d55');
-    for (let j = 0; j < 34; j++) {
-      let x = R(-11, 11) * size,
-        z = R(-13, 13) * size,
-        y = 6 * size * Math.sqrt(Math.max(0, 1 - (x * x + z * z) / (size * size * 200)));
-      const q = V(p.x + x, y, p.z + z);
-      if (!y || j % 13 === 0) g.rock(q, 4, 3, 6, '#8a8d82');
-      else if (j % 6 !== 0) g.rock(q, 2, R(2, 6), 2, pick(['#3e7662', '#58824b', '#81a357']));
-      else {
-        g.box(q, 3.8, 5, 4.8, '#ffedcc');
-        g.geom(cone, '#c67047', q.clone().add(V(0, 3.2)), V(4, 2.5, 4));
-      }
-    }
-    g.add(scene);
-  }
-}
 function sailingBoat(scene, i) {
   const group = new T.Group(),
     hull = new Parts();
@@ -295,48 +247,12 @@ function sailingBoat(scene, i) {
     group.rotation.set(0.025 * Math.cos(t), yaw + Math.sin(t * 0.045) * 0.3, 0.13 * Math.sin(t * 1.5 + i));
   };
 }
-function birds(scene) {
-  const geometry = new T.BufferGeometry(),
-    m = new T.MeshBasicMaterial({ color: '#fff8de', side: T.DoubleSide });
-  const p = new T.BufferAttribute(new Float32Array(18 * 6 * 3 * 3), 3);
-  geometry.setAttribute('position', p);
-  const mesh = new T.Mesh(geometry, m);
-  mesh.frustumCulled = false;
-  scene.add(mesh);
-  return (time, s, eye) => {
-    let j = 0;
-    for (let i = 0; i < 18; i++) {
-      const u = (Math.floor(i / 6) * length) / 3 + 41 + time * 5.1,
-        a = frame(u + 6 * (i % 6));
-      const v = a.local(
-        -18 - (i % 3) * 2 + Math.sin(time * 0.67 + i) * 3,
-        9 + Math.cos(i * 3 + time) * 2 + (i % 3),
-        0
-      );
-      const size = eye ? smooth((eye.distanceTo(v) - 4) / 11) : 1;
-      for (const dir of [-1, 1]) {
-        const w = Math.sin(time * 5 + i) * 0.57;
-        const x = v.x,
-          z = v.z,
-          y = v.y;
-        const h = [x + dir * 0.52, y + 0.2 + w * 0.31, z],
-          k = [x + dir * 0.6, y + 0.16 + w * 0.3, z - 0.19],
-          b = [x, y - 0.06, z + 0.21];
-        for (const vert of [b, h, k, b, k, [x, y, z - 0.36], h, k, [x + dir * 1.14, y + w, z - 0.22]])
-          p.setXYZ(j++, x + (vert[0] - x) * size, y + (vert[1] - y) * size, z + (vert[2] - z) * size);
-      }
-    }
-    p.needsUpdate = true;
-  };
-}
 export function makeRail(scene) {
   buildBridge(scene);
   tunnel(scene);
-  coast(scene);
-  const ships = Array.from({ length: 11 }, (_, i) => sailingBoat(scene, i)),
-    flock = birds(scene);
-  return (t, s, eye) => {
-    flock(t, s, eye);
+
+  const ships = Array.from({ length: 11 }, (_, i) => sailingBoat(scene, i));
+  return (t) => {
     for (const ship of ships) ship(t);
   };
 }

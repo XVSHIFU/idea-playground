@@ -1,5 +1,9 @@
 import * as T from 'three';
+import { hearths } from './atmosphere.js';
+import { makeBoatLife } from './boatlife.js';
+import { makeBreeze } from './breeze.js';
 import { makeRail } from './rail.js';
+import { makeLandscape } from './landscape.js';
 import { makeMarine } from './marine.js';
 import { makeTown } from './towns.js';
 import { makeTram, makeBoarding } from './tram.js';
@@ -40,7 +44,8 @@ function icon(id) {
   return `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 }
 const modes = ['列车长', '旅客模式', '慢生活'];
-const views = ['跟车', '全景', '驾驶室', '车厢', '靠海座', '靠站座', '小满身边', '车头'];
+const views = ['跟车', '全景', '驾驶室', '车厢', '靠海座', '靠站座', '小满身边', '车头', '水面跟拍'];
+const scenes = ['海面', '站台', '小店', '街景', '街角', '倒影', '窗前'];
 const kits = ['翡翠原色', '花灯藤架', '海蓝假日'];
 const times = ['随车流转', '清晨', '晴昼', '落日', '星夜'],
   weatherNames = ['晴空', '薄雾', '小雨'];
@@ -83,7 +88,7 @@ function persist() {
     pop('浏览器禁止存档，本次进度只保留到关闭页面');
   }
 }
-let world, renderer, camera, marine, rail, tram, towns, boarding, wildlife;
+let world, renderer, camera, marine, rail, tram, towns, boarding, wildlife, breeze, flotilla;
 let car = routeState(),
   mode = 0,
   home = true,
@@ -97,7 +102,17 @@ let phaseChoice = 0,
   phase = 1,
   weatherChoice = 0,
   weather = 0,
-  startStation = 0;
+  startStation = 0,
+  scenic = false,
+  side = 0;
+const streetSide = (id) => ([1, 4, 5].includes(id) ? 1 : -1);
+const hill = (id) => id === 2 || id === 4;
+const neighboursAt = (id) => (streetSide(id) > 0 ? 12.74 : -12.05);
+let sceneOpened = 0;
+let pane = 0,
+  paneOffset = 0,
+  paneFocus = 0;
+const windowX = (id) => (id === 5 ? 17 : 16);
 let walkZ = -3.25,
   walkX = 0,
   yaw = 0,
@@ -127,6 +142,48 @@ const paused = () => modal.open || document.hidden;
 const currentId = () =>
   home ? startStation : car.stage === 'dock' || car.stage === 'closing' ? car.next : car.origin;
 const auto = () => mode !== 0;
+// A station is static. Keep one local shadow map and refresh it only
+// when the sun has moved or another island comes into view.
+function islandLight(scene, renderer, sun, centers) {
+  const shadow = sun.shadow;
+  const size = matchMedia('(pointer: coarse)').matches ? 1024 : 1536;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  sun.castShadow = true;
+  scene.add(sun.target);
+  shadow.autoUpdate = false;
+  shadow.mapSize.set(size, size);
+  Object.assign(shadow.camera, { left: -47, right: 47, top: 47, bottom: -47, near: 206, far: 354 });
+  shadow.camera.updateProjectionMatrix();
+  shadow.bias = -0.00037;
+  shadow.normalBias = 0.048;
+  let active = -1;
+  const previous = V();
+  return (p, weather) => {
+    let id = 0,
+      best = Infinity,
+      next = Infinity;
+    centers.forEach((center, i) => {
+      const d = center.distanceTo(p);
+      if (d < best) {
+        next = best;
+        id = i;
+        best = d;
+      } else if (d < next) next = d;
+    });
+    const dir = sun.position;
+    shadow.intensity =
+      0.89 * smooth((next - best) / 25) * (1 - 0.31 * clamp(weather)) * (0.7 + 0.3 * smooth(dir.y / 134));
+    if (active !== id || previous.distanceToSquared(dir) > 1.7) {
+      previous.copy(dir);
+      active = id;
+      shadow.needsUpdate = true;
+    }
+    sun.target.position.copy(centers[id]);
+    sun.position.add(sun.target.position);
+  };
+}
+let updateLight;
 function createScene() {
   const scene = (world = new T.Scene());
   renderer = new T.WebGLRenderer({
@@ -144,15 +201,43 @@ function createScene() {
     town.root.position.copy(st.p);
     town.root.quaternion.copy(p.q);
     scene.add(town.root);
+    town.reflect(marine.mirror.include);
     return town;
   });
+  hearths(scene, towns, marine.sky.material.uniforms);
+  const centers = stops.map((st) => frame(st.s).local(29, 4));
   marine.setIslands(stops.map((st) => frame(st.s).local(32, 0)));
-  rail = makeRail(scene);
+  updateLight = islandLight(scene, renderer, marine.sun, centers);
+  const crossing = new T.Group();
+  scene.add(crossing);
+  rail = makeRail(crossing);
+  crossing.traverse((o) => marine.mirror.include(o));
+  makeLandscape(scene, marine);
   tram = makeTram();
+  tram.root.traverse((o) => {
+    o.castShadow = false;
+  });
   scene.add(tram.root);
+  tram.reflect(marine.mirror.include);
   boarding = makeBoarding(scene);
   wildlife = makeWildlife(scene);
-  // Ground the wheels on the deck without an expensive shadow map on mobile.
+  breeze = makeBreeze(scene);
+  flotilla = makeBoatLife(scene);
+  flotilla.root.traverse((o) => marine.mirror.include(o, o.material?.isMeshBasicMaterial ? 'bulb' : 'solid'));
+  for (const group of [crossing, tram.root, flotilla.root, ...towns.map((t) => t.root)])
+    group.traverse((o) => {
+      if (
+        o.isMesh &&
+        (o.geometry.attributes.coating ||
+          group === crossing ||
+          group === flotilla.root ||
+          o.castShadow ||
+          o.name === 'Cloudline No.07' ||
+          o.name === 'Sea enamel')
+      )
+        marine.shade(o.material);
+    });
+  // A contact strip moves with the wheels independently of station shadows.
   const mat = new T.MeshBasicMaterial({
     color: 0x1d191e,
     transparent: true,
@@ -195,6 +280,24 @@ function setView(n) {
           '</button>';
   }
 }
+// Frame each island across the tracks. The tower or mill sits above
+// the skyline, while the harbour stays visible below the train.
+const streets = [
+  [-29, 12, -21, 9, 10.52, 0, 46],
+  [-21, 9, 23, 9, 6.43, 1, 44],
+  [-27, 12, 15, 11, 10.42, 0, 49],
+  [-30, 12.5, -27, 11, 11.95, 1, 50],
+  [-21, 10, 26, 11, 8.42, 1, 48],
+  [-23, 11, -20, 10, 8.55, -2, 44],
+];
+function streetPose(id) {
+  const [x, y, z, u, v, w, degrees] = streets[id];
+  // In a narrow window, bring the tower closer to the centreline of the train.
+  const narrow = clamp((0.97 - innerWidth / innerHeight) * 2);
+  const eye = [x * (1 + 0.13 * narrow), y, z * (1 - 0.58 * narrow)];
+  const look = [u, v, w * (1 - narrow)];
+  return { eye, look, fov: degrees };
+}
 function cameraPose(a, s) {
   let eye,
     look,
@@ -220,12 +323,12 @@ function cameraPose(a, s) {
     if (mode === 2 && hide && !film && !reduced.matches) {
       const u = time - lastSwitch;
       if (u > 13 && !insideTunnel) {
-        setView([0, 1, 7, 4, 0, 3, 5][Math.floor(time / 13) % 7]);
+        setView([0, 1, 7, 4, 8, 3, 5][Math.floor(time / 13) % 7]);
         lastSwitch = time;
         selected = view;
       }
     }
-    if (insideTunnel && selected < 2) selected = 7;
+    if (insideTunnel && (selected < 2 || selected === 8)) selected = 7;
     if (film && bridge) {
       if (d > -23) selected = 7;
       else if (d > -45) selected = 6;
@@ -239,6 +342,36 @@ function cameraPose(a, s) {
         fov = 47;
         break;
       case 1:
+        if (scenic && side === 4) {
+          const sign = streetSide(car.origin);
+          const top = hill(car.origin);
+          eye = top ? [5.92, 2.18, sign * 11.34] : [5.62, 2.16, sign * 21.35];
+          look = top ? [9.5, 1.85, sign * 7.24] : [6.91, 1.84, sign * 17.91];
+          fov = (top ? 50 : 49) + (portrait ? 12 : 0);
+          break;
+        }
+        if (scenic && side === 6) {
+          const x = windowX(car.origin),
+            sign = streetSide(car.origin);
+          const u = paneOffset * sign * 1.056;
+          eye = [
+            x + u - (portrait ? 0.92 : 1.58) * (1 - 0.84 * paneFocus),
+            2.9 - 0.34 * paneFocus,
+            sign * (21 - 0.65 * paneFocus),
+          ];
+          look = [x + u - (portrait ? 0.099 : 0.2) * (1 - paneFocus), 2.48 - 0.084 * paneFocus, sign * 16.4];
+          const fit = (halfWidth) => (Math.atan((halfWidth * innerHeight) / innerWidth) * 360) / Math.PI - 21;
+          fov = mix(
+            portrait ? Math.max(52, fit(0.462)) : 35,
+            portrait ? Math.max(13, fit(0.227)) : 26,
+            paneFocus
+          );
+          break;
+        }
+        if (scenic && side === 3) {
+          ({ eye, look, fov } = streetPose(car.origin));
+          break;
+        }
         eye = [-21, 12.1, 17];
         look = [1, 1.4, -0.6];
         fov = 45;
@@ -255,10 +388,36 @@ function cameraPose(a, s) {
         break;
       case 4:
       case 5: {
-        const side = selected === 4 ? -1 : 1;
-        eye = [0.69 * side, 2.05, -0.47];
-        look = [5 * side, 1.78, -0.37];
+        eye = selected === 5 ? [0.892, 1.95, -0.47] : [-0.69, 2.05, -0.47];
+        look = [-5, 1.78, -0.37];
         fov = 65;
+        if (selected === 5) {
+          const dt = time - lastHello;
+          // Let the sill enter the frame as we pass the neighbours at the
+          // ends of a platform. Keep the horizon fixed on the open coast.
+          const dist = Math.min(
+            ...stops.map((st) => Math.abs(mod(s - st.s + length / 2, length) - length / 2))
+          );
+          const platform = scenic
+            ? +(side === 1)
+            : reduced.matches
+              ? 0
+              : smooth((dist - 1) / 9) * smooth((32 - dist) / 15);
+          const focus = reduced.matches
+            ? 0
+            : smooth(dt / 0.52) * smooth((2.96 - dt) / 0.89) * smooth((4 - dist) / 3);
+          look = [5, 2.7 - 1.062 * platform - 0.27 * focus, -0.32 - 0.129 * focus];
+          fov = 63 + 7 * platform - (portrait ? 13 : 24) * focus;
+          if (scenic && side === 1) {
+            look[1] = 1.53;
+            look[2] = -0.47 + ([1, 4, 5].includes(car.origin) ? -0.48 : 0.48);
+            if (portrait) fov += 18;
+          }
+          if (scenic && side === 2) {
+            look[1] = portrait ? 2.54 - 0.12 * focus : 2.729 - 0.31 * focus;
+            fov = portrait ? 64 - 25 * focus : 62 - 27 * focus;
+          }
+        }
         if (film && bridge && d < 0) {
           eye = [-1.24, 2.23, -0.47];
           look = [-12, -2.81, 0.32];
@@ -271,6 +430,17 @@ function cameraPose(a, s) {
         look = [portrait ? -1.025 : -1.39, 1.91, 0.52];
         fov = 59;
         break;
+      case 8: {
+        // Keep the horizon level even when the line climbs to the garden.
+        const distance =
+          (scenic ? [46, 43, 54, 50, 72, 49][car.origin] : Math.max(32, (a.p.y + 5) * 2.21)) *
+          (portrait ? 1.08 : 1);
+        const t = scenic ? (car.origin % 2 ? -0.51 : 0.5) * (portrait ? 0.6 : 1) : -0.67;
+        eye = [-distance, 4.25 - a.p.y, t * distance];
+        look = [0, (scenic ? [6, 5.4, 6, 8.4, 6.15, 4.96][car.origin] : 1.39) - a.p.y, 0];
+        fov = 52;
+        break;
+      }
       case 7:
         eye = [0, 2.75, 5.32];
         look = [0, 2.3, 16.5];
@@ -293,15 +463,28 @@ function cameraPose(a, s) {
       fov = 56;
     }
     if (portrait) fov += selected <= 1 ? 21 : 11;
+    // Allow for the bottom bar on short windows. Keep the framing steady
+    // when hiding the controls or taking a photograph.
+    if (scenic && (side === 1 || side === 3)) {
+      const short = clamp((605 - innerHeight) / 290);
+      fov += 6 * short;
+      oy = -0.049 * short;
+    }
   }
-  const inside = selected > 1 && !home;
+  const waterline = selected === 8;
+  const inside = ((selected > 1 && !waterline) || (scenic && (side === 4 || side === 6))) && !home;
   const pos = V(...eye),
     aim = V(...look);
   if (!inside) {
     const v = pos.clone().sub(aim),
       l = v.length() * zoom;
+    const street = scenic && side === 3;
     const theta = Math.atan2(v.z, v.x) + yaw,
-      el = clamp(Math.asin(v.y / v.length()) + pitch, -0.065, 1.37);
+      el = clamp(
+        Math.asin(v.y / v.length()) + pitch,
+        street ? -0.028 : -0.065,
+        waterline ? 0.64 : street ? 1.13 : 1.37
+      );
     pos
       .set(Math.cos(theta) * Math.cos(el), Math.sin(el), Math.sin(theta) * Math.cos(el))
       .multiplyScalar(l)
@@ -317,12 +500,13 @@ function cameraPose(a, s) {
     fov *= zoom;
   }
   camera.position.copy(a.local(pos.x, pos.y, pos.z));
+  if (waterline) camera.position.y = Math.max(1.6, a.p.y + pos.y);
   camera.up.set(0, 1, 0);
   camera.lookAt(a.local(aim.x, aim.y, aim.z));
   if (home && portrait)
     fov = Math.max(fov, (2 * Math.atan(5.7 / 18.5 / (innerWidth / innerHeight)) * 180) / Math.PI);
   camera.fov = fov;
-  if (home)
+  if (home || oy)
     camera.setViewOffset(
       innerWidth,
       innerHeight,
@@ -353,9 +537,36 @@ function paint() {
   tram.root.rotateZ(
     -clamp(lean * 0.01, 0, 0.04) + Math.sin(odometer * 1.7) * 0.0011 * (reduced.matches ? 0 : 1)
   );
-  marine.update({ time, camera, phase, weather, tunnel });
-  towns.forEach((t) => t.update(time, dusk));
-  rail(time, s, camera.position);
+  marine.update({ time, phase, weather, tunnel, reduced: reduced.matches });
+  updateLight(a.p, weather);
+  const rain = clamp(weather - 1);
+  const beacon = Math.max(dusk, 0.59 * smooth((phase - 1.48) * 1.9) * smooth(4 - phase), 0.41 * rain);
+  towns.forEach((town, i) => {
+    const st = stops[i];
+    const along = (a.p.x - st.p.x) * st.f.x + (a.p.z - st.p.z) * st.f.z;
+    const sinceWave = i === car.origin && scenic && side === 1 ? time - lastWave : Infinity;
+    const delivery = i === car.origin && scenic && side === 4;
+    const laneClock = delivery ? time - sceneOpened + (hill(i) ? 5.55 : 1.45) : time;
+    town.update(
+      time,
+      dusk,
+      camera.position,
+      rain,
+      along,
+      sinceWave,
+      reduced.matches,
+      beacon,
+      phase,
+      laneClock
+    );
+  });
+  rail(time);
+  // A window opens a little before the next crossing. Driving always uses
+  // the continuous simulation clock, regardless of how long a visit lasted.
+  const crossingTime =
+    scenic && side === 0 ? time - sceneOpened + [0, 1.6, 5.1, 7.6, 6.65, 6.8][car.origin] : time;
+  breeze(crossingTime, s, camera, dusk, rain, reduced.matches);
+  flotilla(crossingTime, camera, phase, rain, reduced.matches, time);
   tram.update({
     time,
     speed: car.speed,
@@ -366,11 +577,13 @@ function paint() {
     passengers: car.passengers,
     tunnel,
     whale,
-    rain: clamp(weather - 1),
+    rain,
     ...pov,
   });
   boarding({ time, car });
-  wildlife(time, s);
+  wildlife(crossingTime, s);
+  if (tunnel < 0.95 && !(scenic && [1, 2, 6].includes(side) && Math.abs(yaw) < 0.46))
+    marine.mirror.draw(camera, crossingTime, phase, weather, !home && (view === 8 || view === 4));
   renderer.render(world, camera);
 }
 function pop(msg, duration = 2400) {
@@ -436,7 +649,12 @@ function simulate(dt) {
   let delta = mod(target - phase + 2, 4) - 2;
   phase = mod(phase + delta * (1 - Math.exp(-2.6 * dt)), 4);
   weather = mix(weather, weatherChoice, 1 - Math.exp(-2.8 * dt));
-  if (home) return;
+  if (scenic && side === 6) {
+    const k = reduced.matches ? 1 : 1 - Math.exp(-8.6 * dt);
+    paneFocus = mix(paneFocus, Math.abs(pane), k);
+    paneOffset = mix(paneOffset, pane, k);
+  }
+  if (home || scenic) return;
   if (view === 3) {
     walkZ = clamp(walkZ + dt * 1.65 * (+keys.has('forward') - keys.has('back')), -3.84, 3.77);
     walkX = clamp(walkX + dt * (+keys.has('KeyA') - keys.has('KeyD')), -0.32, 0.32);
@@ -470,17 +688,28 @@ function animate(now) {
   }
   if ((tickUI -= dt) <= 0) {
     tickUI = 0.077;
-    if (!home) hud();
+    if (!home && !scenic) hud();
+    if (scenic && (side === 1 || side === 2) && $('sayHello').hidden && greetingReady()) {
+      $('sayHello').hidden = false;
+    }
     sound.update(time, car.speed, odometer, clamp(weather - 1), inTunnel(car.s), view >= 2 && view <= 6);
   }
   paint();
   if (frameCount++ > 6 && frameCount < 67) frameCost += dt;
-  if (frameCount === 67 && frameCost / 59 > 0.046 && quality === 1 && innerWidth * innerHeight > 560000) {
+  if (frameCount === 67 && frameCost / 59 > 0.046 && quality === 1 && canvas.width * canvas.height > 560000) {
     quality = 0.81;
     resize();
   }
 }
 function toolbar() {
+  if (scenic) {
+    $('toolbar').innerHTML =
+      btn('sky', '时间与天气', 'time') +
+      btn('audio', save.audio ? '关闭声音' : '开启声音', save.audio ? 'unmute' : 'mute') +
+      btn('photo', '拍照', 'photo') +
+      btn('hide', '隐藏界面', 'eye');
+    return;
+  }
   $('toolbar').innerHTML =
     btn('map', '线路图', 'map', 'optional text-btn', true) +
     btn('journal', '旅行手记', 'book', 'optional text-btn', true) +
@@ -497,10 +726,34 @@ function setHidden(value) {
     canvas.focus({ preventScroll: true });
   }
 }
+// Inspect a live window without advancing the train or earning an arrival.
+function lookAround(id, nextSide) {
+  if (side === 6) $('pop').hidden = true;
+  if (nextSide === 6 && side !== 6) pop('轻点窗户看近景，再点一次退回', 2200);
+  pane = paneFocus = paneOffset = 0;
+  side = nextSide;
+  sceneOpened = time;
+  car = routeState(mod(id, stops.length));
+  const st = stops[car.origin];
+  const sea = [0, 0, 0, -36, 0, -15];
+  if (side === 0) car.s += sea[st.id];
+  if (side === 1) car.s += neighboursAt(st.id);
+  phase = phaseChoice ? phaseChoice - 1 : period(car.s);
+  weather = weatherChoice;
+  setView([4, 5, 5, 1, 1, 8, 1][side]);
+  lastHello = lastWave = -Infinity;
+  $('spot').textContent = st.name;
+  $('sayHello').hidden = side !== 1 && side !== 2;
+  $('sayHello').textContent = side === 1 ? '和他们挥手' : '和店主打招呼';
+  for (const b of $('scenery').querySelectorAll('[data-side]'))
+    b.ariaPressed = String(+b.dataset.side === side);
+  paint();
+}
 function begin(n, special = false) {
   if (modal.open) closePanel();
   $('pop').hidden = true;
   mode = n;
+  lastHello = -Infinity;
   home = false;
   film = special;
   filmEnd = false;
@@ -547,11 +800,14 @@ function configureMode() {
 }
 function toHome() {
   closePanel();
+  scenic = false;
+  $('scenery').hidden = true;
   home = true;
   film = false;
   mode = 0;
   setView(0);
   car = routeState(startStation);
+  $('pop').hidden = true;
   stopInput();
   $('cover').hidden = false;
   $('running').hidden = true;
@@ -592,6 +848,9 @@ function hud() {
     );
   }
   let h = tip;
+  const responding = canGreet() && time - lastHello <= 2.9;
+  if (canGreet() && time - lastHello > 6 && Math.abs(yaw) < 0.66 && Math.abs(pitch) < 0.52)
+    h = wide() ? '轻点柜台或按 G 打招呼' : '轻点柜台打招呼';
   if (!h && mode === 0) {
     if (car.stage === 'ready') h = '按住动力或 W 启程';
     else if (car.stage === 'drive' && d < 12 && !save.assist && car.speed < 1.5)
@@ -601,7 +860,7 @@ function hud() {
     else if (km > limit + 1) h = wind ? '桥上有侧风，轻轻制动' : '松开动力，弯道减速';
   }
   if (!h && filmEnd && dock) h = '已抵达白鲸港，打开手记读小满的来信';
-  $('hint').hidden = !h;
+  $('hint').hidden = !h || responding;
   if (h) setText('hint', h);
 }
 
@@ -692,7 +951,7 @@ function content(kind, index) {
   if (kind === 'help')
     return `<div class="guide"><h3>驾驶电车</h3><p>按住 W 加速，松开滑行，按住 S 制动。参考仪表上的建议速度，侧风、急弯和急刹都会影响舒适度。</p>
  <p>默认辅助进站。关闭辅助后，在距站台 7 米内降到 5 km/h 以下按 E 开门。上下车结束后按 E 关门发车。</p>
- <h3>车厢漫游</h3><p>旅客模式下，点「走动」进入过道，按住向前或向后移动。也可以用 W / S 移动、A / D 侧身。点「入座」坐到海边，再点「换座」看另一边。</p>
+ <h3>车厢漫游</h3><p>旅客模式下，点「走动」进入过道，按住向前或向后移动。也可以用 W / S 移动、A / D 侧身。点「入座」坐到海边，再点「换座」看另一边。停站时坐在靠站座，轻点柜台或按 G 和店主打招呼。</p>
  <h3>随车工具</h3><p>拖动画面环视，C 换视角，P 拍照，M 查看线路图，Esc 暂停。按 H 隐藏界面，轻点画面可恢复。慢生活会自动切换镜头。</p></div>
  <div class="actions">${btn('resume', '知道了', 'ok', 'primary', true)}</div>`;
   const tools = [
@@ -768,7 +1027,7 @@ function closePanel() {
 }
 function capture() {
   paint();
-  photo = postcard(canvas, stops[car.next], weatherNames[Math.round(weather)]);
+  photo = postcard(canvas, stops[scenic ? car.origin : car.next], weatherNames[Math.round(weather)]);
   photo.caption = '正在收入相册…';
   const card = photo;
   sound.play('shutter');
@@ -826,6 +1085,23 @@ function hideControls() {
 }
 function action(a, b) {
   switch (a) {
+    case 'scenery':
+      home = false;
+      scenic = true;
+      $('cover').hidden = true;
+      $('scenery').hidden = false;
+      sound.set(save.audio);
+      toolbar();
+      lookAround(startStation, 0);
+      canvas.focus({ preventScroll: true });
+      break;
+    case 'greet':
+      greet();
+      break;
+    case 'prior':
+    case 'later':
+      lookAround(car.origin + (a === 'prior' ? -1 : 1), side);
+      break;
     case 'home':
       toHome();
       break;
@@ -902,9 +1178,9 @@ document.addEventListener('click', (e) => {
     startStation = +d.stop;
     car = routeState(startStation);
     closePanel();
-    $('coast').textContent = stops[startStation].name + ' 出发　 /　全 六 站';
     $('departure').textContent = stops[startStation].name + ' 发车';
-  } else if ('story' in d) openPanel('story', +d.story);
+  } else if ('side' in d) lookAround(car.origin, +d.side);
+  else if ('story' in d) openPanel('story', +d.story);
   else if ('view' in d) {
     closePanel();
     changeView(+d.view);
@@ -989,11 +1265,88 @@ canvas.addEventListener('pointermove', (e) => {
     setView(0);
     return;
   }
-  yaw = drag.yaw + dx * (view <= 1 ? -0.006 : 0.0045);
-  pitch = clamp(drag.pitch + dy * 0.0044, view <= 1 ? -0.28 : -1.26, 1.25);
+  const orbit = (view <= 1 || view === 8) && !(scenic && (side === 4 || side === 6));
+  yaw = drag.yaw + dx * (orbit ? -0.006 : 0.0045);
+  if (view === 8) {
+    const base = scenic ? (car.origin % 2 ? -0.47 : 0.47) : -0.59;
+    yaw = clamp(yaw, base - 1.12, base + 1.12);
+  }
+  if (scenic && side === 3) {
+    const { eye, look } = streetPose(car.origin);
+    const center = Math.atan2(eye[2] - look[2], look[0] - eye[0]);
+    yaw = clamp(yaw, center - 1.16, center + 1.16);
+  }
+  pitch = clamp(drag.pitch + dy * 0.0044, orbit ? -0.28 : -1.26, 1.25);
 });
+let lastHello = -Infinity,
+  lastWave = -Infinity;
+function canGreet() {
+  return !home && !hide && view === 5 && (car.stage === 'dock' || car.stage === 'ready');
+}
+function greetingReady() {
+  return scenic && side === 1 ? time - lastWave >= 3.4 : time - lastHello >= 2.96;
+}
+function localRay(e, id) {
+  const rect = canvas.getBoundingClientRect(),
+    caster = new T.Raycaster();
+  caster.setFromCamera(
+    new T.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      1 - ((e.clientY - rect.top) / rect.height) * 2
+    ),
+    camera
+  );
+  return caster.ray.applyMatrix4(towns[id].root.matrixWorld.clone().invert());
+}
+function focusWindow(e) {
+  if (hide || paused()) return;
+  const id = car.origin;
+  if (!e) pane = pane === 0 ? -1 : pane === -1 ? 1 : 0;
+  else if (pane) pane = 0;
+  else {
+    const sign = streetSide(id),
+      ray = localRay(e, id);
+    const x = windowX(id);
+    for (const k of [-1, 1]) {
+      const center = V(x + sign * k * 1.056, 2.39, sign * 16.54);
+      if (ray.intersectsBox(new T.Box3().setFromCenterAndSize(center, V(1.79, 1.85, 1.01)))) pane = k;
+    }
+    if (!pane) return;
+  }
+  $('pop').hidden = true;
+  yaw = pitch = 0;
+  zoom = 1;
+}
+function greet(e) {
+  if (scenic && side === 6) return focusWindow(e);
+  const wave = scenic && side === 1;
+  if (!canGreet() || paused() || !greetingReady()) return;
+  const id = currentId();
+  // Hit the people or the counter in station coordinates, including after
+  // orbiting or zooming. A drag or a tap to restore the HUD takes precedence.
+  if (e) {
+    const ray = localRay(e, id);
+    const z = neighboursAt(id) - 0.38;
+    const bounds = wave
+      ? new T.Box3(V(2.14, 0.76, z - 1.12), V(3.54, 3.43, z + 1.12))
+      : new T.Box3(V(5.56, 1.36, -2.51), V(7, 3.31, 1.87));
+    if (!ray.intersectsBox(bounds)) return;
+  }
+  if (scenic) $('sayHello').hidden = true;
+  if (wave) {
+    lastWave = time;
+    sound.play('wave', id);
+  } else {
+    lastHello = time;
+    towns[id].greet(time);
+    sound.play('hello', id);
+  }
+}
 canvas.addEventListener('pointerup', (e) => {
-  if (drag && drag.id === e.pointerId && !drag.moved && hide) hideControls();
+  if (drag && drag.id === e.pointerId && !drag.moved) {
+    if (hide) hideControls();
+    else greet(e);
+  }
   drag = null;
 });
 canvas.addEventListener('lostpointercapture', () => (drag = null));
@@ -1002,7 +1355,11 @@ canvas.addEventListener(
   (e) => {
     if (home) return;
     e.preventDefault();
-    zoom = clamp(zoom * Math.exp(e.deltaY * 0.00085), 0.62, view <= 1 ? 1.63 : 1.27);
+    zoom = clamp(
+      zoom * Math.exp(e.deltaY * 0.00085),
+      0.62,
+      view <= 1 && !(scenic && (side === 4 || side === 6)) ? 1.63 : 1.27
+    );
   },
   { passive: false }
 );
@@ -1012,7 +1369,18 @@ function command(e, down) {
   if (k === 'Escape' && !home && down && !e.repeat) {
     e.preventDefault();
     if (hide) hideControls();
+    else if (scenic) toHome();
     else openPanel('pause');
+    return;
+  }
+  if (scenic) {
+    if (!down || e.repeat || !['ArrowRight', 'ArrowLeft', 'KeyP', 'KeyH', 'KeyC', 'KeyG'].includes(k)) return;
+    e.preventDefault();
+    if (k === 'ArrowLeft' || k === 'ArrowRight') lookAround(car.origin + (k === 'ArrowLeft' ? -1 : 1), side);
+    if (k === 'KeyC') lookAround(car.origin, (side + 1) % scenes.length);
+    if (k === 'KeyG') greet();
+    if (k === 'KeyP') capture();
+    if (k === 'KeyH') hideControls();
     return;
   }
   if (down && !e.repeat && k === 'KeyM') {
@@ -1037,6 +1405,7 @@ function command(e, down) {
       'KeyC',
       'KeyE',
       'KeyP',
+      'KeyG',
       'KeyH',
       'ArrowRight',
       'ArrowLeft',
@@ -1048,6 +1417,10 @@ function command(e, down) {
   e.preventDefault();
   if (e.repeat) return;
   if (down) {
+    if (k === 'KeyG') {
+      greet();
+      return;
+    }
     if (k === 'KeyH') {
       hideControls();
       return;
@@ -1113,8 +1486,8 @@ try {
     }),
     snapshot: () => ({
       home,
-      mode: modes[mode],
-      view: views[view],
+      mode: scenic ? '六站看景' : modes[mode],
+      view: scenic ? scenes[side] : views[view],
       hidden: hide,
       paused: paused(),
       film,

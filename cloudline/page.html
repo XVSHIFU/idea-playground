@@ -50,7 +50,7 @@
     </div>
    </div>
    <button class="special" data-act="sunset"><svg class="ic"><use href="#i-sunset"/></svg><span>白鲸港 · 落日班次</span><svg class="ic"><use href="#i-next"/></svg></button>
-   <span id="coast" class="coastline">海 岸 环 线　 /　全 六 站</span>
+   <button id="coast" class="coastline" data-act="scenery"><svg class="ic"><use href="#i-focus"/></svg>六站看景<svg class="ic"><use href="#i-next"/></svg></button>
   </section>
   <section id="running" hidden aria-label="行车">
    <button id="upnext" data-act="map"><span id="stationCode"></span><span><small id="nextLabel">下一站</small><b id="stationName"></b></span><strong id="distance"></strong></button>
@@ -67,6 +67,18 @@
    <div class="traveller" hidden id="traveller"></div>
    <div class="view-tools"><button id="cam" data-act="view"></button><button data-act="photo" title="拍照 P" aria-label="拍照"><svg class="ic"><use href="#i-photo"/></svg></button><button data-act="hide" title="隐藏界面 H" aria-label="隐藏界面"><svg class="ic"><use href="#i-eye"/></svg></button></div>
    <button class="trip-mode" data-act="mode" id="tripMode"></button>
+  </section>
+  <section id="scenery" hidden aria-label="六站看景">
+   <button id="leaveScene" data-act="home"><svg class="ic"><use href="#i-prev"/></svg>首页</button>
+   <nav class="window-nav" aria-label="车窗选景">
+    <div class="change-stop">
+     <button data-act="prior" aria-label="上一站"><svg class="ic"><use href="#i-prev"/></svg></button>
+     <span id="spot" aria-live="polite"></span>
+     <button data-act="later" aria-label="下一站"><svg class="ic"><use href="#i-next"/></svg></button>
+    </div>
+    <div class="change-side"><button data-side="0">海面</button><button data-side="1">站台</button><button data-side="2">小店</button><button data-side="3">街景</button><button data-side="4">街角</button><button data-side="5">倒影</button><button data-side="6">窗前</button></div>
+    <button data-act="greet" id="sayHello" hidden>打招呼</button>
+   </nav>
   </section>
   <nav id="toolbar" aria-label="旅行工具"></nav>
  </div>

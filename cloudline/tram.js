@@ -21,7 +21,7 @@ function cached(k, construct) {
 }
 const unit = V(1, 1, 1);
 const rotation = (a, b, c) => new T.Quaternion().setFromEuler(new T.Euler(a, b, c));
-class Paint {
+export class Paint {
   p = [];
   n = [];
   c = [];
@@ -118,7 +118,7 @@ const red = 0xad4333,
   cedar = 0x975335,
   oak = 0xc78547,
   leather = 0x743930;
-function localLight(strength) {
+export function localLight(strength) {
   const warm = { value: new T.Vector3(0.15, 0.13, 0.11) };
   const mat = new T.MeshLambertMaterial({ vertexColors: true });
   mat.userData.warm = warm;
@@ -592,7 +592,7 @@ const passengers = [
   [-1, -1.365, 0x39725e, 0x483634, 0xdea760],
   [1, 2.275, 0x6167a1, 0x472a27, 0xd37155],
 ];
-function portrait({ body, face, eyes, index, height, skin, hair, scarf, girl, sleepy }) {
+export function portrait({ body, face, eyes, index, height, skin, hair, scarf, girl, sleepy }) {
   const eye = 0x392529;
   face.orb(0, 0.016, -0.012, 0.211, 0.232, 0.194, hair, 0, 0, 0, 14);
   face.orb(0, -0.022, 0.042, 0.188, 0.187, 0.169, skin, 0, 0, 0, 16);
@@ -890,12 +890,13 @@ export function makeTram() {
       float t=fract(clock*(.15+.36*seed)+seed*5.23);
       vec2 v=fract(uv)-vec2(.18+.62*seed, .9-.76*t*t);
       v.x+=.022*sin(11.*v.y+seed*35.);
-      float d=length(v*vec2(1.,1.46));
+      v*=1.07+.67*fract(13.*seed);
+      float d=length(v*vec2(1.,1.36));
       float fade=smoothstep(.0,.17,t)*(1.-smoothstep(.84,1.,t));
       float rim=1.-smoothstep(.017,.053,abs(d-.067));
       float gleam=1.-smoothstep(.009,.04,length(v-vec2(.022,-.032)));
       float streak=(1.-smoothstep(.0,.042,abs(v.x)))*smoothstep(.03,.08,v.y)*(1.-smoothstep(.12,.4,v.y));
-      return vec2(rim*.31+gleam+streak*.16,1.-smoothstep(.044,.12,d))*fade;
+      return vec2(rim*.21+gleam*.83+streak*.19,1.-smoothstep(.044,.12,d))*fade;
     }
     ` + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -911,7 +912,7 @@ export function makeTram() {
      bool front=abs(panePos.z)>5.;
      vec2 coord=vec2(front?panePos.x:panePos.z,panePos.y);
      if(!front)coord.x-=coord.y*.014*weatherGlass.z;
-     vec2 wet=beads(coord*vec2(12.,4.3),weatherGlass.x)+.57*beads(coord*vec2(19.,8.75)+1.56,weatherGlass.x*.53);
+     vec2 wet=beads(coord*vec2(14.,5.6),weatherGlass.x)+.54*beads(coord*vec2(27.,12.4)+1.56,weatherGlass.x*.53);
      wet*=weatherGlass.y*(front?.47:1.);
      outgoingLight=mix(outgoingLight,vec3(.15,.26,.33),clamp(wet.y,0.,1.)) + vec3(.68,.84,.91)*wet.x;
      diffuseColor.a=min(.86,diffuseColor.a+.73*wet.x+.22*wet.y);
@@ -920,11 +921,11 @@ export function makeTram() {
   `
     );
   };
-  shell.finish(trimLight.mat, root, 'Cloudline No.07', true);
-  paint.finish(bodyLight.mat, root, 'Sea enamel', true);
-  pane.finish(glass, root, 'Window panes');
+  const body = shell.finish(trimLight.mat, root, 'Cloudline No.07', true);
+  const enamel = paint.finish(bodyLight.mat, root, 'Sea enamel', true);
+  const panes = pane.finish(glass, root, 'Window panes');
   inside.finish(warm.mat, root, 'Wood, brass and porcelain');
-  lum.finish(lamps, root, 'Headlights and cabin lamps');
+  const bulbs = lum.finish(lamps, root, 'Headlights and cabin lamps');
   const doors = makeDoors(root, trimLight.mat, glass);
   const destination = fixtures(root);
   const regulars = passengers.map((_, i) => rider(root, warm.mat, i));
@@ -1003,7 +1004,15 @@ export function makeTram() {
     }
   }
   update({ time: 0, passengers: 8 });
-  return { root, update };
+  function reflect(include) {
+    include(body);
+    include(enamel);
+    include(panes, 'window');
+    include(bulbs, 'bulb');
+    for (const { leaf } of doors)
+      for (const piece of leaf.children) include(piece, piece.material === glass ? 'window' : 'solid');
+  }
+  return { root, update, reflect };
 }
 
 // Two doors serve separate queues. Every stop uses the same seven travellers,
