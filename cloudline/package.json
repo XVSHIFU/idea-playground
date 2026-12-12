@@ -1,0 +1,10 @@
+{
+  "name": "cloudline",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.cjs", "test": "node --test line.test.js" },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.180.0"
+  }
+}

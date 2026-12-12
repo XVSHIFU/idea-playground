@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e413e">
+<title>云海电车 · CLOUDLINE ｜海风与远方</title>
+<meta name="description" content="驾驶复古电车环游六座海岛。入座、环视，在海风中收集邮戳和旅人的故事。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23164e46'/%3E%3Cpath d='M8 20V9Q16 4 24 9V20ZM6 27L11 20M26 27L21 20M7 24H25M8 16H24' stroke='%23ffedc5' fill='none' stroke-width='2'/%3E%3C/svg%3E">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+ <symbol viewBox="0 0 24 24" id="i-train"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 12h14M12 6v6M5 22l3-4m11 4-3-4M8 6h8m-8 9h1m6 0h1M7 21h10"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-next"><path d="M3 12h18m-6-6 6 6-6 6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-prev"><path d="M21 12H3m6-6-6 6 6 6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-book"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5Q17 2 12 6v14M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-map"><path d="M3 5 9 3l6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15m6-12v15"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-photo"><path d="M2 9Q2 7 4 7h3l2-3h6l2 3h3q2 0 2 2v10H2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-time"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-unmute"><path d="M11 4 5 9H2v6h3l6 5zM15 9q3 3 0 6m3-10q7 7 0 14"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-mute"><path d="M11 4 5 9H2v6h3l6 5zM16 10l5 5m0-5-5 5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-pause"><path d="M8 5v14m8-14v14" stroke-width="3.6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-help"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6q-1.5.9-1.5 2.5m0 2.5v.3"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-close"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-walk"><circle cx="13" cy="4" r="2"/><path d="M5 13 8 8l5-1 3 5 4 1M13 7l-2 7 5 3 1 5m-6-8L8 20l-4 1"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-leaf"><path d="M20 3C15 8 1 4 4 16c5 8 19 2 16-13ZM3 22c2-6 6-7 12-11"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-chair"><path d="M5 4q1-2 4-1l2 8h7q3 0 3 4H8ZM3 8l3 10h13M11 18l-2 3M17 18l2 3"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-ticket"><path d="M2 6h20v4a2 2 0 1 0 0 4v4H2v-4a2 2 0 1 0 0-4zM15 7v1m0 3v2m0 3v1M6 10h5m-5 4h3"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-eye"><path d="M2 12Q12-2 22 12 12 26 2 12Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-focus"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><circle cx="12" cy="12" r="4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-dots"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-sunset"><path d="M2 16h20M4 20h16M7 16a5 5 0 0 1 10 0M12 5v3m-8 2 2 2m14-2-2 2"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-down"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-ok"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-door"><path d="M3 20V4h18v16H3Zm9-16v16m-4-9v2m8-2v2"/></symbol>
+</svg>
+<main id="app">
+ <canvas id="world" tabindex="0" aria-label="云海电车三维场景，拖动环视，滚轮调节距离"></canvas>
+ <div id="boot"><span>云海电车</span><p>海岸环线正在准备发车</p></div>
+ <div id="chrome" hidden>
+  <section id="cover" aria-label="出发">
+   <div class="brand"><svg viewBox="0 0 60 38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 26V11Q30 2 41 11V26ZM19 19H41M30 11V19M22 23h2m12 0h2m-20 9 6-6m18 6-6-6M14 13H2m12 5H5m9 5H9M46 13h12m-12 5h9m-9 5h5"/></g></svg>CLOUDLINE</div>
+   <div class="intro">
+    <h1>云海电车</h1>
+    <p class="subtitle">海风与远方</p><span id="departure"></span>
+    <div class="choices">
+     <button class="punch" data-start="0"><svg class="ic"><use href="#i-train"/></svg><span>列车长<small>亲自驾驶</small></span><i></i><svg class="ic"><use href="#i-next"/></svg></button>
+     <div><button data-start="1"><svg class="ic"><use href="#i-chair"/></svg>旅客模式</button><button data-start="2"><svg class="ic"><use href="#i-leaf"/></svg>慢生活</button></div>
+    </div>
+   </div>
+   <button class="special" data-act="sunset"><svg class="ic"><use href="#i-sunset"/></svg><span>白鲸港 · 落日班次</span><svg class="ic"><use href="#i-next"/></svg></button>
+   <span id="coast" class="coastline">海 岸 环 线　 /　全 六 站</span>
+  </section>
+  <section id="running" hidden aria-label="行车">
+   <button id="upnext" data-act="map"><span id="stationCode"></span><span><small id="nextLabel">下一站</small><b id="stationName"></b></span><strong id="distance"></strong></button>
+   <div id="hint" hidden role="status"></div>
+   <div id="driver">
+    <div class="readings"><span id="advice"></span><span id="comfort"></span><button id="assist" data-act="assist"></button></div>
+    <div class="console">
+     <button id="brake" class="pedal">制动<kbd>S</kbd></button>
+     <div class="dial"><svg viewBox="-60 -60 120 90"><path d="M-53 12a54.34 54.34 0 1 1 106 0" pathLength="100" fill="none" stroke="#ded8bb" stroke-width="4" stroke-dasharray="1.3 2.7"/><path id="needle" d="M-53 12a54.34 54.34 0 1 1 106 0" pathLength="100" fill="none" stroke="#faad52" stroke-width="4" stroke-dasharray="0 100"/></svg><b id="speed">00</b><small>km/h</small></div>
+     <button id="power" class="pedal">动力<kbd>W</kbd></button>
+    </div>
+    <button id="doors" class="wide" hidden></button>
+   </div>
+   <div class="traveller" hidden id="traveller"></div>
+   <div class="view-tools"><button id="cam" data-act="view"></button><button data-act="photo" title="拍照 P" aria-label="拍照"><svg class="ic"><use href="#i-photo"/></svg></button><button data-act="hide" title="隐藏界面 H" aria-label="隐藏界面"><svg class="ic"><use href="#i-eye"/></svg></button></div>
+   <button class="trip-mode" data-act="mode" id="tripMode"></button>
+  </section>
+  <nav id="toolbar" aria-label="旅行工具"></nav>
+ </div>
+ <div id="pop" hidden role="status"></div>
+ <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+</main>
+<script id="media" type="application/json">@@MEDIA@@</script>
+<script>/* Three.js
+@@LIB@@ */
+@@CODE@@</script>
+</body>
+</html>
