@@ -25,7 +25,7 @@ import { town } from './town'
 type Seed = ReturnType<typeof planting>
 const ss = T.MathUtils.smoothstep
 // Shared frond geometry. Each opposite pair grows shorter towards the tip.
-const frond = (() => {
+export const frond = (() => {
   const p: number[] = []
   for (let i = 0; i < 9; i++) {
     const t = i / 9,
@@ -261,6 +261,22 @@ export function shoreline(scene: T.Scene, m: Maps, l: Light, g: Seed, roofs: Sha
       Array.from({ length: 26 }, (_, j) => to - ((to - from) * j) / 25),
       (x, z) => rail(z).point(x, -1.293 - 0.34 * ss(Math.abs(x), 1.31, 2.35)),
     )
+    // The approach rises above the lots at Shiomi. Close the seaward face down to
+    // the actual ground, including the view from the inn across the cutting.
+    if (to > length - 188 && from < length - 14) {
+      const start = Math.max(from, length - 188),
+        end = Math.min(to, length - 14)
+      const rows = Array.from({ length: 27 }, (_, j) => end - ((end - start) * j) / 26)
+      meshGrid(part, paint('stone'), [-3.85, -2.67, -2.06, 2.06, 2.67, 3.85], rows, (x, z) =>
+        rail(z).point(x, Math.abs(x) > 3 ? -6.6 : Math.abs(x) > 2.1 ? -2.15 : -1.49),
+      )
+      for (let z = start; z < end; z += 4) {
+        const x = rail(z).point(-2.38, -1.59),
+          y = rail(Math.min(end, z + 4)).point(-2.38, -1.59)
+        k.beam('slate', x, y, 0.118, 0.92, 3)
+        k.post('slate', x.x, x.z, x.y - 2.05, 2.1, 0.14)
+      }
+    }
     for (let s = from; s < to; s += 0.66666666667) {
       const a = rail(s)
       b('bark', a.p.x, a.p.y - 1.251, a.p.z, 2.21, 0.113, 0.242, 1, a.angle)
@@ -392,6 +408,7 @@ export function shoreline(scene: T.Scene, m: Maps, l: Light, g: Seed, roofs: Sha
     renderer: T.WebGLRenderer,
     view: T.PerspectiveCamera,
     photo: boolean,
+    f?: import('./calendar').Moment['suite'],
   ) => {
     const p = local(eye)
     const near = eye.distanceToSquared(dock.p) < 220 ** 2
@@ -422,7 +439,7 @@ export function shoreline(scene: T.Scene, m: Maps, l: Light, g: Seed, roofs: Sha
     if (s > length - 410 && !port)
       port = town(area, paint, l, (a, plants, close) => trees(a, g, plants, close), roofs)
     if (port) {
-      port(p.sub(harbour), tier, hour, s > length - 362)
+      port(p.sub(harbour), tier, hour, s > length - 362, f)
       if (s > length - 100) pool.update(scene, renderer, view, p, tier, photo)
       else pool.uniforms.hasPier.value = 0
     }

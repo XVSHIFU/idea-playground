@@ -176,7 +176,7 @@ export function palette(m: Maps, l: Light) {
      `,
         )
       s.fragmentShader =
-        'varying vec3 vSite; varying float upFace; uniform sampler2D uMoss;\n' +
+        'varying vec3 vSite; varying float upFace; uniform vec3 uInn;uniform sampler2D uMoss;\n' +
         canopyGLSL +
         '\n' +
         s.fragmentShader
@@ -185,6 +185,11 @@ export function palette(m: Maps, l: Light) {
             `
       #include <color_fragment>
       ${sign ? '' : 'diffuseColor.rgb*=1.92;'}
+      vec2 lobby=mat2(${Math.cos(az)},${Math.sin(az)},${-Math.sin(az)},${Math.cos(az)})*(vSite.xz-vec2(${dock.p.x},${dock.p.z}));
+      vec2 lane=lobby+vec2(182.,1160.);
+      vec2 lodge=lane+vec2(67.,-73.);
+      bool tatami=abs(lodge.x)<4.12&&abs(lodge.y)<5.47&&vSite.y< -1.07;
+      bool enclosed=tatami||abs(lane.x+30.)<4.27&&abs(lane.y+7.92)<3.82&&vSite.y<2.||abs(lobby.x+7.87)<2.04&&abs(lobby.y-4.23)<2.81&&vSite.y<2.82;
       float coastWear=seaAir(vSite);float opening=leafLight(vSite); opening=mix(opening,opening*(.63+.37*opening),.78);
       vec2 ground=vSite.xz-uSun.xz*vSite.y/max(.097,uSun.y);
       float wind=gust(ground+uSun.xz*8.,uTime+.72);
@@ -215,7 +220,7 @@ export function palette(m: Maps, l: Light) {
         vec2 local=mat2(${Math.cos(heading)},${Math.sin(heading)},${-Math.sin(heading)},${Math.cos(heading)})*(vSite.xz-vec2(${toWorld(V()).x},${toWorld(V()).z}));
         if(local.x< -2.66&&local.x> -11.6&&abs(local.y-.2)<9.88&&vSite.y<3.02)cover=0.;
         ${name === 'stone' || name === 'slate' || name === 'mortar' ? `cover*=.12+.88*smoothstep(.47,1.29,edge+.23*grain);` : ''}
-        diffuseColor.rgb=mix(diffuseColor.rgb*(1.-vec3(.296,.215,.12)*uTints.w),vec3(.81,.922,1.05)*(.92+.25*grain),cover*uTints.w);
+        diffuseColor.rgb=mix(diffuseColor.rgb*(1.-vec3(.296,.215,.12)*uTints.w),vec3(.81,.922,1.05)*(.92+.25*grain),enclosed?0.:cover*uTints.w);
       }`
           : ''
       }
@@ -287,6 +292,18 @@ export function palette(m: Maps, l: Light) {
             `
       outgoingLight=mix(outgoingLight,vec3(.38,.542,.576)*uDay.z,mist*.8);
       float puddle=step(.5,uTier)*smoothstep(.948,.996,upFace)*smoothstep(.39,.88,soak)*smoothstep(.511,.607,grain+.24*(breaks-.5));
+      if(enclosed)puddle=0.;
+      if(tatami){
+        float dy=vSite.y+3.88;
+        vec3 toLamp=vec3(lodge-vec2(1.05,4.33),dy-.609);
+        float glow=2.29/(1.+dot(toLamp,toLamp)*1.35);
+        float bounce=(.14+.19*uInn.z)*uDay.z*exp(-.21*(lodge.x+4.));
+        float weave=.99+.055*sin(540.*lodge.y);
+        if(upFace>.92&&abs(dy)<.01)outgoingLight=mix(outgoingLight,vec3(.49,.419,.253)*(.224+uDay.z*.369+glow*.33*uInn.x),.27);
+        if(abs(lodge.x+3.78)<.112&&dy>.25&&dy<2.29&&abs(lodge.y-1.)<3.68)outgoingLight+=diffuseColor.rgb*.28*uDay.z;
+        outgoingLight=mix(outgoingLight,outgoingLight*vec3(.96,.91,.81)*weave,smoothstep(.9,.99,upFace));
+        outgoingLight+=diffuseColor.rgb*(vec3(.96,1.,1.06)*bounce+vec3(1.,.55,.24)*glow*uInn.x);
+      }
       outgoingLight+=puddle*(uMist*.34+vec3(.033,.021,.012)*uDay.w)*pow(1.-abs(normalize(cameraPosition-vSite).y),1.74);
       if(uDay.w>.001){
         vec2 pos=mat2(${Math.cos(heading)},${Math.sin(heading)},${-Math.sin(heading)},${Math.cos(heading)})*(vSite.xz-vec2(${toWorld(V()).x},${toWorld(V()).z}));
@@ -297,13 +314,17 @@ export function palette(m: Maps, l: Light) {
         float door=exp(-.23*pow(abs(pos.x+4.),2.))*(1.-smoothstep(10.,13.,abs(pos.y)));
         vec2 hall=mat2(${Math.cos(az)},${Math.sin(az)},${-Math.sin(az)},${Math.cos(az)})*(vSite.xz-vec2(${dock.p.x},${dock.p.z}));
         door+=exp(-.2*pow(abs(hall.x+4.),2.))*(1.-smoothstep(10.,13.,abs(hall.y)))*(.74+.26*cos(hall.y*1.21));
+        vec2 chair=hall+vec2(7.64,-4.06);
+        door+=exp(-.15*dot(chair,chair));
         vec2 road=hall+vec2(182.,1160.);
         float harbor=0.;
         if(abs(road.x+56.)<85.&&abs(road.y-67.)<114.){
           vec2 gate=road+vec2(4.,0.);
           door+=exp(-.24*gate.x*gate.x)*(1.-smoothstep(10.,13.,abs(gate.y)))*(.72+.28*cos(gate.y*1.57));
           vec2 shop=road+vec2(30.,8.);
-          door+=exp(-.056*dot(shop,shop))*1.29;
+          door+=exp(-.056*dot(shop,shop))*1.29*(.11+.89*uInn.y);
+          door+=exp(-.33*dot(lodge-vec2(1.68,-6.12),lodge-vec2(1.68,-6.12)))*1.84;
+          door+=exp(-.185*dot(lodge,lodge))*.36*uInn.x;
           float lane=road.y-8.*smoothstep(39.,65.,-road.x);
           float posts=mod(road.x+13.1,16.)-8.;
           harbor=exp(-.038*posts*posts-.095*lane*lane);

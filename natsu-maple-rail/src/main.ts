@@ -24,6 +24,10 @@ if (mode === 'coast') journey.startSea()
 journey.mode = mode === 'preview' ? 'preview' : 'ride'
 const selected = ['summer', 'spring', 'autumn', 'winter'].indexOf(parameters.get('season') || '')
 if (selected >= 0) visit.season = selected
+if (mode === 'inn' || mode === 'transfer' || mode === 'service' || parameters.has('service')) {
+  journey.startService(mode || 'service')
+  visit.calendar.hour = journey.hour
+}
 const recording = parameters.get('record') === '1'
 const fixed = recording && parameters.get('fixed') === '1'
 const levels = ['low', 'medium', 'high']
@@ -102,11 +106,15 @@ const load = async (maxTextureSize: number) => {
   resizeMaps(state.quality)
   return { maps: Object.fromEntries(entries), glb, hdr, closet, resizeMaps }
 }
+document.addEventListener('visibilitychange', () => {
+  prev = 0
+})
 function advance(now: number) {
-  const dt = prev ? Math.max(0, Math.min(0.12, (now - prev) * 0.001)) : 0
+  const dt = prev ? Math.max(0, Math.min(journey.ops?.now ? 0.6 : 0.12, (now - prev) * 0.001)) : 0
   prev = now
   if (!state.film) {
-    journey.speed = state.speed
+    if (!journey.ops) journey.speed = state.speed
+    else state.speed = journey.ops.speed
     refresh(dt, !document.hidden && state.play && !frozen())
     travel = journey.travel
     velocity = journey.velocity
@@ -148,6 +156,8 @@ const showFilm = () => {
   ;($('menu') as HTMLDialogElement).close()
   if (document.pointerLockElement) document.exitPointerLock()
   for (const id of ['stick', 'use']) $(id).hidden = true
+  journey.ops = undefined
+  journey.changing = false
   const seaside = mode === 'coast',
     lake = mode === 'lake' || seaside
   const guided = parameters.get('sky') === 'rain' && lake && !seaside
@@ -456,7 +466,12 @@ async function main() {
         window.setTimeout(() => ($('instruction').hidden = true), 4900)
       }
       if (state.menu) return
-      if (!mode) {
+      if (journey.ops) {
+        $('notice').textContent = '时刻表旅行 · 列车按时离站。按 T 或展开手记查看下一班'
+        $('notice').hidden = false
+        setTimeout(() => ($('notice').hidden = true), 6200)
+      }
+      if (!mode && !journey.ops) {
         try {
           if (readSlot('auto') || readSlot('manual')) {
             $('notice').textContent = '有本机记录 · 在乘车手记里选择「旅行存档」'

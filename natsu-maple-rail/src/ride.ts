@@ -1,3 +1,4 @@
+import { notices } from './lettering'
 import { shower } from './shower'
 import { solar, noon } from './almanac'
 import { seasons, suns, type Moment } from './calendar'
@@ -135,12 +136,43 @@ export async function ride(
   car.add(flicker)
   scene.add(waiting)
   const pausedSigns: T.MeshStandardMaterial[] = []
+  const spareDoors: T.Object3D[] = []
   waiting.traverse((o) => {
+    if (o.userData.dir) spareDoors.push(o)
     if (o instanceof T.Mesh && o.material?.name === 'nextStop') {
       o.material = o.material.clone()
       pausedSigns.push(o.material)
     }
   })
+  // Beyond the platforms keep the livery and illuminated windows. Cabin seats,
+  // straps and their shadow casters are culled with the close model.
+  const remoteCars = [shell.clone(), shell.clone()]
+  const backing = new T.BoxGeometry(2.69, 2.24, 14.905)
+  const windowMat = new T.MeshStandardMaterial({
+    color: 0x172827,
+    roughness: 0.28,
+    metalness: 0.3,
+    emissive: 0xb58c51,
+  })
+  // Fill the door pockets and sill in the light-weight exterior. No second interior.
+  const sill = new T.BoxGeometry(2.75, 0.64, 14.12)
+  const metal = new T.MeshStandardMaterial({ color: 0x26292b, roughness: 0.81 })
+  const axle = new T.CylinderGeometry(0.376, 0.376, 1.44, 12).rotateZ(Math.PI / 2)
+  for (const outer of remoteCars) {
+    const under = new T.Mesh(sill, metal)
+    under.position.y = -0.317
+    outer.add(under)
+    const wheel = new T.InstancedMesh(axle, metal, 4)
+    ;[-5.82, -4.21, 4.21, 5.82].forEach((z, i) =>
+      wheel.setMatrixAt(i, new T.Matrix4().makeTranslation(0, -0.69, z)),
+    )
+    outer.add(wheel)
+    const core = new T.Mesh(backing, windowMat)
+    core.position.y = 1.107
+    outer.add(core)
+    outer.visible = false
+    scene.add(outer)
+  }
   const parkedSea = coast.coastPose(0)
   let coastView: ReturnType<typeof shoreline> | undefined
   const { show, surface, groveKit, stream, groveRoot } = forest(scene, l, low)
@@ -153,6 +185,7 @@ export async function ride(
   const location = station(site, m, l, surface)
   const cullStructures = architecture(site)
   const ritual = objects(site, camera, m)
+  const panels = notices(site, lakeEye, pierEye)
   const rain = shower(scene, l)
   const cast = people(scene, car, site, palette(m, l), l, assets.closet, (actor) => {
     void renderer.compileAsync(actor, camera, scene).catch(() => {})
@@ -205,13 +238,18 @@ export async function ride(
     const bump = 0.00086 * Math.sin(5.12 * joint) * Math.exp(-joint * 1.62)
     const shake = eye ? Math.min(1, eye.shake / 0.8) : 1
     const roll = -curv * 0.24 + 0.00078 * Math.sin(17 * a) * shake
-    car.position.copy(p)
+    const service = moment.traffic?.cars,
+      active = service?.[Number(tide)],
+      other = service?.[Number(!tide)]
+    const outsideCar =
+      active && eye?.outdoors ? (tide ? coast.coastPose(active.s) : carPose(active.s)) : undefined
+    car.position.copy(outsideCar?.p ?? p)
     const moving = Math.min(1, velocity * 0.42)
     car.position.y += moving * shake * (bump + 0.00136 * Math.sin(31 * a))
-    car.quaternion.copy(orientation)
+    car.quaternion.copy(outsideCar?.orientation ?? orientation)
     car.rotateZ(roll * moving)
-    car.userData.door = eye?.doors ?? 0
-    doors(eye?.doors ?? 0)
+    car.userData.door = active?.doors ?? eye?.doors ?? 0
+    doors(car.userData.door)
     const panel = tide
       ? moment.route!.dir < 0
         ? m.tideBack
@@ -345,17 +383,38 @@ export async function ride(
     camera.updateWorldMatrix(true, false)
     const eyeWorld = camera.getWorldPosition(V())
     car.updateWorldMatrix(true, false)
-    const idle = tide ? dock : parkedSea
-    waiting.visible = eyeWorld.distanceToSquared(idle.p) < (level ? 61 : 44) ** 2
+    const idle = other ? (tide ? carPose(other.s) : coast.coastPose(other.s)) : tide ? dock : parkedSea
+    const farLimit = level ? 54 : 38
+    windowMat.emissiveIntensity = lamp * 0.215
+    for (const [i, outer] of remoteCars.entries()) {
+      const unit = i ? waiting : car
+      const at = i ? idle.p : unit.position
+      const dist = eyeWorld.distanceToSquared(at)
+      outer.visible = !!service && dist >= farLimit ** 2 && dist < (level ? 176 : 122) ** 2
+      if (outer.visible) {
+        outer.position.copy(at)
+        outer.quaternion.copy(i ? idle.orientation : unit.quaternion)
+      }
+    }
+    waiting.visible = eyeWorld.distanceToSquared(idle.p) < (other ? farLimit : level ? 61 : 44) ** 2
     if (waiting.visible) {
+      const f = other?.doors ?? 1
+      for (const o of spareDoors) o.position.set(-0.116 * Math.min(1, f * 6), 0, o.userData.dir * 0.666 * f)
       waiting.position.copy(idle.p)
       waiting.quaternion.copy(idle.orientation)
-      for (const mtl of pausedSigns) mtl.map = tide ? m.nextStop : m.tide
+      for (const mtl of pausedSigns)
+        mtl.map = tide ? (other?.stop === 1 ? m.mizuNext : m.nextStop) : other?.dir === -1 ? m.tideBack : m.tide
     }
     if (tide || eyeWorld.distanceToSquared(dock.p) < 229 ** 2)
       coastView ??= shoreline(scene, m, l, groveKit, rain.roofs)
-    coastView?.(eyeWorld, railS, level, air.hour, renderer, camera, !!moment.photo)
-    cast(moment.route, eyeWorld, seconds, air.hour, air.rain, eye?.doors ?? 0, level, travel)
+    coastView?.(eyeWorld, railS, level, air.hour, renderer, camera, !!moment.photo, moment.suite)
+    panels(eyeWorld, air.hour, moment.traffic)
+    l.uInn.value.set(
+      moment.suite?.light ?? 1,
+      Number(coast.openShop(air.hour) || moment.suite?.inside),
+      moment.suite?.screen ?? 0,
+    )
+    cast(moment.route, eyeWorld, seconds, air.hour, air.rain, active?.doors ?? eye?.doors ?? 0, level, travel)
     rain.draw(eyeWorld, car)
     seasonGarden(eyeWorld, car, level, season, mix)
     site.visible = eyeWorld.distanceToSquared(stop.p) < 185 ** 2
@@ -365,7 +424,7 @@ export async function ride(
     ritual(eyeWorld, moment, aspect, camera.fov)
     cullStructures(camera, eyeWorld, level)
     shell.visible = !!eye?.outdoors
-    car.visible = !eye?.outdoors || eyeWorld.distanceTo(p) < 72
+    car.visible = !eye?.outdoors || eyeWorld.distanceTo(car.position) < (active ? farLimit : 72)
     groveRoot.visible = stream.visible = railS < 125
     if (stream.visible) show(sector, camera, level, tide)
     trim(level, camera)
@@ -374,7 +433,16 @@ export async function ride(
     // A parked observer otherwise keeps the shadow of the old sun even
     // after the blend has finished. Only invalidate the cached tile in
     // thirds of the transition, with a final update at the exact endpoint.
-    const lightKey = transition ? season + 'b' + Math.floor(mix * 3) : season
+    const dyn =
+      active && car.position.distanceToSquared(eyeWorld) < 16 ** 2
+        ? Math.floor(active.s * 2) + '/' + Math.floor(active.doors * 4)
+        : ''
+    const lightKey =
+      dyn +
+      '_' +
+      Math.round(5 * (moment.suite?.screen ?? 0)) +
+      '_' +
+      (transition ? season + 'b' + Math.floor(mix * 3) : season)
     if (out) {
       const tile = [2, 1.5, 1][level]
       const anchor = target.clone().divideScalar(tile).round().multiplyScalar(tile)

@@ -1605,3 +1605,31 @@
     background:none;box-shadow:none;animation:none;flex:1;padding:0 6px;order:-1}
   #menu #tripMix.adjusting .mRange{width:100%;max-width:100%;min-width:0}
 }
+
+/* One live line in the panorama, a quiet departure board on the reverse. */
+#menu .glassHome button.serviceLine {
+  margin: 0 var(--pad) .8em;
+  min-height: 2.3em;
+  width: calc(100% - 2 * var(--pad));
+  text-align: start;
+  font-size: clamp(12px, .85rem, 17px);
+  letter-spacing:.04em;
+  border-block:1px solid #ead0a139;
+  font-variant-numeric: tabular-nums;
+  color:var(--ivory);
+}
+#menu .serviceBody {font-variant-numeric:tabular-nums}
+#menu .serviceBody .dateInk {font-weight:600;letter-spacing:.048em}
+#menu .serviceBody .serviceRun {padding:.5em 0;border-block-start:1px solid currentColor}
+#menu .serviceRun h3 {margin:0 0 .35em}
+#menu .serviceRun strong {font:500 1.09rem/1.6 ui-monospace,monospace}
+#menu .transferTime, #menu .serviceRun p {font-size:.86em;opacity:.86;margin:.48em 0}
+#menu .serviceBody .serviceOption {
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;text-align:start;line-height:1.55;padding:.75em .88em;
+  border-radius:12px;background:rgba(110,135,127,.13);margin:.58em 0;
+  border:1px solid #98aba04d;
+}
+#menu .serviceBody .serviceOption:hover {background-color:#a9946540}
+#menu .serviceOption small {display:block;opacity:.84;font-size:.81em}
+#menu .serviceOption svg {width:1.06em;flex-shrink:0}

@@ -40,6 +40,7 @@ export const level = (x: number) =>
   M.smoothstep(x, 29, 30) * 0.23
 export const crossing = river(-6)
 export const railBenches = [
+  { x: -8.99, z: 4.32, yaw: -Math.PI / 2 },
   { x: -5.15, z: -6.4, yaw: -Math.PI / 2 },
   { x: -35.96, z: 48, yaw: 2.33 },
   { x: -47.57, z: 87.53, yaw: 2.42 },
@@ -123,6 +124,17 @@ export const houses = [
   [-3.81, 55, 6.5, 5.72, 0.11],
 ]
 export function floor(x: number, z: number) {
+  if (x > -9.9 && x < -5.93 && z > 1.1 && z < 7.31) {
+    if (
+      (z < 1.96 && Math.abs(x + 7.15) > 0.69) ||
+      x < -9.37 ||
+      z > 6.68 ||
+      x > -6.27 ||
+      (x < -8.52 && Math.abs(z - 4.32) < 1.41)
+    )
+      return
+    return -0.032
+  }
   if (x >= -5.91 && x <= -1.665 && Math.abs(z) < 12.36) {
     if (x < -4.61 && (Math.abs(z + 6.4) < 1.48 || Math.abs(z - 8.5) < 1.45 || Math.abs(z + 10) < 1.41)) return
     if (x < -5.37 && Math.abs(z) > 1.24) return

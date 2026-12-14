@@ -8,6 +8,7 @@ export type Shade = [T.Vector3, number, number, number]
 export function shower(scene: T.Scene, l: Light) {
   const roofs: Shade[] = [
     [outer(V(-4.15, 2.86, 0)), az, 2.24, 12.75],
+    [outer(V(-7.9, 2.85, 4.4)), az, 2.34, 3.25],
     [outer(V(-7.4, 2.71, 0)), az, 1.96, 2.84],
     [toWorld(V(-4.53, 3.03, 0.19)), heading, 1.85, 9.89],
     [toWorld(V(-8.35, 3.14, 1)), heading, 3.25, 8.23],

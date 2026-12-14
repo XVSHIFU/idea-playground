@@ -32,7 +32,16 @@ export function draft(v: Visit) {
  <p id="queuedSky" hidden></p><button id="cancelSky" class="flat" hidden>取消预约换季</button>
  <button class="flat" id="restoreSummer">恢复夏日</button><p>应用后生效。返回或关闭可放弃更改。</p>`
   const input = (id: string) => panel.querySelector<HTMLInputElement>('#' + id)!
+  if (v.j.ops) {
+    for (const k of ['localTime', 'clockRate']) input(k).disabled = true
+    panel.querySelectorAll<HTMLButtonElement>('[data-at]').forEach((el) => (el.disabled = true))
+    panel.insertAdjacentHTML('afterbegin', '<p>时刻表旅行按 1 倍时间运行。切换季节和天气会保留当前时刻。</p>')
+  }
   function show() {
+    if (v.j.ops) {
+      a.hour = v.j.hour
+      a.rate = 1
+    }
     input('clockRate').value = String([0, 1, 10, 60].indexOf(a.rate))
     input('localTime').value = String(Math.floor(a.hour * 60 + 0.00001))
     input('forecast').value = String(a.weather)

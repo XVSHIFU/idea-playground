@@ -21,12 +21,11 @@ field.voice = await ctx.decodeAudioData(
 let k = 0
 for (const [i, f] of frames.entries()) {
   const time = i / fps,
-    e = f.e
-      ? { ...f.e, p: V(...f.e.p) }
-      : { p: V(-0.255, 1.231, 1.495), yaw: 0.311, outdoors: false, doors: 0 }
+    e = f.e ? { ...f.e, p: V(...f.e.p) } : { p: V(-0.255, 1.231, 1.495), yaw: 0.311, outdoors: false, doors: 0 }
   const fade = Math.min(1, ((frames.length - i) / fps) * 2, time * 2)
   train.season = field.season = f.moment?.season ?? 0
   if (f.moment?.air) field.airState = f.moment.air
+  field.traffic = f.moment?.traffic
   field.railS = f.moment?.route?.s ?? -1
   const spatial = field.update(e, f.d, f.t, fade * 0.79, { env: 1, train: 0.874 }, time)
   train.update(f.d, f.v, spatial * 0.731 * fade, e.yaw, true, time)

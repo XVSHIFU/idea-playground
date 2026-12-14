@@ -1,3 +1,4 @@
+import { lounge } from './lodging'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { bank } from './lakeside'
@@ -13,16 +14,22 @@ function shelter(parent: T.Group, paint: Paint) {
     b('mortar', -3.81, deck(z) - 0.072, z, 4.64, 0.139, 0.994, 1, 0, 0.00664)
     b('gold', -2.031, deck(z) + 0.004, z, 0.204, 0.012, 0.995, 0.97, 0, 0.00664)
     b('chalk', -1.574, deck(z) + 0.002, z, 0.131, 0.017, 0.994, 1, 0, 0.00664)
-    if (Math.abs(z) > 1) b('bark', -5.96, 1.27, z, 0.14, 2.91, 0.97, 0.9)
+    if (Math.abs(z) > 1 && (z < 0 || z > 7)) b('bark', -5.96, 1.27, z, 0.14, 2.91, 0.97, 0.9)
   }
   for (const d of [-1, 1]) {
-    for (let j = 0; j < 22; j++) b('cedar', -5.857, 0.57, d * (1.66 + j * 0.487), 0.102, 1.45, 0.48, 1.27)
+    for (let j = 0; j < 22; j++)
+      if (d < 0 || j > 10) b('cedar', -5.857, 0.57, d * (1.66 + j * 0.487), 0.102, 1.45, 0.48, 1.27)
     for (let z of [1.52, 3.11, 7.8, 12.1]) {
       b('bark', -5.74, 1.41, z * d, 0.19, 3.17, 0.18)
       if (z === 3.11) b('cedar', -4.85, 1.47, z * d, 0.218, 3.16, 0.218)
     }
     b('bark', -4, 2.58, d * 3.11, 4.36, 0.19, 0.157)
-    b('bark', -6.94, 1.19, d * 1.58, 2.12, 2.53, 0.15)
+    if (d < 0) {
+      b('bark', -6.94, 0.378, -1.58, 2.12, 0.94, 0.15)
+      b('cedar', -6.94, 0.852, -1.58, 2.12, 0.076, 0.223)
+      b('bark', -6.94, 2.374, -1.58, 2.12, 0.411, 0.15)
+      for (const x of [-6.07, -7.96]) b('cedar', x, 1.496, -1.58, 0.081, 1.382, 0.127)
+    }
     for (const y of [0.42, 0.94]) b('copper', -3.96, y, d * 12.42, 4.43, 0.05, 0.051)
     for (let x of [-2, -3.9, -5.91]) k.post('copper', x, 12.42 * d, -0.17, 1.16, 0.046)
     b('mizu', -5.725, 1.81, d * 9.36, 2.61, 1.04, 0.046, 0.938, pi / 2)
@@ -154,6 +161,7 @@ export function minato(parent: T.Group, paint: Paint) {
   const shelterGroup = new T.Group()
   parent.add(shelterGroup)
   shelter(shelterGroup, paint)
+  lounge(shelterGroup, paint)
   const blocks = hamlet(parent, paint)
   const k = new Kit(paint, parent),
     b = k.block.bind(k),
@@ -249,8 +257,7 @@ export function minato(parent: T.Group, paint: Paint) {
     for (const side of [-1, 1]) {
       const dir = V(side * (w - 0.081), 0, 0).applyAxisAngle(up, yaw)
       b('stone', c.x + dir.x, c.y - 0.061, c.z + dir.z, 0.17, 0.151, d, 1.31, yaw, pitch)
-      if (!j)
-        b('ink', c.x + dir.x * 0.912, c.y - 0.004, c.z + dir.z * 0.912, 0.066, 0.016, d, 0.67, yaw, pitch)
+      if (!j) b('ink', c.x + dir.x * 0.912, c.y - 0.004, c.z + dir.z * 0.912, 0.066, 0.016, d, 0.67, yaw, pitch)
       if ((j === 0 && c.z > 8 && c.z < 56) || (j === 4 && c.z < 40) || (j === 2 && side === 1 && c.x < -9)) {
         const n = Math.ceil(d / 0.69),
           len = d / n
@@ -277,11 +284,11 @@ export function minato(parent: T.Group, paint: Paint) {
     b(s ? 'lakeWay' : 'lakeHome', x, h + 1.31, z, 1.26, 0.31, 0.071, 1, angle)
   }
   for (const [i, t] of railBenches.entries()) {
-    const y = i ? project(t.x, t.z).y : deck(t.z)
+    const y = i === 0 ? -0.032 : i > 1 ? project(t.x, t.z).y : deck(t.z)
     const seat = new Kit(paint, parent, t.x, y, t.z, t.yaw + pi / 2)
     bench(seat, 0, 0, 0)
     seat.finish()
-    if (i === 1) b('stone', t.x, y - 0.33, t.z, 2.47, 0.628, 2.51, 0.94, t.yaw)
+    if (i === 2) b('stone', t.x, y - 0.33, t.z, 2.47, 0.628, 2.51, 0.94, t.yaw)
   }
   k.finish()
   return (p: T.Vector3) => {

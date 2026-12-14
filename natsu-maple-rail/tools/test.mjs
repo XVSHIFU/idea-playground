@@ -6,6 +6,7 @@ import { build } from 'esbuild'
 const base = mkdtempSync(join(tmpdir(), 'kaede-'))
 try {
   for (const key of [
+    'life',
     'atlas',
     'footfall',
     'pointer',

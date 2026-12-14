@@ -1,5 +1,6 @@
 import { surge } from './tide'
 import { fleetAt } from './skiff'
+import { inn, refreshment } from './lodging'
 import * as T from 'three'
 import { V, up, rng } from './track'
 import { outer, az } from './lakeside'
@@ -7,7 +8,7 @@ import { harbour, seaY, segments, shop, seaSeats, openShop, landY, nearest, beac
 import { Kit, bench, roof, pi, type Paint } from './craft'
 import type { Light } from './light'
 import type { Shade } from './shower'
-import { meshGrid, platform } from './shore'
+import { meshGrid, platform, frond } from './shore'
 const ss = T.MathUtils.smoothstep
 const newLeaf = new T.IcosahedronGeometry(1, 1)
 const tire = new T.TorusGeometry(0.307, 0.024, 6, 28)
@@ -83,7 +84,10 @@ export function town(
     if (q.dist < q.r + 1.62) continue
     shrubs.push([x, hill(x, z), z, i % 5, r(0.43, 1.15), r(0, 6)])
   }
-  plants(root, shrubs)
+  plants(
+    root,
+    shrubs.filter(([x, , z]) => x > -58 || z < 60 || z > 83),
+  )
   const edge: number[][] = []
   for (let i = 0; i < 82; i++) {
     const z = r(-56, 167),
@@ -91,7 +95,10 @@ export function town(
     if (nearest(x, z).dist > 4.42 && (z < 109 || z > 150))
       edge.push([x, hill(x, z), z, 3, r(0.31, 0.72), r(0, 6)])
   }
-  plants(root, edge)
+  plants(
+    root,
+    edge.filter(([, , z]) => z < 59 || z > 83),
+  )
   for (const { a, b: q, i, r: w } of segments) {
     if (i === 24) continue
     const v = q.clone().sub(a),
@@ -204,6 +211,7 @@ export function town(
     const [x, z, w, d] = blocks[i],
       y = hill(x, z),
       n = i % 4 === 0 ? 2 : 1
+    if (x === -67 && z === 73) continue
     const h = n * 3.1
     b('chalk', x, y + h * 0.5 - 0.46, z, w, h + 0.92, d, r(0.58, 1))
     b(i % 2 ? 'cedar' : 'bark', x, y + 0.44, z, w + 0.1, 1.01, d + 0.1, 1.22)
@@ -255,7 +263,52 @@ export function town(
         }
     }
   }
-  // The only walk-in building. Open front, glazed transom and sliding storm doors.
+  // Leave the sightline between the inn and the net shed open towards the railway.
+  const edgeRng = rng(4929)
+  for (let i = 0; i < 13; i++) {
+    const x = -58.9,
+      z = 79.1 + i * 1.49,
+      y = hill(x, z)
+    k.post('bark', x, z, y - 0.4, 1.31, 0.055, 0.77)
+    if (i < 12) for (const h of [0.32, 0.77]) b('cedar', x - 0.04, y + h, z + 0.745, 0.073, 0.081, 1.53, 0.91)
+    for (let j = 0; j < 6; j++) {
+      const z1 = z + edgeRng(-0.82, 0.82),
+        x1 = x + edgeRng(-1.62, 0.84),
+        s = edgeRng(0.43, 0.91)
+      for (let leaf = 0; leaf < 9; leaf++) {
+        const size = s * edgeRng(1.14, 2.28)
+        k.part(
+          'leaf',
+          frond,
+          V(x1, hill(x1, z1) - 0.04, z1),
+          V(size, size * edgeRng(0.75, 1.34), size),
+          new T.Quaternion().setFromEuler(
+            new T.Euler(edgeRng(-0.33, 0.43), leaf * 2.4 + z1, edgeRng(-0.17, 0.24), 'YXZ'),
+          ),
+          edgeRng(0.31, 1.36),
+        )
+      }
+    }
+  }
+  // A drying rack on the garden side of the low house.
+  for (const x of [-44.8, -40.1]) {
+    const z = 98.9,
+      y = hill(x, z)
+    k.post('cedar', x, z, y - 0.25, 2.61, 0.056)
+    b('cedar', x, y + 2.12, z, 0.073, 0.067, 0.81)
+  }
+  for (const offset of [-0.21, 0.21]) {
+    const a = V(-44.81, hill(-44.81, 98.9) + 2.15, 98.9 + offset)
+    const end = V(-40.11, hill(-40.11, 98.9) + 2.15, 98.9 + offset)
+    k.beam('steel', a, end, 0.032)
+    for (let i = 0; i < 4; i++) {
+      const mid = a.clone().lerp(end, 0.18 + i * 0.214)
+      b(i % 2 ? 'dust' : 'chalk', mid.x, mid.y - 0.43, mid.z, 0.83, 0.86, 0.04, 0.69 + i * 0.086, 0, 0.067 * i)
+    }
+  }
+  const room = inn(root, paint),
+    store = refreshment(root, paint)
+  roofAt(-67, -0.94, 73, 9.44, 12.25)
   const y = shop[0].y
   b('cedar', -30, y - 0.406, -7.92, 8.92, 0.809, 7.7)
   for (let x of [-34.29, -25.71]) {
@@ -509,7 +562,7 @@ export function town(
   line.position.set(-69, -1.74, 129)
   line.rotation.y = -pi / 2
   root.add(line)
-  return (p: T.Vector3, tier: number, hour: number, on: boolean) => {
+  return (p: T.Vector3, tier: number, hour: number, on: boolean, f?: import('./calendar').Moment['suite']) => {
     root.visible = on
     if (!on) return
     netGroup.visible = l.uTints.value.y > 0.03
@@ -522,7 +575,10 @@ export function town(
       .setHex(0x56672b)
       .lerp(new T.Color(0xb08a3e), l.uTints.value.z)
       .lerp(new T.Color(0x776957), l.uTints.value.w)
-    shutter.visible = !openShop(hour) && !(p.z < -3.3 && Math.abs(p.x + 30) < 4.79)
+    shutter.visible =
+      !openShop(hour) && !f?.inside && !(Math.abs(p.x + 30) < 1.45 && Math.abs(p.z + 4.16) < 0.48)
+    room(p, f)
+    store(p, hour, f)
     fleet.forEach((o, j) => {
       o.visible = o.position.distanceToSquared(p) < (tier ? 155 : 91) ** 2
       const tide = surge(l.uTime.value, j, l.uStorm.value.z)

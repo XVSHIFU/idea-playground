@@ -392,7 +392,7 @@ export function year(scene: T.Scene, l: Light, surface: Surface) {
     plant(at(s).to(x, ground(s % L, x) - 0.22), r(0.814, 1.05))
   }
   for (const [x, z, k] of [
-    [-8.7, -6, 0.945],
+    [-19.6, -5.7, 0.945],
     [-10.8, 54.7, 0.89],
     [-30.1, 53.35, 1.1],
     [-14.6, 85.42, 0.89],
@@ -400,7 +400,7 @@ export function year(scene: T.Scene, l: Light, surface: Surface) {
     [-36.1, 37.1, 0.86],
     [-36.63, 54.28, 0.663],
   ])
-    plant(outer(V(x, bankY(x, z) - 0.14, z)), k, x === -8.7 ? 2 : r() > 0.55 ? 1 : 0)
+    plant(outer(V(x, bankY(x, z) - 0.14, z)), k, x === -19.6 ? 2 : r() > 0.55 ? 1 : 0)
   const local = (p: T.Vector3, k: number) => {
     p.y = (surface(p.x, p.z) ?? p.y) - 0.128
     plant(toWorld(p), k)

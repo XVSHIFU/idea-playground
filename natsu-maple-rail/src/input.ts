@@ -103,6 +103,15 @@ export function bindings() {
       alight: '列车会在这里等你',
       board: '靠近车门按 E 或在菜单里继续旅程',
     }
+    if (j.ops)
+      Object.assign(text, {
+        toSea: '潮風線 · 按时刻表发车',
+        toRing: '青楓線 · 按时刻表发车',
+        returned: '已到候车处 · 查看站牌或乘车手记',
+        request: '已预约到站提醒',
+        alight: '列车会自行离开 · 手记可查下一班',
+        board: '已上车 · 按班次发车',
+      })
     if (['arrive', 'dwell', 'seaArrive', 'lakeArrive'].includes(cue)) {
       book.signal()
       book.update(true)
@@ -163,6 +172,11 @@ export function bindings() {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
     if (e.repeat && !held.has(e.code)) return
     held.add(e.code)
+    if (e.code === 'KeyB' && !e.repeat && visit.carrying >= 0) {
+      mouse.release()
+      visit.inspectCarry()
+    }
+    if (e.code === 'KeyT' && !e.repeat && !visit.blocks) book.open(visit.sleeping ? 'sleep' : 'service')
     if (e.code === 'KeyE' && !e.repeat) act()
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) e.preventDefault()
   })
@@ -221,7 +235,7 @@ export function refresh(dt: number, playing: boolean) {
     visit.calendar.step(dt, visit.season, Number(j.travel % 1441.3564 > 528 && j.travel % 1441.3564 < 576))
   )
     ambient?.thunder(visit.calendar.quietThunder)
-  if (playing || (visit.blocks && !state.menu)) visit.step(dt)
+  if (playing || (visit.blocks && !state.menu && !visit.skip && !document.hidden)) visit.step(dt)
   overlays.update()
   book.update()
   j.hour = visit.calendar.hour
@@ -236,6 +250,8 @@ export function refresh(dt: number, playing: boolean) {
   }
   snd.season = visit.season
   if (ambient) {
+    ambient.traffic = j.ops?.frame()
+    ambient.announce = visit.announce
     ambient.railS = j.branch ? j.bDistance : -1
     ambient.season = visit.season
     ambient.airState = visit.calendar.frame(visit.season)
@@ -245,6 +261,7 @@ export function refresh(dt: number, playing: boolean) {
       train: state.train,
       env: state.ambience,
     })
+  $('speed').toggleAttribute('disabled', !!j.ops)
   $('position').toggleAttribute('disabled', j.outside || j.inDoor || !!j.home.length)
   const label = visit.prompt
   if (last !== label) {

@@ -68,8 +68,7 @@ export function coastPose(s: number) {
   }
 }
 export const transfer = (x: number, z: number) =>
-  (x >= -15.44 && x <= -12.59 && z < 1.09 && z >= -14.68) ||
-  (x >= -13.95 && x <= -10.27 && Math.abs(z) < 1.01)
+  (x >= -15.44 && x <= -12.59 && z < 1.09 && z >= -14.68) || (x >= -13.95 && x <= -10.27 && Math.abs(z) < 1.01)
 export const atPier = (x: number, z: number) =>
   x >= -15.72 && x <= -11.625 && Math.abs(z + 25) < 11.9 && !(x < -15.07 && Math.abs(z + 25) < 8)
 export const bridgeWay = (x: number, z: number) => transfer(x, z) || atPier(x, z)
@@ -186,17 +185,52 @@ export const seaSeats = [
 export const openShop = (h: number) => h >= 6 && h < 20
 export const indoors = (x: number, z: number) => Math.abs(x + 30) < 4.06 && z < -4.22 && z > -10.71
 export const counter = (x: number, z: number) => Math.abs(x + 30) < 2.73 && z < -7.2 && z >= -9.51
+export const lodging = (x: number, z: number) => Math.abs(x + 67) < 4 && z >= 67.45 && z < 78.45
+export const foyer = (x: number, z: number) => x >= -82.8 && x <= -64 && Math.abs(z - 66) < 1.6
+export const roomSeats = [
+  { x: -69.95, z: 74.8, yaw: 1.57 },
+  { x: -64.83, z: 76.35, yaw: 1.57 },
+]
+export const inLobby = (x: number, z: number) => x > -9.77 && x < -5.9 && z > 1.5 && z < 7
+export const mat = -3.88
 export function quayFloor(x: number, z: number) {
+  if (foyer(x, z)) return T.MathUtils.lerp(dockPath[10].y, -4.078, T.MathUtils.smoothstep(x, -82, -69))
+  if (lodging(x, z)) {
+    if (z < 70.44) {
+      if (Math.abs(x + 67) > (z < 68 || z > 69.9 ? 0.67 : 1.29)) return
+      return -4.078 + 0.198 * T.MathUtils.smoothstep(z, 68.5, 69.58)
+    }
+    if (
+      z > 78.02 ||
+      x < -70.58 ||
+      x > -63.44 ||
+      (Math.abs(x + 67.89) < 1.15 && Math.abs(z - 74) < 0.81) ||
+      (Math.abs(x + 64.92) < 0.85 && Math.abs(z - 76.12) < 1.42) ||
+      Math.hypot(x + 65.95, z - 77.32) < 0.55
+    )
+      return
+    return mat
+  }
   if (x > -1.63 || seaSeats.some((b) => Math.abs(x - b.x) < 0.6 && Math.abs(z - b.z) < 1.32)) return
   if (x >= -6.05 && Math.abs(z) < 12.2) return -0.032
   if (x >= -11.65 && Math.abs(z) > 1.32) return
-  if (indoors(x, z) && z > -9.38) return shop[0].y
+  if (indoors(x, z) && z > -9.38) {
+    if (x < -33.02 && Math.abs(z + 6.88) < 1.1) return
+    return shop[0].y
+  }
   const a = nearest(x, z)
   if (a.dist > a.r - 0.27) return
   if (a.id >= 25 && z < -3 && Math.abs(x + 30) > 0.94) return
   return a.y
 }
-export function townReturn(p: T.Vector3) {
+export function townReturn(p: T.Vector3): T.Vector3[] {
+  if (foyer(p.x, p.z) || lodging(p.x, p.z)) {
+    const entry = p.z > 67.5 ? [V(-67, 0, 69), V(-67, 0, 66)] : [V(p.x, 0, 66)]
+    if (p.z > 70) entry.unshift(V(-67, 0, 71.7))
+    if (p.z >= 73 && p.x < -68) entry.unshift(V(-69.9, 0, 72.24))
+    else if (p.z > 73) entry.unshift(V(-66.51, 0, 72.26))
+    return [...entry, dockPath[10], ...townReturn(dockPath[10])]
+  }
   const { id } = nearest(p.x, p.z)
   const path =
     id >= 25
@@ -212,7 +246,8 @@ export const shiomi = {
   m: -1,
   platform: (z: number) => -0.032,
   walkFloor: quayFloor,
-  nearBench: (x: number, z: number) => seaSeats.find((b) => Math.hypot(x - b.x, z - b.z) < 1.6),
+  nearBench: (x: number, z: number) =>
+    [...seaSeats, ...roomSeats].find((b) => Math.hypot(x - b.x, z - b.z) < 1.6),
   timetable: { x: -5.79, z: 4 },
   atLanding: (p: T.Vector3) => p.clone(),
   inCar: (p: T.Vector3) => p.clone(),

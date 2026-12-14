@@ -42,7 +42,7 @@ export function recorder(j: Journey, visit: Visit, canvas: HTMLCanvasElement, fi
       new Blob(
         [
           JSON.stringify({
-            version: '14.0',
+            version: '15.0',
             clock: 'requestAnimationFrame',
             fixed,
             dropped: total - rows.length,
@@ -52,7 +52,7 @@ export function recorder(j: Journey, visit: Visit, canvas: HTMLCanvasElement, fi
         ],
         { type: 'application/json' },
       ),
-      'natsu-13-play.json',
+      'natsu-15-play.json',
     )
     last = 0
   }

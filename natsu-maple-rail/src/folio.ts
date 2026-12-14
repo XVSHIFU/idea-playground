@@ -1,3 +1,4 @@
+import { timeText, day, dated, direction as headingTo } from './timetable'
 import { $, state, awake, closeTools, actions } from './controls'
 import { glyph as g, plate, printSrc, type Mark } from './imprint'
 import { holdScene, revealScene, linkTrip } from './passage'
@@ -141,9 +142,21 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     state.version++
     refreshSwitch()
     update(true)
-    if (!dlg.open) notice(j.hold ? '已预约在' + station() + '下车 · 到站后列车等候' : '下车预约已取消')
+    if (!dlg.open)
+      notice(
+        j.hold && j.ops
+          ? '已预约到站提醒'
+          : j.hold
+            ? '已预约在' + station() + '下车 · 到站后列车等候'
+            : '下车预约已取消',
+      )
   }
   function goBack() {
+    if (j.lakeside && j.ops && !j.home.length) {
+      if (dlg.open) page('walkBack')
+      else open('walkBack')
+      return
+    }
     const start = !j.home.length
     if (!start) j.home = []
     else if (!j.returnHome()) {
@@ -267,10 +280,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     else {
       remove()
       const prev = stack[stack.length - 1]
-      if (
-        prev.body.classList.contains('home') &&
-        prev.body.classList.contains('glassHome') !== desk.enabled
-      ) {
+      if (prev.body.classList.contains('home') && prev.body.classList.contains('glassHome') !== desk.enabled) {
         remove()
         home()
       } else show(true)
@@ -319,7 +329,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
   }
   function refreshSwitch() {
     for (const b of pages.querySelectorAll<HTMLButtonElement>('.reserve')) {
-      b.innerHTML = `<span>在${station()}下车<small>${j.hold ? '已预约 · 到站后列车会等你' : '开启后，到站时列车会等你'}</small></span><i>${g('check')}</i>`
+      b.innerHTML = `<span>在${station()}下车<small>${j.ops ? '到站提醒 · 按时刻表发车' : j.hold ? '已预约 · 到站后列车会等你' : '开启后，到站时列车会等你'}</small></span><i>${g('check')}</i>`
       b.setAttribute('aria-checked', String(j.hold))
     }
   }
@@ -338,6 +348,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     <div class="pair">${place(atStop ? station() : dest())}<i></i>${place(atStop ? dest() : station())}</div>
     ${plate(j.branch)}</div><div class="stub"></div>
    </div><div class="index">
+   ${showcase || preview() || state.film ? '' : row('service', 'mark', v.sleeping ? '休息' : j.ops ? '时刻表与等车' : '列车怎么等我', v.carrying >= 0 ? '随身饮料' : time())}
    ${row('map', 'map', '线路与换乘', '水鏡换乘' + transfer())}
    ${row('sky', 'sky', '时令与天气', '<span class="weatherSummary"></span>')}
    ${row('photos', 'photo', '旅行相册', '<span class="counter">读取中</span>')}
@@ -352,6 +363,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     else if (j.outside)
       stub.append(
         button(g('turn') + (j.home.length ? '取消带路' : '沿原路返回列车'), () => {
+          if (j.ops) return goBack()
           const go = !j.home.length
           if (!go) j.home = []
           else if (!j.returnHome()) {
@@ -377,7 +389,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
           close()
         }),
       )
-    if (j.docked && !j.outside && !j.busy && !j.inDoor && !j.guestAtDoor && !preview()) {
+    if (!j.ops && j.docked && !j.outside && !j.busy && !j.inDoor && !j.guestAtDoor && !preview()) {
       extras.push(
         button('关门发车 ' + g('arrow'), () => {
           if (j.leave()) {
@@ -414,11 +426,11 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
   }
   function map() {
     const stop = (n: string, s: string, style = '') =>
-      `<li class="${style} ${station() === n && !preview() && !state.film ? 'current' : ''}"><b>${n}</b>${preview() || state.film ? '' : station() === n ? ' <em>' + phases[j.phase] + (j.outside ? ' · 站外' : ' · ' + side() + '侧开门') + '</em>' : ''}<small>${s}</small></li>`
+      `<li class="${style} ${station() === n && !preview() && !state.film ? 'current' : ''}"><b>${n}</b>${preview() || state.film ? '' : station() === n ? ' <em>' + (j.ops && j.outside ? '本站' : phases[j.phase]) + (j.outside ? ' · 站外' : ' · ' + side() + '侧开门') + '</em>' : ''}<small>${s}</small></li>`
 
     const d = mount(
       `<div class="legend"><b>青楓線 · 环线</b><b>潮風線 · 往返</b></div>
-  <p>${state.film ? '观景影片 · 实时三维中可下车与换乘' : preview() ? '试乘片段 · 循环不停站' : j.outside ? where(v).place + ' · 列车等候中' : coast() + '　' + (j.docked ? '停靠 ' + station() : '开往 ' + station())}</p>
+  <p>${state.film ? '观景影片 · 实时三维中可下车与换乘' : preview() ? '试乘片段 · 循环不停站' : j.outside ? where(v).place + (j.ops ? ' · 按班次运行' : ' · 列车等候中') : coast() + '　' + (j.docked ? '停靠 ' + station() : '开往 ' + station())}</p>
   <ol class="routeLine">
   ${stop('青楓口', '山间神社 · 青枫林道')}
   ${stop('富士見', '车窗观景段 · 不停车。青楓口往水鏡方向看左窗。', 'passing')}
@@ -429,10 +441,198 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     )
     const sw = switching()
     if (sw) d.append(sw)
+    if (j.ops) d.prepend(times())
     push('线路与换乘', d, g('map') + '站内指引', () => page('transfer'))
     refreshSwitch()
   }
+  const dayName = (t: number) => '第 ' + (1 + Math.floor(t / day)) + ' 天　' + timeText(t)
+  function option(d: HTMLElement, label: string, note: string, go: () => void) {
+    const b = button('<span>' + label + '<small>' + note + '</small></span>' + g('next'), go)
+    b.className = 'serviceOption'
+    d.append(b)
+  }
+  function confirmRest(label: string, target: number, late: boolean, details: string) {
+    const d = mount(
+      '<p class="dateInk">' +
+        dayName(v.now) +
+        '　→　' +
+        dayName(target) +
+        '</p><p>' +
+        details +
+        '</p><p>留在原处，季节和天气设置不变。' +
+        (!j.ops ? '醒来后沿用原时间流速。' : '两条线会一起走到新的时刻。') +
+        '</p>',
+      'serviceBody',
+    )
+    push(
+      label,
+      d,
+      '确认休息',
+      () => {
+        if (!v.waitFor(target, late)) {
+          back()
+          return
+        }
+        close()
+        if (!state.play) $('play').click()
+        state.version++
+      },
+      undefined,
+      [button('取消', back)],
+    )
+  }
+  function times() {
+    const o = j.ops!,
+      d = mount('<p class="dateInk">' + station() + '駅　／　' + dayName(o.now) + ' · 暂停</p>', 'serviceBody')
+    for (const i of j.routes) {
+      const a = o.board(i, j.siteId)
+      const id = j.siteId
+      const row = mount(
+        '<h3>' +
+          a.name +
+          '</h3><strong>' +
+          a.pair +
+          '</strong><p>' +
+          a.status +
+          '　·　' +
+          o.limits(i, id) +
+          '</p>',
+        'serviceRun',
+      )
+      d.append(row)
+      if (j.lakeside) {
+        const ready = o.cars[j.line].until + (o.cars[j.line].v > 0 ? -42 : 0)
+        if (i !== j.line || j.outside) {
+          const gap = a.departure - o.now - (!j.outside && j.velocity > 0 ? Math.max(0, ready) : 0)
+          row.append(
+            mount(
+              a.departure - o.now > 3600
+                ? '今晚已无接续班次。'
+                : (gap < 35
+                    ? '从另一站台步行时间紧，' + (a.last ? '留意末班。' : '可以等下一趟。')
+                    : '换乘请预留约 35 秒。') + (a.last ? '这是今天的末班。' : ''),
+              'transferTime',
+            ),
+          )
+        }
+      }
+      if (j.outside && !j.busy && !j.home.length && !j.inDoor) {
+        const night = a.departure - o.now > 3000
+        const r = night ? a : o.next(i, id).find((n) => n.arrival > o.now + 1)
+        if (r && (j.seat || night) && !v.sleeping) {
+          const end =
+            night && (r.arrival < o.now || r.departure - r.arrival > 1800) ? r.departure - 65 : r.arrival - 30
+          const goal = night ? '等到明早首班' : a.arrival <= o.now ? '等下一趟进站' : '等到下一班'
+          if (end > o.now + 1)
+            option(row, goal, dated(o.now, r.departure) + ' 发车 · ' + timeText(end) + ' 结束休息', () =>
+              confirmRest(
+                goal,
+                end,
+                night,
+                a.name +
+                  '　' +
+                  dated(o.now, r.departure) +
+                  ' 发车。' +
+                  (end < r.arrival ? '提前 30 秒看车进站。' : '车在本站过夜。'),
+              ),
+            )
+          else row.append(mount('已经快到了，坐一会儿就能看见。', 'transferTime'))
+        } else if (!v.sleeping && !j.seat) row.append(mount('在长椅上坐下，可提前等到下一班。', 'transferTime'))
+      }
+    }
+    return d
+  }
+  function servicePage(k: string) {
+    if (k === 'walkBack') {
+      const d = mount('<p>沿原路走回站台，在安全线内候车。途中按 E 可停下。</p>', 'serviceBody')
+      for (const i of [0, 1])
+        option(d, headingTo(i, 1), j.ops?.board(i, 1).pair || '', () => {
+          if (j.returnHome(!!i)) {
+            close()
+            if (!state.play) $('play').click()
+          }
+        })
+      push('返回哪座站台', d, '取消', back)
+      return
+    }
+    if (k === 'sleep' && v.sleeping) {
+      const now = v.now,
+        tomorrow = (Math.floor(now / day) + 1) * day
+      const d = mount(
+        '<p class="dateInk">潮の宿　／　' +
+          dayName(now) +
+          '</p><p>' +
+          (j.ops ? '港边的列车仍按时来往。' : '回去时，汐見的列车会等你。') +
+          '</p>',
+        'serviceBody',
+      )
+      const rest = (text: string, dest: number, detail: string) =>
+        option(d, text, dayName(dest), () => confirmRest(text, dest, false, detail))
+      rest('休息一会儿', now + 1800, '小睡 30 分钟。')
+      rest('睡到明早', tomorrow + 7 * 3600, '明早七点，在原来的和室醒来。')
+      if (j.ops) {
+        const first = j.ops.first(1, 2)
+        rest(
+          '赶首班车 · ' + timeText(first.departure) + ' 发车',
+          first.departure - 171,
+          '汐見开往水鏡。沿沙滩原路步行约 125 秒，预留约 46 秒起身和上车。',
+        )
+      }
+      push('海边的一晚', d, '继续躺着', close)
+      return
+    }
+    const o = j.ops,
+      d = mount('', 'serviceBody')
+    if (v.sleeping) option(d, '潮の宿 · 休息', '小睡、过夜或赶首班', () => servicePage('sleep'))
+    if (v.carrying >= 0)
+      option(d, '打开随身饮料', '合上手记后也可以按 B', () => {
+        close()
+        v.inspectCarry()
+      })
+    if (o) d.append(times())
+    if (j.coastEnd)
+      d.append(mount('<p>商店开门时间为 06:00–20:00。沿沙滩走到木路转角，朝陆地一侧找「潮の宿」。</p>'))
+    d.append(
+      mount(
+        '<h3>列车怎么等我</h3><p>' +
+          (j.changing
+            ? '已预约切换。等列车安全停靠后生效，水鏡要等两列都停好。'
+            : o
+              ? '时刻表旅行 · 按 1 倍时间运行。预约只提醒下车。调速、调时请先回随心旅行。'
+              : '随心旅行 · 下车后原车等你，时间流速和车速由你决定。') +
+          '</p>',
+      ),
+    )
+    option(
+      d,
+      j.changing ? '取消切换' : o ? '改为随心旅行' : '改为时刻表旅行',
+      o ? '在本站接上列车，或等下一次安全停靠。' : '1 倍时间，列车自行离开。按 T 或点手记的时间看下一班。',
+      () => {
+        const pending = j.changing
+        j.changeMode()
+        close()
+        state.version++
+        notice(
+          j.changing
+            ? '已预约 · 列车安全停靠时切换'
+            : pending
+              ? '已取消切换'
+              : j.ops
+                ? '时刻表旅行 · 按 T 查看班次'
+                : '随心旅行 · 列车在站等候',
+        )
+      },
+    )
+    push(o ? '时刻表与等车' : '旅程设置', d, '回到画面', close)
+  }
   function page(k: string, id?: number) {
+    if (
+      !state.film &&
+      !showcase &&
+      !preview() &&
+      (k === 'service' || (k === 'board' && j.ops) || k === 'sleep' || k === 'walkBack')
+    )
+      return servicePage(k)
     if (k === 'shutter') finishShot()
     else if (k === 'prints') gallery(push, finishShot, true)
     else if (state.film && k === 'settings') {
@@ -482,7 +682,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
        <h3>从左侧下车，出站向海走</h3>
        <div class="stripMap"><b>汐見駅</b><span>商店街</span><b>沙滩</b></div>
        <p>出站直走，右手边是汐見商店。沿街下坡，穿过海边步道就到沙滩。</p>
-       <p>面朝海往左，顺着防波堤走到渔港。回程沿商店街上坡，原来的列车会等你。</p>
+       <p>面朝海往左，顺着防波堤走到渔港。沙滩尽头沿木路向左走，抬头找「潮の宿」的暖灯。回程沿商店街上坡。</p>
        <button class="flat" data-page="transfer">${g('turn')} 返程在水鏡换乘 ${g('next')}</button></div>`)
       push('汐見散步指南', body, '返回手记', back)
     } else if (k === 'transfer') {
@@ -509,6 +709,11 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
         close,
       )
     else if (k === 'settings') {
+      $('servicePref').hidden = showcase || preview()
+      $('servicePref').textContent = '列车怎么等我　·　' + (j.ops ? '时刻表旅行' : '随心旅行') + '　›'
+      const ann = $('announce') as HTMLInputElement
+      ann.checked = v.announce
+      ann.onchange = () => (v.announce = ann.checked)
       if (showcase) {
         push(
           '手记设置',
@@ -553,9 +758,17 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
         )
       else push('旅行存档', savePage(), '完成', back)
     } else if (k === 'journeys') {
-      const dests = ['自由旅行', '林间试乘 · 30 秒', '湖畔试乘 · 青楓口至水鏡', '海岸试乘 · 水鏡至汐見']
+      const dests = [
+        '自由旅行',
+        '林间试乘 · 30 秒',
+        '湖畔试乘 · 青楓口至水鏡',
+        '海岸试乘 · 水鏡至汐見',
+        '时刻表 · 青楓口出发',
+        '时刻表 · 水鏡换乘',
+        '时刻表 · 汐見傍晚',
+      ]
       const body = mount('<p>选择后将打开新的旅程。原手动存档和相册会保留。</p>')
-      for (const [i, mode] of ['', 'preview', 'lake', 'coast'].entries()) {
+      for (const [i, mode] of ['', 'preview', 'lake', 'coast', 'service', 'transfer', 'inn'].entries()) {
         const a = document.createElement('a')
         a.textContent = dests[i]
         a.className = 'linkRoute'
@@ -651,10 +864,12 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
       : j.outside
         ? j.lakeside && at !== '水鏡湖'
           ? direction()
-          : '列车等候中'
+          : j.ops
+            ? '按 T 查看下一班'
+            : '列车等候中'
         : [
             g('door') + side() + '侧开门',
-            j.hold && !j.landed ? '已预约' : j.landed ? '列车等候中' : '',
+            j.hold && !j.landed ? '已预约' : j.landed ? (j.ops ? '按班次发车' : '列车等候中') : '',
             note || (transferText && g('turn') + transferText),
           ]
             .filter(Boolean)

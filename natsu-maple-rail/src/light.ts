@@ -7,6 +7,7 @@ import { harbour } from './coast'
 import { radius, L } from './track'
 export type Maps = Record<string, T.Texture>
 export const lighting = (m: Maps) => ({
+  uInn: { value: new T.Vector3(1, 1, 0) },
   uDay: { value: new T.Vector4(1, 0, 1, 0) },
   uStorm: { value: new T.Vector4() },
   uDrip: { value: new T.Vector4() },

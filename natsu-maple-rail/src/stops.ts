@@ -120,6 +120,7 @@ export function stops(
         state.version++
       }
       add('E　饮用', () => v.act(), true)
+      if (v.localBottle) add('带走 · B 再打开', () => v.dismiss())
     } else if (v.phase === 'paper') {
       const [jp, cn] = poems[v.fortune]
       panel.innerHTML = '<p><small>' + jp + '</small>' + cn + '</p>'
@@ -153,10 +154,7 @@ export function stops(
       return
     }
     if (e.code === 'KeyP' || e.key === 'Escape' || e.code === 'KeyE' || (e.key === 'Enter' && v.photo)) {
-      if (
-        e.key === 'Enter' &&
-        (e.target instanceof HTMLButtonElement || e.target instanceof HTMLSelectElement)
-      )
+      if (e.key === 'Enter' && (e.target instanceof HTMLButtonElement || e.target instanceof HTMLSelectElement))
         return
       e.preventDefault()
       if (e.repeat) return

@@ -1,5 +1,5 @@
 import { surge } from './tide'
-import { coastPose, harbour, length, indoors } from './coast'
+import { coastPose, harbour, length, indoors, lodging, inLobby } from './coast'
 import { noon, solar } from './almanac'
 import { lakeAt, outer, river, level, az } from './lakeside'
 import { Vector3, MathUtils } from 'three'
@@ -14,6 +14,60 @@ export class Ambience {
   season = 0
   airState = noon
   railS = -1
+  traffic?: import('./timetable').Traffic
+  announce = true
+  private passing: { bus: PannerNode; level: GainNode; beat: number; phase: string; bell: number }[] = []
+  private movingTrains(t: number, p: Vector3, level: number, inside: boolean, paused: boolean) {
+    for (let i = 0; i < 2; i++) {
+      const car = this.traffic?.cars[i]
+      const position = car ? toSite((i ? coastPose(car.s) : carPose(car.s)).p) : null
+      if (
+        !car ||
+        !position ||
+        p.distanceToSquared(position) > 215 ** 2 ||
+        (inside && i === Number(this.railS >= 0))
+      ) {
+        this.passing[i]?.level.gain.setTargetAtTime(0, t, 0.14)
+        continue
+      }
+      if (!this.passing[i]) {
+        const g = this.a.createGain()
+        g.gain.value = 0
+        g.connect(this.cutoff)
+        this.passing[i] = { bus: this.space(position, g, 12), level: g, beat: -1, phase: car.phase, bell: -1 }
+      }
+      const src = this.passing[i],
+        output = src.bus
+      output.positionX.setTargetAtTime(position.x, t, 0.054)
+      output.positionY.setTargetAtTime(position.y + 0.45, t, 0.054)
+      output.positionZ.setTargetAtTime(position.z, t, 0.054)
+      src.level.gain.setTargetAtTime(level, t, 0.16)
+      if (paused) continue
+      if (src.phase !== car.phase) {
+        src.phase = car.phase
+        if (car.phase === 'brake') this.puff(t, 670, 5, 0.121, output)
+        if (car.phase === 'opening' || car.phase === 'closing') {
+          this.puff(t, 1134, 1.97, 0.109, output)
+          this.tone(t, 648, 653, 0.49, 0.056, output)
+          this.tone(t + 0.29, 839, 849, 0.51, 0.047, output)
+        }
+        if (car.phase === 'cruise') this.tone(t, 67, 241, 4, 0.068, output)
+      }
+      const n = Math.floor(car.s / 3.5)
+      if (n !== src.beat && car.v > 0) {
+        src.beat = n
+        this.puff(t, 108 + car.v, 1.64, 0.068 + car.v * 0.004, output)
+        this.puff(t + 0.03, 535, 0.2, 0.021 + car.v * 0.001, output)
+        if (n % 3 === 0) this.tone(t, 101, 64, 0.351, 0.053, output)
+      }
+      const b = Math.floor(t * 1.65)
+      if (src.bell !== b && car.v > 0 && ((i && car.s > length - 121) || (!i && Math.abs(car.s - 240) < 49))) {
+        this.tone(t, 828, 793, 0.415, 0.043, output)
+        this.tone(t, 1616, 1602, 0.36, 0.015, output)
+        src.bell = b
+      }
+    }
+  }
   private bands: GainNode[] = []
   private cricket = 0
   private cutoff: BiquadFilterNode
@@ -171,7 +225,20 @@ export class Ambience {
   }
   cue(id: string, t = this.a.currentTime) {
     const output = this.engineer
+    if (!this.announce && ['arrive', 'lakeArrive', 'seaArrive'].includes(id)) return
     switch (id) {
+      case 'shopBell':
+        this.tone(t, 1428, 1425, 1.25, 0.068, this.feet)
+        this.tone(t + 0.12, 1831, 1835, 1.4, 0.039, this.feet)
+        break
+      case 'mat':
+        this.puff(t, 151, 0.226, 0.078, this.feet)
+        this.puff(t + 0.073, 516, 0.16, 0.024, this.feet)
+        break
+      case 'slide':
+        this.puff(t, 832, 0.396, 0.058, this.feet)
+        this.tone(t + 0.38, 151, 70, 0.131, 0.035, this.feet)
+        break
       case 'coin':
         this.tone(t, 1384, 1350, 0.131, 0.097, this.feet)
         this.tone(t + 0.168, 88, 163, 1.372, 0.064, this.feet)
@@ -297,9 +364,11 @@ export class Ambience {
       [a.forwardZ, forward.z],
     ] as const)
       param.setTargetAtTime(value, t, 0.048)
-    this.cutoff.frequency.setTargetAtTime(out ? 15800 : 1180 + 12280 * e.doors, t, 0.165)
-    const falloff = out ? 1 / (1 + Math.max(0, e.p.length() - 3) * 0.231) : 1
-    this.env.gain.setTargetAtTime((out ? 1 : 0.205 + 0.63 * e.doors) * mix.env * vol, t, 0.178)
+    const room = out && b && (shore ? lodging(e.p.x, e.p.z) || indoors(e.p.x, e.p.z) : inLobby(e.p.x, e.p.z))
+    this.movingTrains(t, p, vol * mix.train * (room ? 0.43 : out ? 0.96 : 0.178 + e.doors * 0.47), !out, !vol)
+    this.cutoff.frequency.setTargetAtTime(room ? 1680 : out ? 15800 : 1180 + 12280 * e.doors, t, 0.165)
+    const falloff = out && this.traffic ? 0 : out ? 1 / (1 + Math.max(0, e.p.length() - 3) * 0.231) : 1
+    this.env.gain.setTargetAtTime((room ? 0.46 : out ? 1 : 0.205 + 0.63 * e.doors) * mix.env * vol, t, 0.178)
     this.feet.gain.setTargetAtTime(vol * mix.env, t, 0.078)
     this.engineer.gain.setTargetAtTime(falloff * vol * mix.train * 0.731, t, 0.127)
     for (const gain of this.streams) gain.gain.setTargetAtTime(b && e.p.z < 18 ? 0.51 : 1, t, 0.45)
@@ -337,7 +406,8 @@ export class Ambience {
     const shop = shore && out && indoors(e.p.x, e.p.z)
     const roof =
       out &&
-      (shop ||
+      (room ||
+        shop ||
         (Math.abs(e.p.z) < 12 && e.p.x > -9) ||
         (tide && !shore && Math.abs(e.p.z + 25) < 12 && e.p.x < -10))
     const surf =
@@ -351,15 +421,17 @@ export class Ambience {
     const bore =
       MathUtils.smoothstep(d % 1441.3564, 526, 530) * (1 - MathUtils.smoothstep(d % 1441.3564, 574, 579))
     const gain = air.rain * (1 - 0.973 * bore)
-    const bands = !out
-      ? [0.143, 0.069, 0.026 + 0.048 * e.doors]
-      : roof
-        ? [0.161, 0.102, 0.038]
-        : wood
-          ? [0.099, 0.07, 0.091]
-          : stone
-            ? [0.045, 0.057, 0.109]
-            : [0.078, 0.053, 0.076]
+    const bands = room
+      ? [0.099, 0.049, 0.009]
+      : !out
+        ? [0.143, 0.069, 0.026 + 0.048 * e.doors]
+        : roof
+          ? [0.161, 0.102, 0.038]
+          : wood
+            ? [0.099, 0.07, 0.091]
+            : stone
+              ? [0.045, 0.057, 0.109]
+              : [0.078, 0.053, 0.076]
     for (let i = 0; i < 3; i++) this.bands[i].gain.setTargetAtTime(bands[i] * gain, t, 0.27)
     if (day < 0.42 && time > this.cricket && this.season !== 3 && vol) {
       this.cricket = time + this.random(0.48, 2.9)

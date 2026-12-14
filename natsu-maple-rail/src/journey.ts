@@ -1,3 +1,5 @@
+import { Ops, day } from './timetable'
+import { loop } from './site'
 import * as coast from './coast'
 import { openShop, indoors } from './coast'
 import { stationAt } from './service'
@@ -79,6 +81,113 @@ export class Journey {
     this.rider = mode === 'rider'
   }
   hour = 15
+  suite = { door: false, light: true, screen: false }
+  date = 0
+  ops: Ops | undefined = undefined
+  changing = false
+  get siteId() {
+    return this.lakeside ? 1 : this.station.m === STOP ? 0 : 2
+  }
+  get routes() {
+    return this.siteId === 1 ? [0, 1] : [Number(this.branch)]
+  }
+  get line() {
+    return Number(this.branch)
+  }
+  canBoard(branch: boolean) {
+    if (!this.ops) return this.docked
+    const t = this.ops.cars[Number(branch)]
+    return t.stop === this.siteId && t.phase === 'dwell'
+  }
+  startService(entry: string) {
+    const time = entry === 'inn' ? 18.79 : entry === 'transfer' ? 17.45 : this.hour
+    this.hour = time
+    const o = (this.ops = new Ops(this.date * day + time * 3600, this.speed))
+    if (entry === 'transfer') {
+      o.align(0, 0, o.now + 12 - o.travel[0][0])
+      o.align(1, 0, o.now + 24)
+    } else if (entry === 'inn') {
+      this.branch = true
+      o.align(1, 1, o.now + 37)
+    } else if (entry === 'platform') {
+      for (const i of this.routes) {
+        const dwell = this.siteId === i ? o.period[i] - o.travel[i][0] - o.travel[i][1] - 42 : 42
+        o.align(i, this.siteId - i, o.now + Math.min(dwell - 3.2, 46))
+      }
+    } else o.align(0, 0, o.now + 34)
+    o.seek(o.now)
+    this.changing = false
+    this.attach()
+    this.hold = this.outside
+  }
+  changeMode() {
+    this.changing = !this.changing
+    if (this.changing) this.tryMode()
+  }
+  private tryMode() {
+    if (!this.docked || this.inDoor || this.busy || this.guestAtDoor || this.mode !== 'ride') return
+    if (!this.ops) this.startService('platform')
+    else {
+      if (!this.routes.every((i) => this.canBoard(!!i))) return
+      this.ops = undefined
+      this.changing = false
+      this.clock = 0
+      this.hold = this.landed = true
+    }
+  }
+  attach() {
+    if (!this.ops || this.outside) return
+    const c = this.ops.cars[this.line]
+    this.phase = c.phase
+    this.velocity = c.v
+    this.eye.doors = c.doors
+    this.bDistance = this.branch ? c.s : 0
+    this.dir = c.dir
+    this.travel = this.branch ? LAKE : c.s
+    this.nextStop = this.branch || c.stop === 1 ? LAKE : c.s > STOP ? STOP + loop : STOP
+  }
+  private dispatch(dt: number) {
+    const o = this.ops!,
+      before = o.cars[this.line],
+      id = this.siteId
+    const doorLine = this.outside && this.lakeside ? Number(this.eye.p.x < -10) : this.line
+    const lock = this.inDoor ? doorLine : this.guestAtDoor && !this.outside ? this.line : -1
+    // Capture both units in turn when returning to the two parked trains in free mode.
+    for (const i of [0, 1]) {
+      const c = o.cars[i]
+      if (
+        c.stop === id &&
+        c.phase === 'dwell' &&
+        ((this.changing && this.docked && this.routes.includes(i)) || i === lock) &&
+        c.until < 3.6 + dt
+      )
+        o.delay[i] += dt
+    }
+    o.seek(o.now + dt)
+    this.hour = (o.now % day) / 3600
+    this.date = Math.floor(o.now / day)
+    if (this.outside) {
+      this.cabinGuest = 0
+      return
+    }
+    this.attach()
+    if (before.phase !== this.phase) {
+      this.change(this.phase)
+      if (this.phase === 'dwell') {
+        this.landed = true
+        this.hold = false
+      }
+      if (this.phase === 'cruise') {
+        this.landed = false
+        this.announced = false
+      }
+    }
+    if (this.velocity > 0 && !this.announced && this.gap < 67) {
+      this.announced = true
+      this.onCue(this.station.cue)
+    }
+    this.passenger(dt)
+  }
   cabinGuest = 0
   // A rider takes the front door only after it clears, and leaves at the junction.
   get guestAtDoor() {
@@ -118,13 +227,7 @@ export class Journey {
     return this.branch ? '潮風線' : '青楓線'
   }
   get destination() {
-    return this.branch
-      ? this.coastEnd
-        ? '水鏡'
-        : this.seaCar
-          ? '汐見'
-          : this.station.name
-      : this.station.name
+    return this.branch ? (this.coastEnd ? '水鏡' : this.seaCar ? '汐見' : this.station.name) : this.station.name
   }
   get label() {
     return this.outside
@@ -194,6 +297,7 @@ export class Journey {
     this.onCue(phase)
   }
   leave() {
+    if (this.ops) return false
     if (!this.docked || this.outside || this.inDoor || this.busy || this.guestAtDoor) return false
     this.hold = false
     this.change('closing')
@@ -225,13 +329,21 @@ export class Journey {
   }
   home: Vector3[] = []
   stalled = 0
-  returnHome() {
+  returnHome(second = this.branch) {
     if (!this.outside || this.busy || !this.docked) return false
     if (this.seat) this.stand()
     this.home = this.lakeside
-      ? coast.lead(this.anim?.b || this.eye.p, this.branch)
+      ? coast.lead(this.anim?.b || this.eye.p, second)
       : this.station.returnWaypoints(this.anim?.b || this.eye.p)
     if (!this.home.length && this.inDoor) this.home = [V(-0.27, 0, Math.sign(this.eye.p.z) * 5.135)]
+    const start = this.anim?.b || this.eye.p
+    if (this.coastEnd && coast.lodging(start.x, start.z)) this.suite.door = true
+    if (this.lakeside && coast.inLobby(start.x, start.z))
+      this.home = [V(-7.15, 0, start.z), V(-7.15), ...coast.lead(V(-7.15), second)]
+    if (this.ops) {
+      if (this.lakeside && second) this.home = this.home.slice(0, -2)
+      else this.home = this.home.filter((p) => p.x <= -2.35)
+    }
     this.stalled = 0
     return this.home.length > 0
   }
@@ -301,9 +413,7 @@ export class Journey {
   preset(n: number) {
     if (this.outside || this.inDoor || this.home.length) return
     const v =
-      this.branch && this.dir < 0 && n === 2
-        ? { ...views[n], p: V(0.057, 1.51, 5.38), yaw: Math.PI }
-        : views[n]
+      this.branch && this.dir < 0 && n === 2 ? { ...views[n], p: V(0.057, 1.51, 5.38), yaw: Math.PI } : views[n]
     this.view = n
     this.shift(v.p.clone(), true, this.viewDuration, v.focal, true)
     this.anim!.gaze = [this.eye.yaw, this.eye.pitch]
@@ -321,16 +431,22 @@ export class Journey {
   get prompt(): string {
     if (this.busy) return ''
     if (this.home.length) return '停止带路'
-    if (this.seat && this.docked && this.landed && !this.outside) return '继续旅程'
+    if (!this.ops && this.seat && this.docked && this.landed && !this.outside) return '继续旅程'
     if (this.seat) return '起身'
     if (this.outside) {
       const { x, z } = this.eye.p
+      if (
+        (this.lakeside && coast.atPier(x, z) && Math.hypot(x + 14, z + 16.19) < 1.78) ||
+        (this.lakeside && coast.inLobby(x, z) && z > 5.17)
+      )
+        return '查看时刻表'
       if (Math.hypot(x - this.station.timetable.x, z - this.station.timetable.z) < 1.4) return '查看时刻表'
       if (this.station.nearBench(x, z)) return '坐在长椅上'
       return ''
     }
     if (this.mode === 'ride' && Math.abs(this.eye.p.z) > 4.45) {
       if (this.inDoor) return ''
+      if (this.ops && this.docked) return '查看线路图'
       if (this.docked) return this.landed ? '继续旅程' : this.hold ? '查看线路图' : this.station.name + '下车'
       if (this.phase === 'cruise' || this.phase === 'brake')
         return this.hold ? '查看线路图' : this.station.name + '下车'
@@ -346,7 +462,7 @@ export class Journey {
       this.home = []
       return
     }
-    if (this.seat && this.docked && this.landed && !this.outside && this.prompt === '继续旅程') {
+    if (!this.ops && this.seat && this.docked && this.landed && !this.outside && this.prompt === '继续旅程') {
       this.leave()
       return
     }
@@ -358,7 +474,16 @@ export class Journey {
       if (!b) return
       this.rest = p.clone()
       this.rest.y = (this.station.walkFloor(p.x, p.z) ?? this.station.platform(p.z)) + stand
-      this.shift(V(b.x, (this.station.walkFloor(p.x, p.z) ?? this.station.platform(p.z)) + 1.185, b.z), true)
+      const inside = this.coastEnd && coast.lodging(b.x, b.z)
+      this.shift(
+        V(
+          b.x,
+          (this.station.walkFloor(p.x, p.z) ?? this.station.platform(p.z)) +
+            (inside ? (b.x > -66 ? 0.55 : 0.925) : 1.185),
+          b.z,
+        ),
+        true,
+      )
       return
     }
     if (this.prompt === '继续旅程') {
@@ -388,13 +513,14 @@ export class Journey {
       )
     if (this.lakeside) {
       if (coast.bridgeWay(x, z)) return true
-      if (this.docked && x >= -11.68 && x <= -11.25 && door(z + 25)) return true
+      if (this.canBoard(true) && x >= -11.68 && x <= -11.25 && door(z + 25)) return true
     }
+    if (this.coastEnd && !this.suite.door && Math.abs(z - 67.5) < 0.29 && Math.abs(x + 67) < 1.55) return false
     if (this.coastEnd && !openShop(this.hour) && indoors(x, z) && !indoors(this.eye.p.x, this.eye.p.z))
       return false
     // The platform shares the track grade. Test the door in the carriage
     // frame so that an off-centre crossing stays valid in both directions.
-    if (this.docked && x >= -1.73 && x <= -1.25) {
+    if (this.canBoard(this.coastEnd) && x >= -1.73 && x <= -1.25) {
       const inFrame = this.station.inCar(V(x, stand + this.station.platform(z), z))
       if (Math.abs(Math.abs(inFrame.z) - 5.135) < (x < -1.47 ? 0.3 : 0.315)) return true
     }
@@ -403,7 +529,14 @@ export class Journey {
   transfer() {
     const p = this.eye.p
     if (!this.docked) return
-    if (this.outside && this.lakeside && p.x > -11.373 && p.x < -11.16 && door(p.z + 25)) {
+    if (
+      this.outside &&
+      this.canBoard(true) &&
+      this.lakeside &&
+      p.x > -11.373 &&
+      p.x < -11.16 &&
+      door(p.z + 25)
+    ) {
       this.eye.outdoors = false
       this.cabinGuest = 0
       this.branch = true
@@ -412,6 +545,7 @@ export class Journey {
       this.hold = this.landed = true
       this.home = this.home.length ? [V(-0.26, 0, 5.135)] : []
       p.sub(coast.junction)
+      this.attach()
       this.onCue('toSea')
       return
     }
@@ -422,7 +556,7 @@ export class Journey {
       else p.copy(this.station.atLanding(p))
       this.hold = this.landed = true
       this.onCue('alight')
-    } else if (this.outside && p.x > -1.372 && door(this.station.inCar(p).z)) {
+    } else if (this.outside && this.canBoard(this.coastEnd) && p.x > -1.372 && door(this.station.inCar(p).z)) {
       this.eye.outdoors = false
       if (this.lakeside && this.branch) {
         this.branch = false
@@ -432,11 +566,14 @@ export class Journey {
         this.onCue('toRing')
       }
       p.copy(this.station.inCar(p))
+      this.attach()
       this.onCue('board')
     }
   }
   updateTrain(dt: number) {
     this.clock += dt
+    if (this.changing) this.tryMode()
+    if (this.ops) return this.dispatch(dt)
     if (this.mode === 'preview') {
       this.velocity += (this.speed - this.velocity) * (1 - Math.exp(-dt * 1.4))
       this.travel = (this.travel + (dt * this.velocity) / 3.6) % (2 * L)
@@ -634,13 +771,17 @@ export class Journey {
         !this.outside
           ? 'car'
           : this.coastEnd
-            ? coast.indoors(p.x, p.z)
-              ? 'plank'
-              : p.x < -78 && p.z < 66
-                ? 'sand'
-                : p.x < -100
-                  ? 'gravel'
-                  : 'road'
+            ? coast.lodging(p.x, p.z)
+              ? p.z > 70
+                ? 'mat'
+                : 'plank'
+              : coast.indoors(p.x, p.z)
+                ? 'plank'
+                : p.x < -78 && p.z < 66
+                  ? 'sand'
+                  : p.x < -100
+                    ? 'gravel'
+                    : 'road'
             : this.lakeside
               ? [1, 3].includes(project(p.x, p.z).id)
                 ? 'plank'

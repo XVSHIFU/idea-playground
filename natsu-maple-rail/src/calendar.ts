@@ -48,6 +48,8 @@ export const suns = seasons.map((s) => {
 })
 export type LensSettings = { mm: number; focus: number; blur: number; ev: number; ratio: number }
 export type Moment = {
+  suite?: { light: number; door: number; screen: number; shop: number; cool: number; inside: boolean }
+  traffic?: import('./timetable').Traffic
   blend?: { from: number; mix: number; weights?: number[]; air: import('./almanac').Air }
   route?: import('./coast').Route
   air?: import('./almanac').Air

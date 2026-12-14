@@ -18,6 +18,8 @@
 ```bash
 npm install --prefix tools/probe
 export D="$(mktemp -d)"
+# 在独立的 14.0 恢复包中选择对应版本，15.0 的脚本会自动设为 year15
+export VER=year14
 bash tools/probe/daylight.sh frames
 bash tools/probe/daylight.sh measure
 bash tools/probe/daylight.sh movies

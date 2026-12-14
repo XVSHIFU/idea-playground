@@ -1,4 +1,5 @@
-import { counter, openShop } from './coast'
+import { day } from './timetable'
+import { counter, openShop, indoors, lodging } from './coast'
 import { loop } from './frame'
 import { MathUtils as M } from 'three'
 import { Calendar } from './almanac'
@@ -25,7 +26,50 @@ export class Visit {
     weights?: number[]
     air: ReturnType<Calendar['frame']>
   }
+  announce = true
+  carrying = -1
+  inspectCarry() {
+    if (this.carrying < 0 || this.blocks || this.j.busy) return
+    this.item = this.carrying
+    this.localBottle = true
+    this.enter('inspect', 'pick')
+  }
+  get sleeping() {
+    return this.j.outside && this.j.coastEnd && this.j.seat && Math.abs(this.j.eye.p.x + 64.83) < 0.05
+  }
+  get now() {
+    return this.j.ops?.now ?? this.j.date * day + this.calendar.hour * 3600
+  }
+  skip?: { start: number; end: number; elapsed: number }
+  waitFor(t: number, night = false) {
+    const j = this.j
+    if (
+      !j.outside ||
+      (!j.seat && !night) ||
+      j.home.length ||
+      j.busy ||
+      j.inDoor ||
+      this.skip ||
+      t <= this.now + 0.25 ||
+      t > this.now + day * 1.5
+    )
+      return false
+    this.skip = { start: this.now, end: t, elapsed: 0 }
+    return true
+  }
+  private furnishing = { door: 0, screen: 0, light: 1, shop: 0, cool: 0, inside: false }
+  snapInterior() {
+    this.furnishing = {
+      door: +this.j.suite.door,
+      screen: +this.j.suite.screen,
+      light: +this.j.suite.light,
+      shop: 0,
+      cool: 0,
+      inside: false,
+    }
+  }
   get canWait() {
+    if (this.j.ops) return false
     return !this.j.branch && this.j.mode === 'ride' && this.j.travel % loop < 519 && !this.j.outside
   }
   clearForecast() {
@@ -38,6 +82,11 @@ export class Visit {
     this.prepareSeason(-1)
   }
   setWeather(season: number, a: Calendar, defer = false) {
+    if (this.j.ops) {
+      a.hour = this.j.hour
+      a.rate = this.calendar.rate
+      defer = false
+    }
     const prior = this.frame()
     this.cancelQueued()
     if (defer && this.canWait && this.season !== season) {
@@ -106,13 +155,31 @@ export class Visit {
   lastLook = [0, 0]
   constructor(public j: Journey) {}
   get blocks() {
-    return !!this.photo || !['free', 'ready', 'dispensing'].includes(this.phase)
+    return !!this.skip || !!this.photo || !['free', 'ready', 'dispensing'].includes(this.phase)
   }
   get near() {
     const j = this.j
     if (j.lakeside || !j.outside || j.busy || j.seat || j.home.length) return ''
     const { x, z } = j.eye.p
-    if (j.coastEnd) return counter(x, z) && openShop(this.calendar.hour) ? 'shop' : ''
+    if (j.coastEnd) {
+      if (Math.hypot(x + 67, z - 67.5) < 1.72 && Math.abs(z - 67.5) > 0.33) return 'door'
+      if (lodging(x, z)) {
+        const items = [
+          ['screen', -70.85, 73.39],
+          ['window', -69.95, 74.8],
+          ['lamp', -65.95, 77.32],
+          ['bed', -64.83, 76.35],
+        ] as const
+        return (
+          items
+            .map(([name, u, w]) => ({ name, d: Math.hypot(x - u, z - w) }))
+            .filter((a) => a.d < (a.name === 'bed' ? 1.58 : 1.44))
+            .sort((a, b) => a.d - b.d)[0]?.name || ''
+        )
+      }
+      if (indoors(x, z) && Math.hypot(x + 33.62, z + 6.89) < 1.62) return 'fridge'
+      return counter(x, z) ? 'shop' : ''
+    }
     if (Math.hypot(x + 5.071, z - 3.588) < 1.58) return 'vend'
     const { u, d } = proj(x, z)
     if (Math.hypot(u - 4.27, d - run - 5.876) < 1.77) return 'slip'
@@ -131,8 +198,15 @@ export class Visit {
       case 'bow':
         return ''
     }
+    if (this.near === 'door') return this.j.suite.door ? '合上旅宿门' : '拉开旅宿门'
+    if (this.near === 'screen') return this.j.suite.screen ? '合上障子' : '拉开障子'
+    if (this.near === 'lamp') return this.j.suite.light ? '熄灭床头灯' : '打开床头灯'
+    if (this.near === 'window') return '在窗边坐下'
+    if (this.near === 'bed') return '躺下休息'
+    if (this.near === 'fridge') return this.carrying >= 0 ? '查看随身饮料' : '打开冷柜'
     if (this.near === 'vend')
       return this.phase === 'ready' ? '取出饮料' : this.phase === 'dispensing' ? '' : '选择饮料'
+    if (this.near === 'shop' && this.carrying >= 0) return '查看随身饮料'
     if (this.near === 'shop') return this.j.unmanned ? '自助取用' : '向店主问好'
     if (this.near === 'pray') return '摇铃参拜'
     if (this.near === 'slip') return '抽一张御神签'
@@ -144,6 +218,7 @@ export class Visit {
   localBottle = false
   buyBottle(i: number) {
     if (this.phase !== 'shop') return
+    this.carrying = i
     this.localBottle = true
     this.item = i
     this.spin = 0
@@ -170,16 +245,31 @@ export class Visit {
       return
     }
     if (this.phase === 'inspect') {
+      if (this.localBottle) this.carrying = -1
       this.enter('sip', 'swallow')
       return
     }
     if (this.blocks) return
-    if (this.near === 'shop') {
+    const place = this.near
+    if (place === 'door' || place === 'screen' || place === 'lamp') {
+      const k = place === 'lamp' ? 'light' : place
+      this.j.suite[k] = !this.j.suite[k]
+      this.j.onCue(place === 'lamp' ? 'pick' : 'slide')
+      return
+    }
+    if (place === 'bed') {
+      this.j.act()
+      this.bedding = true
+      return
+    }
+    if (place === 'fridge' || place === 'shop') {
+      if (this.carrying >= 0) return this.inspectCarry()
       this.enter('shop', 'pick')
       return
     }
     if (this.near === 'vend') {
       if (this.phase === 'ready') {
+        this.localBottle = false
         this.item = this.pending
         this.waiting = false
         this.spin = 0
@@ -199,8 +289,7 @@ export class Visit {
     this.j.act()
   }
   dismiss() {
-    if (['choose', 'shop', 'paper', 'inspect'].includes(this.phase))
-      this.enter(this.waiting ? 'ready' : 'free')
+    if (['choose', 'shop', 'paper', 'inspect'].includes(this.phase)) this.enter(this.waiting ? 'ready' : 'free')
   }
   choose(i: number) {
     if (this.phase === 'choose' && i >= 0 && i < 3) {
@@ -219,7 +308,41 @@ export class Visit {
       this.photo = viewfinder()
     }
   }
+  bedding = false
   step(dt: number) {
+    const j = this.j,
+      f = this.furnishing,
+      p = j.eye.p
+    if (this.bedding && !j.busy) {
+      this.bedding = false
+      if (this.sleeping) j.onMessage('sleep')
+    }
+    if (this.skip) {
+      const k = this.skip,
+        t = M.smoothstep((k.elapsed += dt), 0, 3.7),
+        dest = M.lerp(k.start, k.end, t)
+      if (this.calendar.weather === 7) this.calendar.age += Math.max(0, dest - this.now)
+      j.ops?.seek(dest)
+      j.date = Math.floor(dest / day)
+      this.calendar.hour = j.hour = (dest % day) / 3600
+      if (t >= 1) this.skip = undefined
+    }
+    const here = j.coastEnd && j.outside
+    const inside = here && indoors(p.x, p.z)
+    if (inside !== f.inside && here) j.onCue('shopBell')
+    f.inside = inside
+    const near = here && Math.abs(p.x + 30) < 1.91 && p.z > -6.05 && p.z < -2.39
+    for (const k of ['door', 'screen', 'light', 'shop', 'cool'] as const) {
+      const to =
+        k === 'shop'
+          ? near && (openShop(this.calendar.hour) || inside)
+          : k === 'cool'
+            ? this.phase === 'shop' && this.near === 'fridge'
+            : j.suite[k]
+      f[k] = M.lerp(f[k], Number(to), 1 - Math.exp(-dt * 6))
+    }
+    if (this.j.ops) this.calendar.hour = this.j.hour
+    else if (this.j.hour > 23 && this.calendar.hour < 1 && this.calendar.rate) this.j.date++
     this.updateForecast()
     if (this.phase === 'free') return
     this.elapsed += dt
@@ -240,6 +363,8 @@ export class Visit {
         air[key] = M.lerp(b.air[key], air[key], mix)
     return {
       blend: b ? { from: b.from, mix, weights: b.weights, air: b.air } : undefined,
+      suite: { ...this.furnishing },
+      traffic: this.j.ops?.frame(),
       route: {
         s: this.j.branch ? this.j.bDistance : -1,
         dir: this.j.dir,

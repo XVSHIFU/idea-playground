@@ -1,3 +1,4 @@
+import { timeText } from './timetable'
 import { $, actions, adjustVolume, awake, icon, state, toggleSound } from './controls'
 import { glyph as g } from './imprint'
 import { holdScene, revealScene } from './passage'
@@ -133,8 +134,7 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
     if (state.film) {
       state.yaw = 0.55 * clamp((state.yaw + x * gain) / 0.55)
       state.pitch = 0.31 * clamp((state.pitch + y * gain) / 0.31)
-    } else if (!sample)
-      actions.look(x * gain, y * gain * (state.invert && e.pointerType === 'mouse' ? -1 : 1))
+    } else if (!sample) actions.look(x * gain, y * gain * (state.invert && e.pointerType === 'mouse' ? -1 : 1))
     move(e.clientX, e.clientY)
     state.version++
   })
@@ -183,6 +183,9 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
       '</span></button>'
     body.innerHTML =
       panorama(j.branch) +
+      (sample || state.film || j.mode === 'preview'
+        ? ''
+        : '<button class="serviceLine" data-page="service"></button>') +
       '<div class="interchange"><button class="toLine" data-page="transfer">' +
       g('turn') +
       '<span>换乘' +
@@ -210,6 +213,7 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
     if (j.mode === 'preview') return 'preview'
     if (j.outside) return j.home.length ? 'cancel' : 'return'
     if (j.inDoor || j.guestAtDoor || (j.busy && j.docked)) return 'wait'
+    if (j.docked && j.ops) return 'times'
     if (j.docked && (j.hold || j.landed)) return 'depart'
     if (cb.canReserve()) return j.hold ? 'booked' : 'book'
     return 'transit'
@@ -217,6 +221,10 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
   function act() {
     if (!state.film && !sample) actions.activate()
     switch (intention()) {
+      case 'times':
+        if (dialog.open) cb.page('service')
+        else cb.open('service')
+        break
       case 'book':
       case 'booked':
         cb.reserve()
@@ -256,7 +264,8 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
     const words = {
       book: at + '下车',
       booked: at + '下车',
-      return: '返回列车',
+      times: '查看发车',
+      return: j.ops ? '返回站台' : '返回列车',
       cancel: '取消带路',
       depart: '关门发车',
       wait: j.busy ? '请稍候' : '请让出门区',
@@ -348,6 +357,8 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
   })
   let lastMix = ''
   function syncMix() {
+    speed.toggleAttribute('disabled', !!j.ops)
+    slider.disabled = !!j.ops
     const key = [state.speed, state.vol, state.play, j.docked, j.outside].join('|')
     if (key === lastMix) return
     lastMix = key
@@ -380,7 +391,12 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
       sea = j.branch,
       n = sea ? 'sea' : 'grove'
     state.liveGuide =
-      expanded && !sample && !v.blocks && (!j.docked || j.hold || j.outside) && !j.home.length && !j.busy
+      expanded &&
+      !sample &&
+      !v.blocks &&
+      (!j.docked || j.hold || j.outside || !!j.ops) &&
+      !j.home.length &&
+      !j.busy
     if (line !== n) {
       line = n
       dock.innerHTML = panorama(sea, true)
@@ -388,12 +404,33 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
     }
     dock.hidden = action.hidden = sample
     const phase = intention(),
-      key = n + phase + String(j.station.name) + j.dir
+      key = n + phase + String(j.station.name) + j.dir + Number(!!j.ops)
     if (lastDock !== key) {
       lastDock = key
       paintAction(action, state.film ? 'film' : phase)
     }
     if (expanded) {
+      const strip = panel.querySelector<HTMLElement>('.serviceLine')
+      if (strip) {
+        const o = j.ops,
+          i = j.lakeside && j.outside ? Number(j.eye.p.z < -12) : j.line
+        const train = o?.board(i, j.siteId)
+        const extra = v.carrying >= 0 ? '随身饮料　' : v.sleeping ? '休息　' : ''
+        const txt =
+          (state.liveGuide && state.play ? '◷ ' : '暂停　') +
+          timeText(v.now) +
+          '　' +
+          extra +
+          (j.changing
+            ? '已预约切换 · 详情'
+            : train
+              ? j.outside || j.docked
+                ? train.name + ' · ' + train.status
+                : '开往' + j.station.name + ' · 查看班次'
+              : '随心旅行 · 列车怎么等我') +
+          '　›'
+        if (strip.textContent !== txt) strip.textContent = txt
+      }
       const active = panel.querySelector<HTMLElement>('.glassHome .way')
       if (active && lastPanel !== key) {
         lastPanel = key
@@ -414,7 +451,10 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
     const now = performance.now()
     // Move the tiny marker without invalidating the whole train's inherited styles.
     if (lastTravel < 0 || j.docked || now - lastMarkerTime > 65) {
-      const f = state.film ? state.filmProgress : tripPosition(j)
+      const c = j.ops?.cars[j.line]
+      const f = state.film
+        ? state.filmProgress
+        : tripPosition(c ? { mode: 'ride', branch: j.branch, bDistance: c.s, travel: c.s } : j)
       if (f !== lastTravel) {
         const car = (expanded ? panel : dock).querySelector<HTMLElement>('.trolley')
         if (car) set(car, 'location', (16 + 68 * f).toFixed(3) + '%')

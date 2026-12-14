@@ -9,11 +9,7 @@ import { download } from './journal'
 import type { ride } from './ride'
 
 // Separate in-memory visit. No slot readers, writers, photos or game event bindings.
-export async function measure(
-  renderer: WebGLRenderer,
-  r: Awaited<ReturnType<typeof ride>>,
-  adaptive: boolean,
-) {
+export async function measure(renderer: WebGLRenderer, r: Awaited<ReturnType<typeof ride>>, adaptive: boolean) {
   const canvas = renderer.domElement,
     ctx = renderer.getContext()
   const status = document.createElement('div')
@@ -62,16 +58,7 @@ export async function measure(
     if (name === '换季') j.cabinGuest = 1
     for (let i = 0; i < samples; i++) {
       status.textContent =
-        '独立回放　' +
-        name +
-        '　' +
-        (i + 1) +
-        ' / ' +
-        samples +
-        '　·　' +
-        canvas.width +
-        ' × ' +
-        canvas.height
+        '独立回放　' + name + '　' + (i + 1) + ' / ' + samples + '　·　' + canvas.width + ' × ' + canvas.height
       await frame()
       renderer.info.reset()
       const start = performance.now()
@@ -137,14 +124,14 @@ export async function measure(
       new Blob(
         [
           JSON.stringify(
-            { version: '14.0', adaptive, quality: 'medium', device: navigator.userAgent, summary, rows },
+            { version: '15.0', adaptive, quality: 'medium', device: navigator.userAgent, summary, rows },
             null,
             2,
           ),
         ],
         { type: 'application/json' },
       ),
-      'natsu-13.json',
+      'natsu-15.json',
     )
   const link = document.createElement('a')
   link.href = './'

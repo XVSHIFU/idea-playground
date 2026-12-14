@@ -1,3 +1,5 @@
+import { Ops } from './timetable'
+import { lodging, inLobby } from './coast'
 import { benchZ } from './footfall'
 import { Journey, cabinFree } from './journey'
 import { Visit } from './visit'
@@ -11,35 +13,40 @@ import { seasons } from './calendar'
 export function where(v: Visit) {
   const j = v.j,
     { x, z } = j.eye.p
-  const place = j.outside
-    ? j.coastEnd
-      ? z > 98
-        ? '汐見渔港'
-        : x < -78
-          ? '汐見海岸'
-          : x < -12
-            ? '汐見街道'
-            : '汐見駅'
-      : j.lakeside
-        ? z < -12
-          ? '换乘站台'
-          : z > 18
-            ? '水鏡湖'
-            : '水鏡駅'
-        : z > 68
-          ? '神社'
-          : z > 15
-            ? '青枫林道'
-            : '青楓口駅'
-    : j.docked
-      ? j.station.name + '駅'
-      : j.branch
-        ? j.bDistance > 600
-          ? '海岸列车'
-          : '山口列车'
-        : j.travel % loop > 640 && j.travel % loop < 800
-          ? '富士見'
-          : j.station.name + '方向'
+  const place =
+    j.outside && j.coastEnd && lodging(x, z)
+      ? '汐見 · 潮宿'
+      : j.outside && j.lakeside && inLobby(x, z)
+        ? '水鏡候车室'
+        : j.outside
+          ? j.coastEnd
+            ? z > 98
+              ? '汐見渔港'
+              : x < -78
+                ? '汐見海岸'
+                : x < -12
+                  ? '汐見街道'
+                  : '汐見駅'
+            : j.lakeside
+              ? z < -12
+                ? '换乘站台'
+                : z > 18
+                  ? '水鏡湖'
+                  : '水鏡駅'
+              : z > 68
+                ? '神社'
+                : z > 15
+                  ? '青枫林道'
+                  : '青楓口駅'
+          : j.docked
+            ? j.station.name + '駅'
+            : j.branch
+              ? j.bDistance > 600
+                ? '海岸列车'
+                : '山口列车'
+              : j.travel % loop > 640 && j.travel % loop < 800
+                ? '富士見'
+                : j.station.name + '方向'
   return {
     line: j.lineName,
     place,
@@ -76,6 +83,15 @@ export function snapshot(v: Visit) {
   const e = j.eye
   return JSON.stringify({
     version: 10,
+    life: {
+      date: j.date,
+      service: j.ops?.save(),
+      changing: j.changing,
+      suite: j.suite,
+      carrying: v.carrying,
+      local: v.localBottle,
+      announce: v.announce,
+    },
     saved: Date.now(),
     title: where(v),
     train: {
@@ -199,12 +215,32 @@ export function restore(v: Visit, raw: string) {
   j.quiet = !j.unmanned && a.quiet
   j.rider = !j.unmanned && !j.quiet && a.rider === true
   if (j.cabinGuest === 1 && b.p[0] > 0.5 && Math.abs(b.p[2] - benchZ) < 0.66 && !b.out) j.cabinGuest = 0
-  let note = ''
-  if (!['brake', 'cruise'].includes(j.phase)) {
+  if (s.life) {
+    const { service, date, changing, suite, carrying, local } = s.life
     check(
-      a.branch
-        ? Math.min(a.bDistance, length - a.bDistance) < 0.001
-        : Math.abs(a.nextStop - a.travel) < 0.002,
+      index(date, 110000) &&
+        index(carrying + 1, 3) &&
+        [suite.light, suite.screen, suite.door, changing, local].every((n) => typeof n === 'boolean'),
+    )
+    j.date = date
+    j.changing = changing
+    j.suite = { door: suite.door, light: suite.light, screen: suite.screen }
+    if (service) {
+      const o = (j.ops = Ops.resume(service))
+      check(Math.floor(o.now / 86400) === date && Math.abs((o.now % 86400) / 3600 - c.hour) < 0.002)
+      if (!b.out) j.attach()
+      else check(j.docked)
+    }
+  }
+  let note = ''
+  if (j.ops) {
+    if (b.out) {
+      j.hold = true
+      j.eye.doors = 1
+    }
+  } else if (!['brake', 'cruise'].includes(j.phase)) {
+    check(
+      a.branch ? Math.min(a.bDistance, length - a.bDistance) < 0.001 : Math.abs(a.nextStop - a.travel) < 0.002,
     )
     if (!j.docked) note = '车门操作已暂停，恢复至本站开门等候。'
     j.phase = 'dwell'
@@ -241,7 +277,9 @@ export function restore(v: Visit, raw: string) {
       j.rest = undefined
       note = '已从门区或过渡位置移到本站安全通道。'
     } else if (!j.seat) p.y = platform(p.x, p.z)! + 1.638
-    else p.y = platform(j.rest!.x, j.rest!.z)! + 1.185
+    else
+      p.y =
+        platform(j.rest!.x, j.rest!.z)! + (j.coastEnd && lodging(p.x, p.z) ? (p.x > -66 ? 0.55 : 0.925) : 1.185)
   } else if (
     b.busy ||
     j.inDoor ||
@@ -269,6 +307,11 @@ export function restore(v: Visit, raw: string) {
   Object.assign(current, j)
   for (const key of Object.keys(v.calendar)) Reflect.set(v.calendar, key, c[key])
   Object.assign(v, {
+    announce: s.life?.announce !== false,
+    carrying: s.life?.carrying ?? -1,
+    localBottle: s.life?.local ?? false,
+    bedding: false,
+    skip: undefined,
     season: f.season,
     item: f.item,
     waiting: f.waiting,
@@ -279,6 +322,7 @@ export function restore(v: Visit, raw: string) {
     spin: 0,
     phase: f.drink ? 'inspect' : f.waiting ? 'ready' : 'free',
   })
+  v.snapInterior()
   return note || '已继续 ' + j.lineName + ' · ' + where(v).place
 }
 export type Slot = 'auto' | 'manual'
