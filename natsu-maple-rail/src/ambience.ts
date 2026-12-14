@@ -61,7 +61,11 @@ export class Ambience {
         if (n % 3 === 0) this.tone(t, 101, 64, 0.351, 0.053, output)
       }
       const b = Math.floor(t * 1.65)
-      if (src.bell !== b && car.v > 0 && ((i && car.s > length - 121) || (!i && Math.abs(car.s - 240) < 49))) {
+      if (
+        src.bell !== b &&
+        car.v > 0 &&
+        ((i && car.s > length - 121) || (!i && Math.abs(car.s - 240) < 49))
+      ) {
         this.tone(t, 828, 793, 0.415, 0.043, output)
         this.tone(t, 1616, 1602, 0.36, 0.015, output)
         src.bell = b
@@ -247,6 +251,11 @@ export class Ambience {
         this.puff(t + 1.672, 920, 0.17, 0.116, this.feet)
         this.tone(t + 1.76, 209, 89, 0.21, 0.074, this.feet)
         break
+      case 'seal':
+        this.puff(t, 291, 0.099, 0.13, this.feet)
+        this.tone(t, 137, 63, 0.092, 0.1, this.feet)
+        this.puff(t + 0.14, 1011, 0.1, 0.055, this.feet)
+        break
       case 'paper':
       case 'pick':
         this.puff(t, id === 'pick' ? 710 : 3199, 0.54, 0.078, this.feet)
@@ -269,7 +278,8 @@ export class Ambience {
         for (const s of [2.06, 2.39]) this.puff(t + s, 1211, 0.122, 0.093, this.feet)
         break
       case 'seaArrive':
-        for (const [i, f] of [523, 659, 784, 587].entries()) this.tone(t + 0.26 * i, f, f, 0.97, 0.053, output)
+        for (const [i, f] of [523, 659, 784, 587].entries())
+          this.tone(t + 0.26 * i, f, f, 0.97, 0.053, output)
         break
       case 'sand':
       case 'gravel':
@@ -435,7 +445,8 @@ export class Ambience {
     for (let i = 0; i < 3; i++) this.bands[i].gain.setTargetAtTime(bands[i] * gain, t, 0.27)
     if (day < 0.42 && time > this.cricket && this.season !== 3 && vol) {
       this.cricket = time + this.random(0.48, 2.9)
-      for (let k = 0; k < 4; k++) this.tone(t + 0.073 * k, 3782, 3699, 0.062, 0.006 * (1 - air.rain), this.env)
+      for (let k = 0; k < 4; k++)
+        this.tone(t + 0.073 * k, 3782, 3699, 0.062, 0.006 * (1 - air.rain), this.env)
     }
     for (const n of this.cicadas)
       n.gain.setTargetAtTime([1, 0.019, 0.067, 0][this.season] * day * (1 - air.rain), t, 0.346)

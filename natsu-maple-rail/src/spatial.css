@@ -1633,3 +1633,69 @@
 #menu .serviceBody .serviceOption:hover {background-color:#a9946540}
 #menu .serviceOption small {display:block;opacity:.84;font-size:.81em}
 #menu .serviceOption svg {width:1.06em;flex-shrink:0}
+
+/* Only the reader lies flat. The timetable and original glass stay suspended. */
+#menu[data-finish='glass'] .engraved:has([data-page=leaf]){grid-template-columns:repeat(5,minmax(0,1fr))}
+#scene #menu .engraved:has([data-page=leaf]) .etch{width:min(85%,62px)}
+#scene #menu #case.leafOpen{
+  --pad:20px;--rule:#bbbeaa;--ink:#173a36;--accent:#145348;
+  background:#fbf8ed;color:#173a36;transform:none;animation:none;
+  width:min(590px,96vw,max(476px,63.5dvh));border:1px solid #d5cebc;border-radius:12px;max-height:94dvh;
+  text-shadow:none;box-shadow:0 22px 80px #061d2455;backdrop-filter:none;
+}
+#scene #menu #case.leafOpen:is(:before,:after),#scene #menu #case.leafOpen :is(.binding,.stitch){display:none}
+#scene #menu #case.leafOpen header{border-bottom:1px solid #dcded2;padding:10px 16px;background:#f5f2e7;flex:none}
+#scene #menu #case.leafOpen :is(header button,#heading){color:#173a36;text-shadow:none}
+#scene #menu #case.leafOpen #heading{font:700 21px var(--serif);letter-spacing:.12em}
+#scene #menu #case.leafOpen footer{padding:12px 17px;border-top:1px solid #dadccd;background:#f5f2e7;flex:none}
+#scene #menu #case.leafOpen #resume{background:#184c41;color:white;text-shadow:none;min-height:43px;border:0;border-radius:6px;font:500 16px var(--sans);letter-spacing:.12em}
+#scene #menu #case.leafOpen #extra button{color:#204d44;border:1px solid #c1c7bb;padding:0 16px;text-shadow:none}
+#scene #case.leafOpen #pages .leafPanel{height:min(1220px,72dvh);padding:14px 20px;display:block;color:#1b3b35;letter-spacing:.03em;text-shadow:none;touch-action:pan-y;user-select:text;line-height:1.7}
+#scene #case.leafOpen #pages .leafPanel[hidden]{display:none}
+#scene #case .leafPanel:is(.stationInk){text-align:center}
+#scene #case .leafPanel :is(canvas,img){display:block;max-width:100%;width:100%;height:auto;margin:6px auto;touch-action:pan-y;user-select:auto}
+#scene #case .leafPanel.stationInk canvas{width:min(60%,295px);margin:8% auto;opacity:.58}
+#scene #case .leafPanel.pressed canvas{opacity:1}
+@media(prefers-reduced-motion:no-preference){.stationInk.pressed canvas{animation:sealTap .33s ease-out}@keyframes sealTap{0%{transform:scale(1.16)}46%{transform:scale(.95)}}}
+#scene #case .leafPanel .leafProof canvas{max-height:40dvh;object-fit:contain;filter:drop-shadow(1px 3px 6px #5639162e)}
+#scene #case .leafPanel .leafBar{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between}
+#scene #case .leafPanel :is(button,a,summary){color:#1a5347;font:500 15px/1.5 var(--sans);letter-spacing:.025em;border:0;padding:9px 4px;min-height:40px;text-decoration:none;cursor:pointer;text-shadow:none;border-radius:3px;background:none;justify-content:center}
+#scene #case .leafPanel button:disabled{opacity:.43;cursor:initial}
+#scene #case .leafPanel :is(button,a,summary):hover{background:#1639220d}
+#scene #case .leafPanel :is(a,button.leafStrong){text-decoration:underline;text-underline-offset:4px}
+#scene #case .leafPanel .leafBar button{flex:1 1 auto}
+#scene #case .leafPanel .leafStatus{color:#955439;font-size:.9rem}
+#scene #case .leafPanel .leafStatus:empty{display:none}
+#scene #case .leafPanel label{display:block;padding:7px 0;font:500 14px/1.75 var(--sans);color:#37544d;flex:1 1 20%;min-width:0}
+#scene #case .leafPanel :is(textarea,input,select){color:#103e33;background:#fffef6;border:1px solid #bdc8b9;font-size:16px;font-family:var(--sans);min-width:0;width:100%;user-select:text;box-sizing:border-box;display:block;padding:8px 5px;border-radius:5px;touch-action:auto;accent-color:#184c41;line-height:1.6}
+#scene #case .leafPanel input[hidden]{display:none}
+#scene #case .leafPanel input[type=range]{appearance:auto;touch-action:pan-y;height:26px}
+#scene #case .leafPanel .lineCheck{display:flex;align-items:center;gap:10px}
+#scene #case .leafPanel input[type=checkbox]{height:20px;width:20px;appearance:auto}
+#scene #case .leafPanel .coverRoll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#scene #case .leafPanel :is(.shelf,.coverRoll) button{display:block;text-align:left;width:100%;height:auto;border-bottom:1px solid #becabe}
+#scene #case .leafPanel .coverRoll img{aspect-ratio:3/2;object-fit:cover}
+#scene #case .leafPanel :is(.shelf,.coverRoll) small{display:block;font-size:14px;color:#546960;overflow-wrap:anywhere}
+#scene #case .leafPanel .shelf b{font:600 20px var(--serif);overflow-wrap:anywhere}
+#scene #case .leafPanel .leafPaper canvas{margin:0;width:calc(100% + 28px);max-width:none;margin-left:-14px;border-top:1px solid #d4d6c6}
+@media(max-width:620px){
+ #scene #case .leafPanel .leafPaper canvas{width:calc(100% + 20px);margin-left:-10px}
+ #scene #menu #case.leafOpen{width:100%;margin:0;max-height:98dvh;border-radius:14px 14px 0 0}
+ #scene #menu #case.leafOpen footer{padding-bottom:max(9px,env(safe-area-inset-bottom))}
+ #scene #menu .engraved:has([data-page=leaf]) button{font-size:14px;letter-spacing:.04em}
+ #scene #case.leafOpen #pages .leafPanel{padding-inline:12px;height:76dvh}
+ #scene #case .leafPanel .leafBar{gap:2px}
+ #scene #case .leafPanel .leafBar button{font-size:14px;padding-inline:1px}
+}
+#scene #menu #case.leafOpen {color-scheme:light;--muted:#59655d;--soft-ink:#52695d}
+#scene #case .leafPanel canvas {position:static;inset:auto;object-fit:contain}
+#scene #case .leafPanel.stationInk canvas {width:min(64%,34dvh,288px);margin:8px auto}
+#scene #case .leafPanel :is(p,small,summary){color:#36584c;text-shadow:none;opacity:1}
+#scene #case .leafPanel.stationInk button{margin:auto}
+#scene #case .leafPanel.stationInk p{margin:6px auto}
+#scene #menu .engraved:has([data-page=leaf]) button{flex-direction:column;letter-spacing:.06em;gap:3px;white-space:nowrap}
+@media (max-height:560px) and (min-width:620px) {
+ #scene #menu .engraved:has([data-page=leaf]) .etch{max-height:26px}
+ #scene #menu .engraved:has([data-page=leaf]) button{font-size:13px}
+ #scene #menu #case.leafOpen{width:min(475px,70vw)}
+}

@@ -168,6 +168,7 @@ export function shutter(renderer: T.WebGLRenderer, light: Light, low: boolean) {
     car: T.Object3D,
     level = low ? 0 : 2,
     photo?: LensSettings | null,
+    upcoming?: T.Mesh,
   ) => {
     if ((level === 0) !== !!mat.defines.RAIL_ECO) {
       if (level === 0) mat.defines.RAIL_ECO = 1
@@ -188,6 +189,9 @@ export function shutter(renderer: T.WebGLRenderer, light: Light, low: boolean) {
     )
     if (size.x !== buffer.width || size.y !== buffer.height) buffer.setSize(size.x, size.y)
     renderer.setRenderTarget(buffer)
+    // Match the linear HDR pass. Preparing these on the default framebuffer
+    // would create the sRGB, tone-mapped variant a second time.
+    if (upcoming) void renderer.compileAsync(upcoming, camera, scene).catch(() => {})
     renderer.render(scene, camera)
     const u = mat.uniforms
     u.uDoor.value = car.userData.door ?? 0

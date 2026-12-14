@@ -1,4 +1,5 @@
-import { Card, operation, detail, download, addPhoto } from './journal'
+import { leaves, photosOf } from './leaves'
+import { Card, indexPhotos, operation, detail, download, addPhoto } from './journal'
 import { photosNear } from './atlas'
 import { glyph, printSrc } from './imprint'
 import { $, state } from './controls'
@@ -7,8 +8,14 @@ import { caption } from './stops'
 type View = (title: string, body: HTMLElement, label: string, go: () => void, cleanup?: () => void) => void
 const session = new Set<number>()
 let filter = '全部'
-export const darkroom = { view: (_id?: number) => {} }
-export async function printOne(blob: Blob, point: ReturnType<typeof where>, filename: string, quick = false) {
+export const darkroom = { postcard: (_id: number) => {}, view: (_id?: number) => {} }
+export async function printOne(
+  blob: Blob,
+  point: ReturnType<typeof where>,
+  filename: string,
+  quick = false,
+  remember?: (id: number, detail: string) => void,
+) {
   const n = $('negative')
   let key: number | undefined,
     pending = false
@@ -58,6 +65,7 @@ export async function printOne(blob: Blob, point: ReturnType<typeof where>, file
     try {
       key = Number(await addPhoto(blob, point))
       session.add(key)
+      remember?.(key, point.place + ' · ' + point.mm + ' mm')
     } catch {
     } finally {
       pending = false
@@ -118,6 +126,8 @@ export function gallery(open: View, shoot: () => void, sample = false, id?: numb
         const next = !card.favorite
         if (!sample) await operation('readwrite', (store) => store.put({ ...card, favorite: next }))
         card.favorite = next
+        const mini = data.find((c) => c.id === card.id)
+        if (mini) mini.favorite = next
         mark()
       } catch {
         text.textContent = '收藏失败。请允许网站存储或释放空间。'
@@ -126,9 +136,30 @@ export function gallery(open: View, shoot: () => void, sample = false, id?: numb
     }
     if (!sample) {
       const remove = document.createElement('button')
-      remove.textContent = '删除照片'
+      const post = document.createElement('button')
+      post.textContent = '制作明信片'
+      post.onclick = () => darkroom.postcard(card.id)
+      if (!state.film && new URLSearchParams(location.search).get('mode') !== 'preview') body.append(post)
+      remove.textContent = '删除相册原片'
       remove.onclick = async () => {
-        if (fav.disabled || !confirm('从本机相册永久删除这张照片？')) return
+        let names: string[]
+        try {
+          names = leaves()
+            .filter((p) => photosOf(p).includes(card.id))
+            .map((p) => p.name)
+        } catch {
+          text.textContent = '无法核对引用，请稍后再试。'
+          return
+        }
+        if (
+          fav.disabled ||
+          !confirm(
+            (names.length
+              ? '原片用于「' + names.join('」「') + '」。删除后，文字与票根保留。可取消并先导出。\n'
+              : '') + '从本机相册永久删除这张照片？',
+          )
+        )
+          return
         remove.disabled = fav.disabled = true
         try {
           await operation('readwrite', (s) => s.delete(card.id))
@@ -171,9 +202,25 @@ export function gallery(open: View, shoot: () => void, sample = false, id?: numb
       },
     )
   }
-  function render() {
-    release()
-    grid.replaceChildren()
+  async function expand(c: Card, b: HTMLButtonElement) {
+    if (sample) return large(c, b)
+    try {
+      const full = await operation<Card>('readonly', (s) => s.get(c.id))
+      if (!full) throw Error()
+      if (!closed && panel.isConnected && !panel.hidden) {
+        large(full, b)
+      }
+    } catch {
+      hint.textContent = '原片已移除或读取受限。'
+    }
+  }
+  let limit = 24
+  function render(append = false) {
+    if (!append) {
+      release()
+      grid.replaceChildren()
+    }
+    let skip = grid.childElementCount
     pick.value = current === '本次拍摄' ? '全部' : current
     pill.setAttribute('aria-pressed', String(current === '本次拍摄'))
     for (const card of data) {
@@ -190,6 +237,20 @@ export function gallery(open: View, shoot: () => void, sample = false, id?: numb
         ].includes(current)
       )
         continue
+      if (skip-- > 0) continue
+      if (grid.childElementCount >= limit) {
+        const more = document.createElement('button')
+        more.textContent = '继续翻看'
+        more.onclick = () => {
+          const y = panel.scrollTop
+          more.remove()
+          limit += 24
+          render(true)
+          panel.scrollTop = y
+        }
+        grid.append(more)
+        break
+      }
       const b = document.createElement('button'),
         im = new Image(),
         t = document.createElement('span')
@@ -200,7 +261,7 @@ export function gallery(open: View, shoot: () => void, sample = false, id?: numb
       t.textContent = [card.place, card.time].filter(Boolean).join('　') || '照片'
       b.append(im, t)
       b.insertAdjacentHTML('beforeend', glyph('heart'))
-      b.onclick = () => large(card, b)
+      b.onclick = () => expand(card, b)
       grid.append(b)
     }
     hint.textContent = sample
@@ -228,7 +289,7 @@ export function gallery(open: View, shoot: () => void, sample = false, id?: numb
     try {
       data = sample
         ? sampleShots.map((id, i) => ({ place: titles[i], id, favorite: i === 0 || i === 3 }) as Card)
-        : ((await operation('readonly', (store) => store.getAll())) as Card[]).reverse()
+        : await indexPhotos()
       if (closed) return
       const choices = new Set([
         '全部',
@@ -252,7 +313,7 @@ export function gallery(open: View, shoot: () => void, sample = false, id?: numb
       if (sample || state.film) pill.hidden = true
       render()
       const ix = data.findIndex((c) => c.id === id)
-      if (ix >= 0 && !panel.hidden) large(data[ix], grid.children[ix] as HTMLButtonElement)
+      if (ix >= 0 && !panel.hidden) expand(data[ix], grid.children[ix] as HTMLButtonElement)
     } catch {
       hint.textContent = msg
     }

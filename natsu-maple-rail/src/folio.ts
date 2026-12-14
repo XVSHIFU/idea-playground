@@ -230,6 +230,8 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     const p = stack[stack.length - 1]
     const home = p.body.classList.contains('home')
     caseEl.classList.toggle('homePage', home)
+    caseEl.classList.toggle('leafOpen', p.body.classList.contains('leafPanel'))
+    if (!home) state.liveGuide = false
     p.body.hidden = false
     $('heading').textContent = p.title
     $('seal').hidden = !home
@@ -241,6 +243,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     $('extra').replaceChildren(...p.extras)
     if (!dlg.open) dlg.showModal()
     desk.page(home)
+    if (returning) p.body.dispatchEvent(new Event('leafreturn'))
     p.body.scrollTop = p.scroll
     if (
       (stack.length > 1 || returning) &&
@@ -280,7 +283,10 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     else {
       remove()
       const prev = stack[stack.length - 1]
-      if (prev.body.classList.contains('home') && prev.body.classList.contains('glassHome') !== desk.enabled) {
+      if (
+        prev.body.classList.contains('home') &&
+        prev.body.classList.contains('glassHome') !== desk.enabled
+      ) {
         remove()
         home()
       } else show(true)
@@ -291,7 +297,11 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     back()
   }
   dlg.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !e.isComposing) {
+    if (e.isComposing) {
+      e.stopPropagation()
+      return
+    }
+    if (e.key === 'Escape') {
       e.stopPropagation()
       e.preventDefault()
       if (!e.repeat) back()
@@ -351,6 +361,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
    ${showcase || preview() || state.film ? '' : row('service', 'mark', v.sleeping ? '休息' : j.ops ? '时刻表与等车' : '列车怎么等我', v.carrying >= 0 ? '随身饮料' : time())}
    ${row('map', 'map', '线路与换乘', '水鏡换乘' + transfer())}
    ${row('sky', 'sky', '时令与天气', '<span class="weatherSummary"></span>')}
+   ${!v.diary || showcase || state.film ? '' : row('leaf', 'mark', '这一趟', '旅行手账')}
    ${row('photos', 'photo', '旅行相册', '<span class="counter">读取中</span>')}
    ${row('records', 'mark', '旅行存档', showcase ? '试样未记录' : preview() ? '试乘不存档' : lastRecord())}
    </div>`,
@@ -483,7 +494,10 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
   }
   function times() {
     const o = j.ops!,
-      d = mount('<p class="dateInk">' + station() + '駅　／　' + dayName(o.now) + ' · 暂停</p>', 'serviceBody')
+      d = mount(
+        '<p class="dateInk">' + station() + '駅　／　' + dayName(o.now) + ' · 暂停</p>',
+        'serviceBody',
+      )
     for (const i of j.routes) {
       const a = o.board(i, j.siteId)
       const id = j.siteId
@@ -496,6 +510,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
           a.status +
           '　·　' +
           o.limits(i, id) +
+          (a.through ? '</p><p>' + a.through : '') +
           '</p>',
         'serviceRun',
       )
@@ -503,10 +518,11 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
       if (j.lakeside) {
         const ready = o.cars[j.line].until + (o.cars[j.line].v > 0 ? -42 : 0)
         if (i !== j.line || j.outside) {
-          const gap = a.departure - o.now - (!j.outside && j.velocity > 0 ? Math.max(0, ready) : 0)
+          const gap =
+            a.departure - 3.51 - o.now - (!j.outside && j.velocity > 0 ? Math.max(0, ready + 2.99) : 0)
           row.append(
             mount(
-              a.departure - o.now > 3600
+              a.future
                 ? '今晚已无接续班次。'
                 : (gap < 35
                     ? '从另一站台步行时间紧，' + (a.last ? '留意末班。' : '可以等下一趟。')
@@ -517,12 +533,18 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
         }
       }
       if (j.outside && !j.busy && !j.home.length && !j.inDoor) {
-        const night = a.departure - o.now > 3000
+        const night = a.future || (a.first && a.departure % day < 32400)
         const r = night ? a : o.next(i, id).find((n) => n.arrival > o.now + 1)
         if (r && (j.seat || night) && !v.sleeping) {
           const end =
             night && (r.arrival < o.now || r.departure - r.arrival > 1800) ? r.departure - 65 : r.arrival - 30
-          const goal = night ? '等到明早首班' : a.arrival <= o.now ? '等下一趟进站' : '等到下一班'
+          const goal = night
+            ? a.future
+              ? '等到明早首班'
+              : '等到今晨首班'
+            : a.arrival <= o.now
+              ? '等下一趟进站'
+              : '等到下一班'
           if (end > o.now + 1)
             option(row, goal, dated(o.now, r.departure) + ' 发车 · ' + timeText(end) + ' 结束休息', () =>
               confirmRest(
@@ -537,7 +559,8 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
               ),
             )
           else row.append(mount('已经快到了，坐一会儿就能看见。', 'transferTime'))
-        } else if (!v.sleeping && !j.seat) row.append(mount('在长椅上坐下，可提前等到下一班。', 'transferTime'))
+        } else if (!v.sleeping && !j.seat)
+          row.append(mount('在长椅上坐下，可提前等到下一班。', 'transferTime'))
       }
     }
     return d
@@ -568,15 +591,39 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
       )
       const rest = (text: string, dest: number, detail: string) =>
         option(d, text, dayName(dest), () => confirmRest(text, dest, false, detail))
-      rest('休息一会儿', now + 1800, '小睡 30 分钟。')
-      rest('睡到明早', tomorrow + 7 * 3600, '明早七点，在原来的和室醒来。')
+      rest('休息半小时', now + 1800, '小睡 30 分钟。')
+      const morning = tomorrow - (now % day < 7 * 3600 - 1 ? day : 0) + 7 * 3600
+      rest('睡到' + (morning < tomorrow ? '今晨' : '明早') + '七点', morning, '在原来的和室醒来。')
       if (j.ops) {
-        const first = j.ops.first(1, 2)
-        rest(
-          '赶首班车 · ' + timeText(first.departure) + ' 发车',
-          first.departure - 171,
-          '汐見开往水鏡。沿沙滩原路步行约 125 秒，预留约 46 秒起身和上车。',
-        )
+        const plan = j.ops.wake()
+        if (plan.missed)
+          d.append(mount('今天的首班预计赶不上或已开出。可选下一趟，或等到明早。', 'transferTime'))
+        for (const train of plan.choices) {
+          const label =
+            (train.first ? '赶首班车' : '赶下一趟') + ' · ' + dated(now, train.departure) + ' 发车'
+          const info =
+            '起床 ' +
+            dayName(train.wake) +
+            '。汐見 → 水鏡，发车 ' +
+            dayName(train.departure) +
+            '。步行约 125 秒，另余 ' +
+            Math.floor(train.departure - train.wake - 125) +
+            ' 秒起身和上车。'
+          option(d, train.leave ? '现在出发 · ' + label : label, info, () => {
+            if (!train.leave) return confirmRest(label, train.wake, false, info)
+            push(
+              '现在出发',
+              mount('<p>' + info + '</p>', 'serviceBody'),
+              '起身回站',
+              () => {
+                close()
+                j.act()
+              },
+              undefined,
+              [button('取消', back)],
+            )
+          })
+        }
       }
       push('海边的一晚', d, '继续躺着', close)
       return
@@ -625,7 +672,29 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
     )
     push(o ? '时刻表与等车' : '旅程设置', d, '回到画面', close)
   }
+  async function flip(k: string, id?: number) {
+    const diary = v.diary
+    if (!diary || state.film || showcase || preview()) return
+    const loading = mount('正在翻页…', 'leafPanel')
+    push('这一趟', loading, '返回', back)
+    try {
+      const { notebook } = await import('./scrapbook')
+      if (stack.at(-1)?.body !== loading) return
+      const view = notebook(diary, push, back, close)
+      remove()
+      if (k === 'stamp' && v.pad) view.stamp()
+      else if (id) await view.card(id)
+      else view.read()
+    } catch {
+      loading.textContent = '未能翻开，请检查网络后重试。'
+    }
+  }
+  darkroom.postcard = (id) => flip('leaf', id)
   function page(k: string, id?: number) {
+    if (k === 'leaf' || k === 'stamp') {
+      void flip(k, id)
+      return
+    }
     if (
       !state.film &&
       !showcase &&

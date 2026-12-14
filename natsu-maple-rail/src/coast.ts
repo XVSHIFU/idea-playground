@@ -68,7 +68,8 @@ export function coastPose(s: number) {
   }
 }
 export const transfer = (x: number, z: number) =>
-  (x >= -15.44 && x <= -12.59 && z < 1.09 && z >= -14.68) || (x >= -13.95 && x <= -10.27 && Math.abs(z) < 1.01)
+  (x >= -15.44 && x <= -12.59 && z < 1.09 && z >= -14.68) ||
+  (x >= -13.95 && x <= -10.27 && Math.abs(z) < 1.01)
 export const atPier = (x: number, z: number) =>
   x >= -15.72 && x <= -11.625 && Math.abs(z + 25) < 11.9 && !(x < -15.07 && Math.abs(z + 25) < 8)
 export const bridgeWay = (x: number, z: number) => transfer(x, z) || atPier(x, z)
@@ -194,6 +195,7 @@ export const roomSeats = [
 export const inLobby = (x: number, z: number) => x > -9.77 && x < -5.9 && z > 1.5 && z < 7
 export const mat = -3.88
 export function quayFloor(x: number, z: number) {
+  if (x < -5.27 && x > -6.39 && Math.abs(z - 2.26) < 0.51) return
   if (foyer(x, z)) return T.MathUtils.lerp(dockPath[10].y, -4.078, T.MathUtils.smoothstep(x, -82, -69))
   if (lodging(x, z)) {
     if (z < 70.44) {

@@ -15,6 +15,11 @@ const sunlines = Array.from(
   (_, i) => '<path transform="rotate(' + i * 30 + ' 31 23)" d="M31 6V1"/>',
 ).join('')
 export const enamel = {
+  leaf: art(`
+   <path d="M16 9l43-4 3 38-42 5Z" fill="#cbb27f"/><path d="M13 6h44v39H13Z" fill="#284e44"/>
+   <path d="M19 6v39M25 12h25m-25 4h13" stroke-width="1.3"/>
+   <path d="M24 35l12-10 4 4 5-3 7 7" fill="#c99e6b"/><circle cx="47" cy="19" r="3" fill="#d66743"/>
+   <path d="M30 42v9l4-3 4 3v-9" fill="#d96945"/>`),
   map: art(`
     <path fill="#426459" d="M6 12 25 4l21 9 22-8v37l-22 8-21-9-19 8Z"/>
     <path fill="#172f32" opacity=".55" d="m25 4 21 9v37l-21-9Z" stroke="none"/>

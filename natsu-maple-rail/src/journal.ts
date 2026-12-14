@@ -1,5 +1,6 @@
 import { state, $ } from './controls'
 import { snapshot, restore, readSlot, writeSlot, where, type Slot } from './memory'
+import { Diary } from './leaves'
 import { Journey } from './journey'
 import { Visit } from './visit'
 
@@ -46,15 +47,36 @@ export function operation<T>(mode: IDBTransactionMode, action: (s: IDBObjectStor
     }
   })
 }
-export async function addPhoto(blob: Blob, place: ReturnType<typeof where>) {
+export async function thumbnail(blob: Blob) {
   const b = await createImageBitmap(blob)
   const el = document.createElement('canvas')
-  const k = 360 / Math.max(b.width, b.height)
-  el.width = Math.round(k * b.width)
-  el.height = Math.round(k * b.height)
+  const k = Math.min(1, 360 / Math.max(b.width, b.height))
+  el.width = Math.max(1, Math.round(k * b.width))
+  el.height = Math.max(1, Math.round(k * b.height))
   el.getContext('2d')!.drawImage(b, 0, 0, el.width, el.height)
   b.close()
   const thumb = await new Promise<Blob>((yes, no) => el.toBlob((b) => (b ? yes(b) : no()), 'image/jpeg', 0.8))
+  return thumb
+}
+// Use bounded, ascending requests in one readonly transaction. IDB v1
+// keeps originals and thumbnails together. Retain only thumbnails for the grid.
+export async function indexPhotos() {
+  const rows: Card[] = []
+  await operation('readonly', (s) => {
+    const read = (after?: number) => {
+      const q = s.getAll(after === undefined ? undefined : IDBKeyRange.lowerBound(after, true), 48)
+      q.onsuccess = () => {
+        for (const item of q.result as Card[]) rows.push({ ...item, blob: item.thumb || item.blob })
+        if (q.result.length === 48) read(rows.at(-1)!.id)
+      }
+      return q
+    }
+    return read()
+  })
+  return rows.reverse()
+}
+export async function addPhoto(blob: Blob, place: ReturnType<typeof where>) {
+  const thumb = await thumbnail(blob)
   const card: Card = { ...place, id: Date.now(), favorite: false, thumb, blob }
   return operation('readwrite', (s) => s.add(card))
 }
@@ -190,6 +212,7 @@ export function album() {
 import { holdScene, nextTrip, cancelBlend } from './passage'
 export function records(v: Visit, notice: (message: string) => void, done: () => void) {
   const j = v.j
+  if (j.mode !== 'preview' && !state.film) v.diary = new Diary(v)
   const speed = $('cutDuration') as HTMLSelectElement
   speed.onchange = () => (j.viewDuration = Number(speed.value))
   function syncPeople() {

@@ -133,7 +133,7 @@ function bottle(i: number, m: Maps, close = false) {
   }
   return b
 }
-export function objects(site: T.Group, camera: T.Camera, m: Maps) {
+export function objects(site: T.Group, camera: T.Camera, m: Maps, harbour: T.Group) {
   const station = new T.Group(),
     machine = new T.Group(),
     temple = new T.Group()
@@ -241,8 +241,17 @@ export function objects(site: T.Group, camera: T.Camera, m: Maps) {
     camera.add(p)
     return p
   })
+  const contact = new T.Mesh(
+    new T.CircleGeometry(0.045, 22),
+    new T.MeshBasicMaterial({ color: 0x1f1913, transparent: true, opacity: 0.4, depthWrite: false }),
+  )
+  contact.rotation.x = -Math.PI / 2
+  harbour.add(contact)
   const fit = T.MathUtils.smoothstep
   return (p: T.Vector3, frame: Moment, aspect: number, fov: number) => {
+    const rest = frame.drinkRest
+    contact.visible = !!rest
+    if (rest) contact.position.set(rest.x, rest.y + 0.0008, rest.z)
     const { phase, item = 0, time = 0, spin = 0, fortune = 0 } = frame
     const inspect = phase === 'inspect',
       sip = phase === 'sip',
@@ -266,16 +275,26 @@ export function objects(site: T.Group, camera: T.Camera, m: Maps) {
         v.rotation.z = Math.PI * 0.5 + (drop ? 0.099 * Math.sin(time * 11) : 0)
         v.position.set(0.056, 0.278 + bounce, drop ? 0.478 - 0.105 * (1 - fit(time, 1.368, 1.57)) : 0.478)
       }
+      if (rest?.type === i) {
+        if (bottle.parent !== harbour) harbour.add(bottle)
+        bottle.getObjectByName('cap')!.visible = true
+        bottle.visible = true
+        bottle.position.set(rest.x, rest.y, rest.z)
+        bottle.rotation.set(0, -1.21, 0)
+        continue
+      }
+      if (bottle.parent !== camera) camera.add(bottle)
       bottle.visible = i === item && (inspect || sip)
       if (bottle.visible) {
         const tilt = sip ? Math.sin(Math.PI * fit(time, 0, 2.02)) : 0
         bottle.getObjectByName('cap')!.visible = !sip
         bottle.rotation.set(tilt * 1.216, spin + Math.sin(time * 1.33) * 0.17, 0.052 - tilt * 0.101, 'ZXY')
         bottle.position.set(
-          0.027 * (1 - tilt),
+          (sip ? 0.096 : 0.027) * (1 - tilt),
           -0.117 -
             (inspect ? 0.34 * (1 - fit(time, 0, 0.51)) : 0) +
-            0.017 * tilt -
+            0.024 * tilt -
+            0.085 * Number(sip) * (1 - tilt) -
             0.33 * Number(sip) * fit(time, 1.57, 2.09),
           -z + tilt * (z - 0.367),
         )

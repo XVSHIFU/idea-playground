@@ -1,5 +1,5 @@
 import { day } from './timetable'
-import { counter, openShop, indoors, lodging } from './coast'
+import { counter, openShop, indoors, lodging, mat, seaSeats, nearest } from './coast'
 import { loop } from './frame'
 import { MathUtils as M } from 'three'
 import { Calendar } from './almanac'
@@ -14,7 +14,25 @@ export const poems = [
   ['雲の先に 道は続く', '云的那一头，路还很长'],
 ]
 export type Phase = 'shop' | 'free' | 'choose' | 'dispensing' | 'ready' | 'inspect' | 'sip' | 'bow' | 'paper'
+import { stopPads, type Diary } from './leaves'
 export class Visit {
+  diary?: Diary
+  get pad() {
+    const j = this.j
+    if (!this.diary || !j.outside || j.busy || j.seat || j.home.length) return false
+    const [x, z] = stopPads[j.siteId]
+    return (
+      j.eye.p.x > x &&
+      Math.hypot(j.eye.p.x - x, j.eye.p.z - z) < 1.23 &&
+      Math.abs(j.eye.p.z - z) < Math.abs(j.eye.p.z - j.station.timetable.z)
+    )
+  }
+  sealStation() {
+    if (!this.pad || this.blocks) return false
+    this.diary?.record('stamp')
+    this.j.onCue('seal')
+    return true
+  }
   calendar = new Calendar()
   season = 0
   prepareSeason = (target: number) => {}
@@ -122,6 +140,7 @@ export class Visit {
     }
     this.season = season
     Object.assign(this.calendar, a)
+    this.j.hour = this.calendar.hour
     return true
   }
   updateForecast() {
@@ -198,6 +217,7 @@ export class Visit {
       case 'bow':
         return ''
     }
+    if (this.pad) return '盖站章'
     if (this.near === 'door') return this.j.suite.door ? '合上旅宿门' : '拉开旅宿门'
     if (this.near === 'screen') return this.j.suite.screen ? '合上障子' : '拉开障子'
     if (this.near === 'lamp') return this.j.suite.light ? '熄灭床头灯' : '打开床头灯'
@@ -218,6 +238,7 @@ export class Visit {
   localBottle = false
   buyBottle(i: number) {
     if (this.phase !== 'shop') return
+    this.diary?.record('drink', { detail: drinks[i] })
     this.carrying = i
     this.localBottle = true
     this.item = i
@@ -250,6 +271,7 @@ export class Visit {
       return
     }
     if (this.blocks) return
+    if (this.pad) return this.j.onMessage('stamp')
     const place = this.near
     if (place === 'door' || place === 'screen' || place === 'lamp') {
       const k = place === 'lamp' ? 'light' : place
@@ -270,6 +292,7 @@ export class Visit {
     if (this.near === 'vend') {
       if (this.phase === 'ready') {
         this.localBottle = false
+        this.diary?.record('drink', { detail: drinks[this.pending] })
         this.item = this.pending
         this.waiting = false
         this.spin = 0
@@ -289,7 +312,8 @@ export class Visit {
     this.j.act()
   }
   dismiss() {
-    if (['choose', 'shop', 'paper', 'inspect'].includes(this.phase)) this.enter(this.waiting ? 'ready' : 'free')
+    if (['choose', 'shop', 'paper', 'inspect'].includes(this.phase))
+      this.enter(this.waiting ? 'ready' : 'free')
   }
   choose(i: number) {
     if (this.phase === 'choose' && i >= 0 && i < 3) {
@@ -325,7 +349,12 @@ export class Visit {
       j.ops?.seek(dest)
       j.date = Math.floor(dest / day)
       this.calendar.hour = j.hour = (dest % day) / 3600
-      if (t >= 1) this.skip = undefined
+      if (t >= 1) {
+        this.skip = undefined
+        if (this.sleeping) this.diary?.record('wake')
+        else if (k.end - k.start >= 60)
+          this.diary?.record('wait', { detail: String(Math.floor((k.end - k.start) / 60)) })
+      }
     }
     const here = j.coastEnd && j.outside
     const inside = here && indoors(p.x, p.z)
@@ -343,6 +372,7 @@ export class Visit {
     }
     if (this.j.ops) this.calendar.hour = this.j.hour
     else if (this.j.hour > 23 && this.calendar.hour < 1 && this.calendar.rate) this.j.date++
+    this.diary?.step()
     this.updateForecast()
     if (this.phase === 'free') return
     this.elapsed += dt
@@ -354,6 +384,30 @@ export class Visit {
     if ((this.phase === 'sip' && this.elapsed >= 2.1) || (this.phase === 'bow' && this.elapsed >= 4.12))
       this.enter(this.waiting ? 'ready' : 'free')
   }
+  private restedDrink() {
+    const j = this.j,
+      type = this.carrying
+    if (
+      type < 0 ||
+      !j.outside ||
+      !j.coastEnd ||
+      !j.seat ||
+      j.busy ||
+      this.phase === 'inspect' ||
+      this.phase === 'sip'
+    )
+      return
+    const { x, z } = j.eye.p
+    if (lodging(x, z)) return { type, x: -68.47, y: mat + 0.3685, z: 74.19 }
+    const seat = seaSeats.find((b) => Math.hypot(x - b.x, z - b.z) < 0.08)
+    if (seat)
+      return {
+        type,
+        x: seat.x - 0.098,
+        y: (seat.x > -6 ? -0.032 : nearest(seat.x, seat.z).y) + 0.4605,
+        z: seat.z + 0.52,
+      }
+  }
   frame(): Moment {
     const air = this.calendar.frame(this.season),
       b = this.blend
@@ -364,6 +418,7 @@ export class Visit {
     return {
       blend: b ? { from: b.from, mix, weights: b.weights, air: b.air } : undefined,
       suite: { ...this.furnishing },
+      drinkRest: this.restedDrink(),
       traffic: this.j.ops?.frame(),
       route: {
         s: this.j.branch ? this.j.bDistance : -1,

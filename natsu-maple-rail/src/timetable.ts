@@ -8,10 +8,19 @@ export const day = 86400
 export const timeText = (t: number, seconds = true) =>
   new Date(Math.round(t) * 1000).toISOString().slice(11, seconds ? 19 : 16)
 export const dated = (now: number, t: number) =>
-  (Math.floor(t / day) > Math.floor(now / day) ? '明早 ' : '') + timeText(t)
+  (Math.floor(t / day) > Math.floor(now / day)
+    ? t % day < 43200
+      ? '明早 '
+      : '明日 '
+    : t % day < 32400
+      ? '今晨 '
+      : '') + timeText(t)
 export const stationNames = ['青楓口', '水鏡', '汐見']
 export const direction = (l: number, id: number) =>
   ['① 青楓線', '② 潮風線'][l] + ' · ' + stationNames[id === l ? l + 1 : l] + '行'
+export const transferWalk = 35,
+  wakeAhead = 171,
+  minWalk = 136
 const a = 0.86,
   b = 0.976,
   open = 2.99,
@@ -27,7 +36,7 @@ export type Car = {
   trip: number
   until: number
 }
-export type Traffic = { now: number; cars: Car[]; panel: number[] }
+export type Traffic = { now: number; cars: Car[]; panel: number[]; lastLink?: number[]; lastLocal?: number[] }
 type Run = { dep: number; end: number; back: number; id: number }
 export type ServiceData = {
   now: number
@@ -105,13 +114,15 @@ export class Ops {
   build() {
     const epoch = Math.floor(this.now / day)
     if (this.prepared === epoch) return
+    this.links.clear()
     this.prepared = epoch
     for (let i = 0; i < 2; i++) {
       const t = (this.table[i] = [] as Run[]),
         [f, g] = this.travel[i],
         z = this.zero[i],
         p = this.period[i]
-      for (let d = epoch - 2; d <= epoch + 2; d++) {
+      const shift = Math.floor(this.delay[i] / day)
+      for (let d = epoch - 2 - shift; d <= epoch + 3 - shift; d++) {
         for (let u = z; u + f + 42 <= 79200; u += p) {
           const dep = d * day + u,
             extra = this.extra[i]
@@ -155,13 +166,22 @@ export class Ops {
     if (h < 0) {
       const dist = i ? length : back ? L - LAKE + STOP : LAKE - STOP
       phase = -h < v / b ? 'brake' : 'cruise'
-      const d = phase === 'brake' ? dist - b * h * h * 0.5 : u < v / a ? 0.5 * a * u * u : v * (u - v / (2 * a))
+      const d =
+        phase === 'brake' ? dist - b * h * h * 0.5 : u < v / a ? 0.5 * a * u * u : v * (u - v / (2 * a))
       vel = phase === 'brake' ? -b * h : Math.min(v, a * u)
       s = i ? (back ? length - d : d) : (back ? LAKE : STOP) + d
     } else {
       s = i ? length * back : back ? LAKE : STOP
       phase =
-        left < 1.13 ? 'start' : left < close ? 'closing' : h < 0.94 ? 'settle' : h < open ? 'opening' : 'dwell'
+        left < 1.13
+          ? 'start'
+          : left < close
+            ? 'closing'
+            : h < 0.94
+              ? 'settle'
+              : h < open
+                ? 'opening'
+                : 'dwell'
       doors = smooth((h - 1.35) / 1.64) * smooth((left - 1.13) / 1.68)
     }
     return {
@@ -186,6 +206,44 @@ export class Ops {
       if (car.phase === 'dwell' && car.until <= close + dt + 0.02) this.delay[blocked] += dt
     }
     this.seek(this.now + dt)
+  }
+  private links = new Map<string, number>()
+  // Walk starts at fully open doors. The connecting vehicle has to be
+  // boardable before the close warning, even when either line runs late.
+  link(i: number, end: number) {
+    const next = this.next(1 - i, 1, end + open + transferWalk)[0]
+    return next && Math.floor(next.departure / day) === Math.floor(end / day) ? next : undefined
+  }
+  private lastLocal(i: number, date: number) {
+    const lag = this.delay[i],
+      key = ['local', date, i, lag].join(':')
+    const known = this.links.get(key)
+    if (known !== undefined) return known
+    for (let k = this.table[i].length - 1; k >= 0; k--) {
+      const t = this.table[i][k]
+      if (t.back !== i || Math.floor((t.dep + lag) / day) !== date) continue
+      this.links.set(key, t.dep + lag)
+      return t.dep + lag
+    }
+    return -1
+  }
+  lastLink(i: number, date = Math.floor(this.now / day)) {
+    const key = [date, i, ...this.delay].join(':')
+    const seen = this.links.get(key)
+    if (seen !== undefined) return seen
+    const lag = this.delay[i]
+    let dep = -1
+    for (let k = this.table[i].length - 1; k >= 0; k--) {
+      const t = this.table[i][k]
+      if (t.back !== i || Math.floor((t.dep + lag) / day) !== date) continue
+      if (this.link(i, t.end + lag)) {
+        dep = t.dep + lag
+        break
+      }
+    }
+    if (this.links.size > 12) this.links.clear()
+    this.links.set(key, dep)
+    return dep
   }
   next(i: number, id: number, after = this.now) {
     const list = this.table[i],
@@ -212,16 +270,20 @@ export class Ops {
       lag = Math.floor(this.delay[i])
     const now = this.now
     const status =
-      a.departure - now > 3000
-        ? '已收车'
-        : a.until > 60
-          ? '约 ' + Math.ceil(a.until / 60) + ' 分钟后到站'
-          : a.until > 0
-            ? '即将进站'
-            : this.cars[i].phase === 'dwell'
-              ? '可以上车'
-              : '正在开门'
+      Math.floor(a.departure / day) > Math.floor(now / day)
+        ? '当天已收车'
+        : a.first && a.departure % day < 32400 && a.departure - now > 600
+          ? '今晨首班'
+          : a.until > 60
+            ? '约 ' + Math.ceil(a.until / 60) + ' 分钟后到站'
+            : a.until > 0
+              ? '即将进站'
+              : this.cars[i].phase === 'dwell'
+                ? '可以上车'
+                : '正在开门'
     return {
+      future: Math.floor(a.departure / day) > Math.floor(now / day),
+      through: id === 1 ? '' : this.summary(i, a.departure, a.end),
       name: direction(i, id),
       status: status + (lag ? ' · 晚 ' + lag + ' 秒' : ''),
       pair: [a, n]
@@ -230,26 +292,74 @@ export class Ops {
       ...a,
     }
   }
-  first(i: number, id: number) {
-    return this.next(i, id, (Math.floor(this.now / day) + 1) * day)[0]
+  private summary(i: number, dep: number, end: number) {
+    const dest = stationNames[i ? 0 : 2]
+    const date = Math.floor(dep / day),
+      last = this.lastLink(i, date),
+      link = this.link(i, end)
+    const text =
+      last < 0
+        ? '当天没有联程'
+        : (date > Math.floor(this.now / day) ? '明日' : '今晚') +
+          '能到' +
+          dest +
+          '的最后一班 ' +
+          timeText(last) +
+          (last < this.now + close ? '（已开）' : '')
+    return (
+      text +
+      '。' +
+      (link
+        ? '水鏡换乘 ' + timeText(link.departure) + ' 发往' + dest + '。'
+        : this.next(1 - i, 1, end)[0].departure < (date + 1) * day
+          ? '到达水鏡后预计赶不上末班，请在水鏡等车。'
+          : '本班到达水鏡时，开往' + dest + '的末班车已开出。')
+    )
+  }
+  first(i: number, id: number, margin = id === 2 ? minWalk : 0) {
+    const t = this.table[i].find(
+      (u, k, list) =>
+        i + u.back === id &&
+        u.dep + this.delay[i] >= this.now + Math.max(margin, close + 0.01) &&
+        u.dep - list[k - 2]?.dep > 3600,
+    )!
+    return this.next(i, id, t.dep + this.delay[i] - close - 1)[0]
+  }
+  wake() {
+    const first = this.first(1, 2),
+      soon = this.next(1, 2, this.now + minWalk - close - 0.001)[0]
+    const missed = this.now % day < 12 * 3600 && first.departure > soon.departure
+    return {
+      missed,
+      choices: (missed ? [soon, first] : [first]).map((t) => ({
+        ...t,
+        wake: Math.max(this.now, t.departure - wakeAhead),
+        leave: t.departure - wakeAhead <= this.now + 0.25,
+      })),
+    }
   }
   limits(i: number, id: number) {
-    const date = Math.floor(this.now / day)
+    const today = Math.floor(this.now / day)
+    const date = Math.floor(this.next(i, id)[0].departure / day)
     const slots = this.table[i].filter(
       (v) => i + v.back === id && Math.floor((v.dep + this.delay[i]) / day) === date,
     )
     return slots.length
-      ? '首班 ' +
+      ? (date > today ? '明早首班 ' : '首班 ') +
           timeText(slots[0].dep + this.delay[i], false) +
-          '　末班 ' +
+          (date > today ? '　明日本站末班 ' : '　本站末班 ') +
           timeText(slots.at(-1)!.dep + this.delay[i], false)
       : '今日无发车'
   }
   frame(): Traffic {
+    const panel = [0, 1, 1, 2].flatMap((id, k) => this.next(Number(k > 1), id).map((a) => a.departure))
+    const dates = [0, 6].map((k) => Math.floor(panel[k] / day))
     return {
       now: this.now,
       cars: this.cars,
-      panel: [0, 1, 1, 2].flatMap((id, k) => this.next(Number(k > 1), id).map((a) => a.departure)),
+      lastLink: dates.map((date, i) => this.lastLink(i, date)),
+      lastLocal: dates.map((date, i) => this.lastLocal(i, date)),
+      panel,
     }
   }
 }

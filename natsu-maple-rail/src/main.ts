@@ -360,16 +360,24 @@ async function main() {
     caption('正在冲印…')
     const size = renderer.getSize(new T.Vector2()),
       dpr = renderer.getPixelRatio()
-    const point = where(visit)
+    const point = where(visit),
+      remember = visit.diary?.photo()
     const name =
-      journey.lineName + '-' + ['夏', '春', '秋', '冬'][visit.season] + '-' + q.mm + 'mm-' + Date.now() + '.png'
+      journey.lineName +
+      '-' +
+      ['夏', '春', '秋', '冬'][visit.season] +
+      '-' +
+      q.mm +
+      'mm-' +
+      Date.now() +
+      '.png'
     const [W, H] = pixels(q.ratio)
     try {
       renderer.setPixelRatio(1)
       renderer.setSize(W, H, false)
       render(W / H)
       capture(gl, q)
-        .then((blob) => printOne(blob, point, name, keep))
+        .then((blob) => printOne(blob, point, name, keep, remember))
         .catch(() => caption('保存失败，请重试'))
         .finally(() => (exporting = false))
     } catch {

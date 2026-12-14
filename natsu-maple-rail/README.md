@@ -1,3 +1,9 @@
+# 驶向夏天的列车 · 16.0 旅行的记忆
+
+[开始旅行](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/) · [汐見的傍晚](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?mode=inn) · [只读手账](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html#memory) · [写手账、做明信片、备份与构建](MEMORY-16.md) · [验证范围](ACCEPTANCE.md) · [同机性能](PERFORMANCE.md)
+
+在乘车手记里打开「这一趟」。两线三站仍可自由往返。想留念时，可以把自己的照片、票根、站章和一句话收在同一页。当前源码包已含兼容录像，构建使用 Node 24、npm ci、npm test、npm run build。下列历史版本的独立下载、补取影片与构建路径说明只适用于对应版本。
+
 # 驶向夏天的列车 · 15.0 在这里生活
 
 [开始旅行](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/)　[时刻表](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?mode=service)　[水鏡换乘](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?mode=transfer)　[汐見傍晚](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?mode=inn)　[新操作与验收](LIFE-15.md)　[性能数据](PERFORMANCE.md)

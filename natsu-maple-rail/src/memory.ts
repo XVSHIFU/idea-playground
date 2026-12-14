@@ -83,6 +83,7 @@ export function snapshot(v: Visit) {
   const e = j.eye
   return JSON.stringify({
     version: 10,
+    leaf: v.diary?.mark,
     life: {
       date: j.date,
       service: j.ops?.save(),
@@ -240,7 +241,9 @@ export function restore(v: Visit, raw: string) {
     }
   } else if (!['brake', 'cruise'].includes(j.phase)) {
     check(
-      a.branch ? Math.min(a.bDistance, length - a.bDistance) < 0.001 : Math.abs(a.nextStop - a.travel) < 0.002,
+      a.branch
+        ? Math.min(a.bDistance, length - a.bDistance) < 0.001
+        : Math.abs(a.nextStop - a.travel) < 0.002,
     )
     if (!j.docked) note = '车门操作已暂停，恢复至本站开门等候。'
     j.phase = 'dwell'
@@ -279,7 +282,8 @@ export function restore(v: Visit, raw: string) {
     } else if (!j.seat) p.y = platform(p.x, p.z)! + 1.638
     else
       p.y =
-        platform(j.rest!.x, j.rest!.z)! + (j.coastEnd && lodging(p.x, p.z) ? (p.x > -66 ? 0.55 : 0.925) : 1.185)
+        platform(j.rest!.x, j.rest!.z)! +
+        (j.coastEnd && lodging(p.x, p.z) ? (p.x > -66 ? 0.55 : 0.925) : 1.185)
   } else if (
     b.busy ||
     j.inDoor ||
@@ -323,6 +327,7 @@ export function restore(v: Visit, raw: string) {
     phase: f.drink ? 'inspect' : f.waiting ? 'ready' : 'free',
   })
   v.snapInterior()
+  v.diary?.restore(s.leaf, s.saved)
   return note || '已继续 ' + j.lineName + ' · ' + where(v).place
 }
 export type Slot = 'auto' | 'manual'

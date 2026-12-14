@@ -1,3 +1,4 @@
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import { Kit, roof, pi, type Paint } from './craft'
 import { V, rng } from './track'
@@ -5,7 +6,15 @@ import { mat, dockPath, shop, openShop } from './coast'
 import { print } from './lettering'
 import type { Moment } from './calendar'
 
-function pane(parent: T.Group, x: number, y: number, z: number, width: number, height: number, angle: number) {
+function pane(
+  parent: T.Group,
+  x: number,
+  y: number,
+  z: number,
+  width: number,
+  height: number,
+  angle: number,
+) {
   const g = new T.Mesh(
     new T.PlaneGeometry(width, height),
     new T.MeshStandardMaterial({
@@ -82,7 +91,8 @@ export function inn(root: T.Group, paint: Paint) {
   b('bark', -67, y + 2.72, 73, 8.19, 0.148, 11.5)
   for (const x of [-69.43, -64.57]) {
     for (const z of [67.52, 70.13]) b('chalk', x, y + 1.34, z, 3.11, 3.11, 0.146, 1.06)
-    for (let i = -4; i <= 4; i++) b('cedar', x + 0.337 * i, y + 0.34, 67.394, 0.33, 1.28, 0.137, r(0.78, 1.14))
+    for (let i = -4; i <= 4; i++)
+      b('cedar', x + 0.337 * i, y + 0.34, 67.394, 0.33, 1.28, 0.137, r(0.78, 1.14))
     b('cedar', x, y + 1.65, 67.28, 1.87, 1.06, 0.13)
     for (let i = -4; i <= 4; i++) b('ink', x + i * 0.196, y + 1.65, 67.18, 0.031, 1.07, 0.04)
   }
@@ -122,7 +132,8 @@ export function inn(root: T.Group, paint: Paint) {
   c('cedar', -67, 0.12, 78.29, 8, 0.225, 0.158)
   c('cedar', -67, 2.24, 78.29, 8, 0.128, 0.16)
   c('journeyPrint', -67, 1.271, 78.249, 0.59, 1.42, 0.049, 1.05, pi)
-  for (const x of [-68.47, -67.31]) for (const z of [73.68, 74.32]) c('bark', x, 0.147, z, 0.095, 0.294, 0.095)
+  for (const x of [-68.47, -67.31])
+    for (const z of [73.68, 74.32]) c('bark', x, 0.147, z, 0.095, 0.294, 0.095)
   c('cedar', -67.89, 0.322, 74, 1.61, 0.093, 0.941, 1.12, 0.013, 0, 0, true)
   c('ink', -67.89, 0.382, 74, 0.729, 0.027, 0.432, 0.87, 0.046, 0, 0, true)
   q.post('slate', -67.97, 73.98, 0.395, 0.163, 0.125)
@@ -137,7 +148,16 @@ export function inn(root: T.Group, paint: Paint) {
     q.post('chalk', x, 74, 0.394, 0.101, 0.068)
     q.post('bark', x, 74, 0.494, 0.002, 0.058)
   }
-  for (const x of [-69.95, -66.52]) c('slate', x, 0.059, 74.8, 0.73, 0.11, 0.743, 0.83, 0.19, 0, 0, true)
+  for (const x of [-69.95, -66.52]) {
+    const pillow = new RoundedBoxGeometry(0.735, 0.129, 0.734, 4, 0.061)
+    const p = pillow.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const d = Math.max(Math.abs(p.getX(i)), Math.abs(p.getZ(i)))
+      if (p.getY(i) > 0) p.setY(i, p.getY(i) * (1.34 - 0.51 * Math.pow(d / 0.37, 3)))
+    }
+    pillow.computeVertexNormals()
+    q.part('slate', pillow, V(x, 0.067, 74.8), V(1, 1, 1))
+  }
   for (let h of [0.051, 0.136, 0.193])
     c('white', -64.83, h, 76.06, 1.27, 0.084, 2.23, 0.89, h * 0.107, 0, 0, true)
   c('slate', -64.83, 0.268, 75.776, 1.32, 0.17, 1.685, 1.1, 0.018, 0, 0, true)

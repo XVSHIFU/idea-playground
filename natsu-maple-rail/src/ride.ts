@@ -184,7 +184,7 @@ export async function ride(
   const portals = crossings(scene, m, l)
   const location = station(site, m, l, surface)
   const cullStructures = architecture(site)
-  const ritual = objects(site, camera, m)
+  const ritual = objects(site, camera, m, pierEye)
   const panels = notices(site, lakeEye, pierEye)
   const rain = shower(scene, l)
   const cast = people(scene, car, site, palette(m, l), l, assets.closet, (actor) => {
@@ -209,8 +209,44 @@ export async function ride(
   }
   // Warm only signs on our approach. Spread generating their mip chains over
   // separate travel frames, never on the portal, at rest or on a skipped stop.
-  const approach = ['station', 'board', 'aomap', 'drinks', 'shrineSign', 'way', 'returnSign', 'eki', 'mizuNext']
+  const approach = [
+    'hinoki',
+    'hinokiN',
+    'hinokiR',
+    'andesite',
+    'andesiteN',
+    'andesiteR',
+    'station',
+    'board',
+    'aomap',
+    'drinks',
+    'shrineSign',
+    'way',
+    'returnSign',
+    'eki',
+    'mizuNext',
+  ]
   let prepared = 0
+  // Before the canopy clears, request one representative of each *used*
+  // station program. No extra scene draw. Three reuses these material variants
+  // for the same timber, roof and stone along both lines.
+  const programs = new Map<string, T.Mesh>()
+  site.traverse((node) => {
+    if (!(node instanceof T.Mesh) || node.children.length || Array.isArray(node.material)) return
+    const material = node.material
+    if (!(material instanceof T.MeshStandardMaterial)) return
+    const key = material.customProgramCacheKey()
+    if (!key.startsWith('mountain')) return
+    programs.set(
+      key + '-' + Number(node instanceof T.InstancedMesh) + '-' + Number(material.vertexColors),
+      node,
+    )
+  })
+  let nextProgram = 0
+  const onTransfer = ['mizu', 'mizuBoard', 'toTide', 'toMaple', 'tideBoard', 'journeyPrint']
+  const onSea = ['shiomi', 'toSand', 'toStation', 'seaShop', 'shut', 'shelf']
+  let connection = 0,
+    shop = 0
   const draw = (
     travel: number,
     seconds: number,
@@ -231,8 +267,31 @@ export async function ride(
       s = tide ? wrap(railS, L) : distance - sector * L,
       a = (s * tau) / L
     const { p, orientation, curv } = tide ? coast.coastPose(railS) : carPose(distance)
-    if (!tide && velocity > 0 && prepared < approach.length && distance > 8 + 6 * prepared && distance < 196) {
+    if (
+      !tide &&
+      velocity > 0 &&
+      prepared < approach.length &&
+      distance > 8 + 6 * prepared &&
+      distance < 196
+    ) {
       renderer.initTexture(m[approach[prepared++]])
+    }
+    let upcoming: T.Mesh | undefined
+    if (velocity > 0 && !moment.photo) {
+      if (
+        programs.size &&
+        seconds > nextProgram &&
+        (tide || (distance > 4 && distance < 82) || (distance > 460 && distance < 730))
+      ) {
+        const [key, example] = programs.entries().next().value!
+        programs.delete(key)
+        nextProgram = seconds + 0.42
+        upcoming = example
+      }
+      if (!tide && distance > 635 + connection * 12 && distance < 845 && connection < onTransfer.length)
+        renderer.initTexture(m[onTransfer[connection++]])
+      if (tide && railS > coast.length - 370 + shop * 18 && railS < coast.length - 102 && shop < onSea.length)
+        renderer.initTexture(m[onSea[shop++]])
     }
     const joint = wrap(s, L / 10)
     const bump = 0.00086 * Math.sin(5.12 * joint) * Math.exp(-joint * 1.62)
@@ -403,7 +462,13 @@ export async function ride(
       waiting.position.copy(idle.p)
       waiting.quaternion.copy(idle.orientation)
       for (const mtl of pausedSigns)
-        mtl.map = tide ? (other?.stop === 1 ? m.mizuNext : m.nextStop) : other?.dir === -1 ? m.tideBack : m.tide
+        mtl.map = tide
+          ? other?.stop === 1
+            ? m.mizuNext
+            : m.nextStop
+          : other?.dir === -1
+            ? m.tideBack
+            : m.tide
     }
     if (tide || eyeWorld.distanceToSquared(dock.p) < 229 ** 2)
       coastView ??= shoreline(scene, m, l, groveKit, rain.roofs)
@@ -470,7 +535,7 @@ export async function ride(
       }
     }
     viewPort?.(camera, eyeWorld, level, !!moment.photo, !!moment.reflectionOff, railS)
-    expose(scene, camera, car, level, moment.photo)
+    expose(scene, camera, car, level, moment.photo, upcoming)
   }
   return { scene, camera, draw, car, changeQuality, prepareSeason: seasonGarden.prepare, length: L }
 }

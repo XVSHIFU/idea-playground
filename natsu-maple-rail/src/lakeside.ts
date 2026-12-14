@@ -124,6 +124,7 @@ export const houses = [
   [-3.81, 55, 6.5, 5.72, 0.11],
 ]
 export function floor(x: number, z: number) {
+  if (x < -5.1 && x > -6.22 && Math.abs(z - 6.1) < 0.51) return
   if (x > -9.9 && x < -5.93 && z > 1.1 && z < 7.31) {
     if (
       (z < 1.96 && Math.abs(x + 7.15) > 0.69) ||

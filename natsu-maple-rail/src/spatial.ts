@@ -134,7 +134,8 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
     if (state.film) {
       state.yaw = 0.55 * clamp((state.yaw + x * gain) / 0.55)
       state.pitch = 0.31 * clamp((state.pitch + y * gain) / 0.31)
-    } else if (!sample) actions.look(x * gain, y * gain * (state.invert && e.pointerType === 'mouse' ? -1 : 1))
+    } else if (!sample)
+      actions.look(x * gain, y * gain * (state.invert && e.pointerType === 'mouse' ? -1 : 1))
     move(e.clientX, e.clientY)
     state.version++
   })
@@ -200,6 +201,7 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
         ? nav('prints', 'camera', '原片', '沿线原片')
         : nav('shutter', 'camera', '摄影', '旅行摄影')) +
       nav('photos', 'photo', '相册', '旅行相册') +
+      (sample || state.film || !v.diary ? '' : nav('leaf', 'leaf', '这一趟', '这一趟')) +
       '</div>'
     for (const pin of body.querySelectorAll<HTMLButtonElement>('[data-station]'))
       pin.onclick = () => cb.album(pin.dataset.station!)

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>在这里生活　｜　乘车手记</title>
+    <title>旅行的记忆　｜　乘车手记</title>
     <link rel="icon" href="./public/aoba.svg" />
     <style>
       * {
@@ -285,13 +285,26 @@
       #seasons details{margin:1.4rem 0}
       #seasons summary{cursor:pointer;color:var(--ink)}
       #seasons .tools{flex-wrap:wrap;gap:.75em}
+      #memory {scroll-margin-block-start:20px}
+      #memory .spread{display:grid;grid-template-columns:minmax(238px,2fr) 3fr;gap:clamp(20px,5vw,78px);align-items:start}
+      #memory .sample figcaption{padding-top:14px}
+      #memory img{width:100%;height:auto;aspect-ratio:auto;box-shadow:0 5px 22px #28382c1c;display:block}
+      #memory .sample img{border:1px solid #69664327}
+      #memory .viewCard{position:sticky;top:24px}
+      #memory .season{margin-top:0}
+      #memory .quiet{font-size:14px;color:var(--grey);margin:16px 0 26px}
+      #memory .pair{align-items:start;margin-top:40px}
+      @media(max-width:760px){
+        #memory .spread{display:flex;flex-direction:column}
+        #memory .viewCard{position:static}
+      }
     </style>
   </head>
   <body>
     <header>
       <strong>驶向夏天的列车</strong>
       <nav>
-        <a href="#light">山海之间</a><a href="#seasons">同一扇窗</a><a href="#passage">12.0 试映</a><a href="#map">乘车与换乘</a><a href="#hours">沿途摄影</a><a href="#film">试乘影片</a
+        <a href="#memory">这一趟</a><a href="#light">山海之间</a><a href="#seasons">同一扇窗</a><a href="#passage">12.0 试映</a><a href="#map">乘车与换乘</a><a href="#hours">沿途摄影</a><a href="#film">试乘影片</a
         ><a href="#record">源码与记录</a>
       </nav>
     </header>
@@ -299,12 +312,12 @@
       <div class="hero">
         <img src="./public/album/sea16.webp" alt="暮色中通向大海的汐見商店街" />
         <div class="intro">
-          <small>青楓線　／　潮風線　　　旅の手帖　15.0</small>
-          <h1>在这里生活</h1>
+          <small>青楓線　／　潮風線　　　旅の手帖　16.0</small>
+          <h1>旅行的记忆</h1>
           <p>
-            从水鏡去海边。错过一趟车，就在窗边坐一会儿。汐見小店八点收起门帘，沙滩转角还有一扇亮着的窗。
+            在汐見看完晚霞，搭清晨的车回来。翻开乘车手记，带走一张自己的明信片。
           </p>
-          <nav class="tools"><a href="./">随心旅行　→</a><a href="./?mode=service">按时刻表出发　→</a><a href="#stay">怎样等车和过夜</a><a href="#light">山海与四季</a></nav>
+          <nav class="tools"><a href="./">随心旅行　→</a><a href="./?mode=service">按时刻表出发　→</a><a href="#memory">翻一页手账</a><a href="#stay">怎样等车和过夜</a><a href="#light">山海与四季</a></nav>
         </div>
       </div>
       <p class="foot">
@@ -313,6 +326,37 @@
           >存档和相册</a
         >。
       </p>
+      <section id="memory">
+        <small>16.0　／　旅 の 記 憶　　　只读样例</small>
+        <h2>从海边寄回来</h2>
+        <p class="quiet">第 1 天傍晚，从青楓口去汐見。第 2 天清晨，在水鏡换回山线。点图可放大。文字在试乘时亲手输入，这一页只展示导出图，不读取你的相册和存档。</p>
+        <div class="spread">
+          <figure class="sample">
+            <a href="./public/print/page16.png"><img src="./public/print/page16.png" width="1440" height="3318" alt="山与海之间。青楓口至汐見往返的手账全页，附水鏡站章和两日票根。"></a>
+            <figcaption>这一趟　／　山与海之间　　<a href="./public/print/page16.png" download>保存长图</a></figcaption>
+          </figure>
+          <div class="viewCard">
+            <div class="season" id="memoryTabs" aria-label="明信片和原片">
+              <button aria-pressed="true" data-print="front16">明信片正面</button>
+              <button aria-pressed="false" data-print="back16">翻到背面</button>
+              <button aria-pressed="false" data-print="sea16">海边原片</button>
+            </div>
+            <figure class="sample">
+              <a id="memoryView" href="./public/print/front16.png"><img src="./public/print/front16.png" width="1800" height="1200" alt="潮風線明信片，水鏡站章与汐見晚霞。"></a>
+              <figcaption>汐見海滩　／　24 mm　　<a id="memoryDownload" href="./public/print/front16.png" download>保存这张 PNG</a></figcaption>
+            </figure>
+            <h3>在列车上写一行字</h3>
+            <p>按 P 拍下窗外。翻开「乘车手记」，进入「这一趟」选封面、写字、制成明信片。翻页时列车也会等你。收好这一页以后，仍能在「往日」里重读。</p>
+            <nav class="tools"><a href="./?mode=inn">从汐見的傍晚开始　→</a>
+            <a href="https://github.com/XVSHIFU/idea-playground/blob/main/natsu-maple-rail/MEMORY-16.md">操作与备份</a></nav>
+          </div>
+        </div>
+        <div class="pair">
+          <figure><a href="./public/print/room16.webp"><img loading="lazy" src="./public/print/room16.webp" alt="旅宿同一机位的白天和雨夜"></a><figcaption>潮の宿　／　同一扇窗的白天和雨夜</figcaption></figure>
+          <figure><a href="./public/print/green16.webp"><img loading="lazy" src="./public/print/green16.webp" alt="青楓線蓝座椅与林下参道"></a><figcaption>盛夏　／　从车窗到林下石阶</figcaption></figure>
+        </div>
+        <p class="quiet">上方四景由 16.0 的三维场景离线逐帧绘制，高画质，每帧 1600 × 900。手账和明信片来自浏览器中的实际操作。</p>
+      </section>
       <section id="stay">
         <small>15.0　／　ここで暮らす</small>
         <h2>晚一点回去也好</h2>
@@ -492,7 +536,7 @@
           </figure>
         </div>
         <p>
-          两段均为 Three.js 低档离线逐帧绘制，768 × 432，10 帧/秒，行车速度 1 倍。也可<a href="./?mode=preview"
+          山线为 7.0、海线为 10.0。两段只供观景，不能下车或写入手账，均为 Three.js 低档离线逐帧绘制，768 × 432，10 帧/秒，行车速度 1 倍。也可<a href="./?mode=preview"
             >从神社前开始试乘</a
           >。
         </p>
@@ -524,6 +568,16 @@
     <footer>海風に乗って　　／　　青楓口 ・ 水鏡 ・ 汐見</footer>
     <script>
       const $ = (id) => document.getElementById(id)
+      for(const button of $('memoryTabs').querySelectorAll('button')){
+        button.onclick=()=>{
+          const src='./public/print/'+button.dataset.print+'.png'
+          for(const b of $('memoryTabs').children)b.setAttribute('aria-pressed',String(b===button))
+          const current=$('memoryView')
+          current.href=$('memoryDownload').href=src
+          current.firstElementChild.alt='汐見海滩 · '+button.textContent
+          current.firstElementChild.src=src
+        }
+      }
       const pictures=document.querySelectorAll('.carStudy img')
       const switches=document.querySelectorAll('.studySelect button')
       switches.forEach((b,i)=>b.addEventListener('click',()=>{

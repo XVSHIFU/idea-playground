@@ -66,12 +66,15 @@ export class Calendar {
     this.set([2, 0, 4, 0, 6][i], s, true)
     return s
   }
+  actual(s: number) {
+    const cycle = s === 3 ? [0, 1, 6, 6, 1, 2, 0] : [0, 1, 3, 4, 5, 4, 3, 1, 2, 0]
+    const auto = cycle[Math.floor(this.age / 63) % cycle.length]
+    return this.weather === 7 ? auto : this.weather
+  }
   step(dt: number, s: number, bore = 0) {
     this.hour = wrap(this.hour + (dt * this.rate) / 3600, 24)
     this.age += dt
-    const cycle = s === 3 ? [0, 1, 6, 6, 1, 2, 0] : [0, 1, 3, 4, 5, 4, 3, 1, 2, 0]
-    const auto = cycle[Math.floor(this.age / 63) % cycle.length]
-    const w = this.weather === 7 ? auto : this.weather
+    const w = this.actual(s)
     const [c, f, r, n] = forecasts[w]
     const approach = (v: number, b: number, d: number) => M.lerp(v, b, 1 - Math.exp(-dt / d))
     this.cover = approach(this.cover, c, 5)

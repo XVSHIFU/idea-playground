@@ -188,8 +188,11 @@ export function palette(m: Maps, l: Light) {
       vec2 lobby=mat2(${Math.cos(az)},${Math.sin(az)},${-Math.sin(az)},${Math.cos(az)})*(vSite.xz-vec2(${dock.p.x},${dock.p.z}));
       vec2 lane=lobby+vec2(182.,1160.);
       vec2 lodge=lane+vec2(67.,-73.);
-      bool tatami=abs(lodge.x)<4.12&&abs(lodge.y)<5.47&&vSite.y< -1.07;
+      bool tatami=abs(lodge.x)<4.12&&abs(lodge.y)<5.47&&vSite.y< .03;
       bool enclosed=tatami||abs(lane.x+30.)<4.27&&abs(lane.y+7.92)<3.82&&vSite.y<2.||abs(lobby.x+7.87)<2.04&&abs(lobby.y-4.23)<2.81&&vSite.y<2.82;
+      if(${sign ? 'false' : 'true'} && tatami && abs(upFace)<.2 && diffuseColor.g>.25) {
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.19,1.08,.91),.65);
+      }
       float coastWear=seaAir(vSite);float opening=leafLight(vSite); opening=mix(opening,opening*(.63+.37*opening),.78);
       vec2 ground=vSite.xz-uSun.xz*vSite.y/max(.097,uSun.y);
       float wind=gust(ground+uSun.xz*8.,uTime+.72);
@@ -260,7 +263,7 @@ export function palette(m: Maps, l: Light) {
       float groveShade=1.-smoothstep(7.,13.7,length(shrineWalk));
       lit*=1.-groveShade*(.56-.53*smoothstep(.48,.76,screenLeaf+.22*(breaks-.5)))*(.99-.62*uTints.w);
       float gaps=texture2D(uMoss,(ground+motion*1.7)*.58).r;
-      float beamSpot=smoothstep(.519,.675,.51*screenLeaf+.28*breaks+.21*gaps+.13*(opening-.39));
+      float beamSpot=smoothstep(.55,.697,.51*screenLeaf+.28*breaks+.21*gaps+.13*(opening-.39));
       lit=mix(lit,lit*(.19+.61*beamSpot)+.749*beamSpot*beamSpot,groveShade*(1.-.8*uTints.w));
       lit=min(1.,lit);
       ${name === 'vermilion' ? 'diffuseColor.rgb*=mix(vec3(.66,.49,.54),vec3(1.07,.946,.84),lit);' : ''}
@@ -294,15 +297,36 @@ export function palette(m: Maps, l: Light) {
       float puddle=step(.5,uTier)*smoothstep(.948,.996,upFace)*smoothstep(.39,.88,soak)*smoothstep(.511,.607,grain+.24*(breaks-.5));
       if(enclosed)puddle=0.;
       if(tatami){
-        float dy=vSite.y+3.88;
+        float dy=vSite.y+3.88-${dock.p.y};
         vec3 toLamp=vec3(lodge-vec2(1.05,4.33),dy-.609);
         float glow=2.29/(1.+dot(toLamp,toLamp)*1.35);
         float bounce=(.14+.19*uInn.z)*uDay.z*exp(-.21*(lodge.x+4.));
-        float weave=.99+.055*sin(540.*lodge.y);
-        if(upFace>.92&&abs(dy)<.01)outgoingLight=mix(outgoingLight,vec3(.49,.419,.253)*(.224+uDay.z*.369+glow*.33*uInn.x),.27);
+        float weave=1.;
+        vec2 table=lodge-vec2(-.89,1.);
+        if(abs(dy)<.013 && upFace>.91) {
+          vec2 uv=lodge+vec2(3.909,2.728);
+          float warp=uv.y*363.;
+          float weft=uv.x*985.+.39*sin(warp);
+          weave=.97+.083*sin(warp)*(1.-smoothstep(.55,3.,fwidth(warp)))+.071*sin(weft)*(1.-smoothstep(.55,3.,fwidth(weft)));
+          vec2 hem=abs(fract(uv/vec2(1.958,.955))-.5);
+          weave*=1.-.32*smoothstep(.476,.5,hem.x);
+        }
+        if(upFace>.92&&abs(dy)<.01)outgoingLight=mix(outgoingLight,vec3(.49,.419,.253)*(.224+uDay.z*.369+glow*.33*uInn.x),abs(dy)<.003?.75:.03);
         if(abs(lodge.x+3.78)<.112&&dy>.25&&dy<2.29&&abs(lodge.y-1.)<3.68)outgoingLight+=diffuseColor.rgb*.28*uDay.z;
         outgoingLight=mix(outgoingLight,outgoingLight*vec3(.96,.91,.81)*weave,smoothstep(.9,.99,upFace));
         outgoingLight+=diffuseColor.rgb*(vec3(.96,1.,1.06)*bounce+vec3(1.,.55,.24)*glow*uInn.x);
+        if(abs(dy)<.02) {
+          outgoingLight*=1.-.57*exp(-dot(table*vec2(1.41,2.1),table*vec2(1.41,2.1)));
+          vec2 leg=abs(table)-vec2(.58,.32);
+          outgoingLight*=1.-.62*exp(-112.*dot(leg,leg));
+          vec2 seat=abs(lodge-vec2(-1.235,1.8))-vec2(1.715,.0);
+          outgoingLight*=1.-.49*exp(-6.*dot(seat,seat));
+        }
+        if(abs(dy-.37)<.035 && length(table)<1.){
+          vec2 cup=vec2(abs(table.x+.107)-.247,table.y);
+          outgoingLight*=1.-.59*exp(-128.*dot(cup,cup));
+          outgoingLight+=vec3(.09,.044,.015)*uInn.x*exp(-dot(table-vec2(.67,.36),table-vec2(.67,.36))*2.);
+        }
       }
       outgoingLight+=puddle*(uMist*.34+vec3(.033,.021,.012)*uDay.w)*pow(1.-abs(normalize(cameraPosition-vSite).y),1.74);
       if(uDay.w>.001){
@@ -446,10 +470,32 @@ export function bench(k: Kit, x: number, y: number, z: number) {
   for (let i = -2; i <= 2; i++)
     k.block('cedar', x + 0.098 * i, y + 0.432, z, 0.089, 0.057, 2.18, 1.4, 0, 0, 0, true)
   for (let i = 0; i < 3; i++)
-    k.block('cedar', x - 0.195 - i * 0.017, y + 0.595 + 0.113 * i, z, 0.044, 0.099, 2.18, 1.4, 0, 0, 0.13, true)
+    k.block(
+      'cedar',
+      x - 0.195 - i * 0.017,
+      y + 0.595 + 0.113 * i,
+      z,
+      0.044,
+      0.099,
+      2.18,
+      1.4,
+      0,
+      0,
+      0.13,
+      true,
+    )
 }
 // Splayed tiled roof with separate valley, ridge, verge, apron and eave rolls.
-export function roof(k: Kit, x: number, y: number, z: number, w: number, d: number, rise: number, tile = true) {
+export function roof(
+  k: Kit,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+  rise: number,
+  tile = true,
+) {
   const pitch = Math.atan2(rise, d / 2),
     len = Math.hypot(d * 0.5, rise)
   for (let s of [-1, 1]) {

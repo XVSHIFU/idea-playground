@@ -11,6 +11,7 @@ export const benches = [
 export const nearBench = (x: number, z: number) => benches.find((b) => Math.hypot(b.x - x, b.z - z) < 1.37)
 export const timetable = { x: -5.84, z: -1.32 }
 export function walkFloor(x: number, z: number): number | undefined {
+  if (x < -5.25 && x > -6.37 && Math.abs(z - -2.18) < 0.51) return
   // platform in fixed survey coordinates, datum at the stopping point
   if (x <= -1.67 && x >= -5.72 && Math.abs(z) < 12.35) {
     if (benches.some((b) => Math.abs(x - b.x) < 0.53 && Math.abs(z - b.z) < 1.32)) return

@@ -225,7 +225,7 @@ export async function cabin(
      ? `
  float plush=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.6);
  vec3 velvet=vec3(.015,.041,.094)*(.65+plush*2.89)*(.66+texel.b*1.63+texel.g*.85);
- reflectedLight.indirectDiffuse+=velvet*(.175+.54*length(reflectedLight.directDiffuse))*(.47+.53*uFill);
+ reflectedLight.indirectDiffuse+=velvet*(.21+.57*length(reflectedLight.directDiffuse))*(.47+.53*uFill);
  float pile=abs(dot(normalize(localEye-lP),normalize(vec3(.21,.14,.963))));
  float brushed=smoothstep(.17,.85,pile+.38*(texel.b-.49));
  reflectedLight.directSpecular*=(.58+texel.g*2.1)*(.74+.65*brushed);
