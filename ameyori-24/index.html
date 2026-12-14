@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>雨宿り · 雨停之前 ｜ 三日月マート</title>
+<meta name="theme-color" content="#0c152a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./scene-manifest.json">
+<link rel="icon" type="image/png" href="./moon-192.png">
+<link rel="apple-touch-icon" href="./moon-192.png">
+<link rel="preload" href="./lib/kado.otf?v=4" as="font" type="font/otf" crossorigin>
+<style>
+@font-face{font-family:Kado;src:url(./lib/kado.otf?v=4) format('opentype');font-weight:100 1000;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#070d20}
+body{background: url(./first-light.jpg) center/contain no-repeat}
+body>canvas:first-child{opacity:0}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+canvas:active{cursor:grabbing}
+</style></head>
+<body><canvas aria-label="雨夜街角的三日月便利店。拖动旋转，滚轮缩放，按住右键拖动平移。手机双指缩放和平移。D 桌面陪伴，X 全屏，S 季节，W 天气，T 时间，R 屋顶，C 看小猫，N 喂猫，B 纸船，J 末班车，A 收藏，K 导出车票，F 鲜食，M 静音，0 全景。"></canvas>
+<script type=module src="./main.js?v=4"></script></body></html>

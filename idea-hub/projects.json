@@ -2140,5 +2140,115 @@
     "publicDirectories": [
       "vendor"
     ]
+  },
+  {
+    "id": "clay-cut-cinema",
+    "name": "切开才放映",
+    "category": "视觉与交互",
+    "description": "同一块彩泥，横切和纵切会放出两段不同的逐帧动画。",
+    "hint": "选红蓝拱门，拖黄色切面，再点「左右切」换个方向看。",
+    "label": "彩泥 · 逐帧动画",
+    "color": "#efe1d1",
+    "directory": "../clay-cut-cinema",
+    "port": 4371,
+    "entry": "index.html",
+    "required": [
+      "index.html",
+      "clay.js",
+      "stage.js",
+      "studio.js",
+      "style.css"
+    ],
+    "files": [
+      "DM-Mono-license.txt",
+      "clay.js",
+      "clay.webp",
+      "dm.woff",
+      "grain.webp",
+      "index.html",
+      "mark.webp",
+      "stage.js",
+      "studio.js",
+      "style.css",
+      "title.svg"
+    ],
+    "publicDirectories": [],
+    "identity": "切开才放映",
+    "enabled": true
+  },
+  {
+    "id": "veilwalker-arcane-rifts",
+    "name": "镜界行者 · 秘法试炼",
+    "category": "游戏与模拟",
+    "description": "走进第一人称秘境，用传送门、护盾和时间回溯通过试炼，也可以在练法场自由组合。",
+    "hint": "点「自由施法」，按 1 选传送门，再按住鼠标画一个圈。",
+    "label": "施法 · 空间试炼",
+    "color": "#d7e1eb",
+    "directory": "../veilwalker-arcane-rifts",
+    "port": 4372,
+    "entry": "index.html",
+    "required": [
+      "index.html",
+      "game.css",
+      "game.js",
+      "magic.js",
+      "mirror.js"
+    ],
+    "files": [
+      "OFL.txt",
+      "audio.js",
+      "bell.webp",
+      "city.webp",
+      "citygames.js",
+      "game.css",
+      "game.js",
+      "hands.webp",
+      "index.html",
+      "magic.js",
+      "mirror.js",
+      "playground.js",
+      "ruins.webp",
+      "ruinsgames.js",
+      "serif.woff2",
+      "sigil.svg",
+      "temple.webp",
+      "templegames.js",
+      "tram.webp",
+      "warden.webp"
+    ],
+    "publicDirectories": [],
+    "identity": "镜界行者",
+    "enabled": true
+  },
+  {
+    "id": "ameyori-24",
+    "name": "雨宿り · 雨夜便利店",
+    "category": "场景与漫游",
+    "description": "绕着雨夜里的三日月便利店看灯光、街景和积水中的倒影。",
+    "hint": "拖动旋转到临街一面，滚动鼠标拉近便利店门口。",
+    "label": "雨夜 · 微缩街景",
+    "color": "#d4deea",
+    "directory": "../ameyori-24",
+    "port": 4373,
+    "entry": "index.html",
+    "required": [
+      "index.html",
+      "main.js",
+      "lib/three.module.min.js",
+      "lib/three.core.min.js"
+    ],
+    "files": [
+      "first-light.jpg",
+      "index.html",
+      "main.js",
+      "moon-192.png",
+      "moon-512.png",
+      "scene-manifest.json"
+    ],
+    "publicDirectories": [
+      "lib"
+    ],
+    "identity": "雨宿り",
+    "enabled": true
   }
 ]

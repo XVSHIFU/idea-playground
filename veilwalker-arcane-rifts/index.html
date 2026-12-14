@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#08121f">
+<title>镜界行者 · 秘境冒险与自由施法</title>
+<link rel="icon" href="sigil.svg" type="image/svg+xml">
+<link rel="preload" href="city.webp" as="image">
+<link rel="preload" href="temple.webp" as="image">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.7 8.4a5.5 5.5 0 0 1 0 7.2M18.5 5.6a9.2 9.2 0 0 1 0 12.8"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-5-3-10-1v13q5-2 10 1 5-3 10-1V5q-5-2-10 1v13M5 8q2-.3 4 .5M5 11q2-.3 4 .5m6-3q2-.8 4-.5m-4 3.5q2-.8 4-.5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.25" d="M8.5 5.5v13m7-13v13"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3.5 9V3.5H9m6 0h5.5V9M3.5 15v5.5H9m6 0h5.5V15"/></symbol>
+<symbol id="compress" viewBox="0 0 24 24"><path d="M9 3.5V9H3.5m17 0H15V3.5M3.5 15H9v5.5m6 0V15h5.5"/></symbol>
+<symbol id="trialIcon" viewBox="0 0 32 32"><path d="M16 1.8 27 16 16 30.2 5 16zM16 1v5m0 20v5M1 16h4m22 0h4"/><path fill="currentColor" stroke-width="0" d="m16 6 2.6 7.5L24 16l-5.4 2.5L16 26l-2.5-7.5L8 16l5.5-2.5z"/><path d="M3 11l6-7m14 0 6 7M3 21l6 7m14 0 6-7"/></symbol>
+<symbol id="portalIcon" viewBox="0 0 52 52">
+<g stroke-width="1.65"><path d="M9.7 38C-1 18 19-1 37 10M44 16C54 38 31 54 15 42M12 29C9 15 25 5 36 16c8 8 2 21-9 22-7 1-12-5-11-10M40 20C46 36 30 46 18 38"/><path d="M33 5q15 6 15 19M4 24Q4 42 23 47M19 5l-5 2M38 44l4-3"/></g>
+<path fill="currentColor" stroke="none" d="m27 16 1.9 7.4L36 26l-7.1 1.9L26 35l-1.5-7.2L18 26l6.6-2.7zM11 8l1.6 3.6L16 13l-3.4 1.3L11 18l-1.4-3.7L6 13l3.6-1.4zM42 29l1.6 4.4L48 35l-4.4 1.6L42 41l-1.6-4.4L36 35l4.4-1.6z"/></symbol>
+<symbol id="shieldIcon" viewBox="0 0 52 52"><path d="M26 4Q16 12 6 12q1 25 20 36 19-11 20-36Q36 12 26 4Z" stroke-width="2"/><path d="M26 9Q18 15 11 15q2 19 15 27 13-8 15-27-7 0-15-6ZM26 4v10m0 21v13M7 12l12 8m26-8-12 8M15 37l7-7m15 7-7-7"/><path d="m26 13 3.7 8.4L36 24l-6.3 2.5-3.7 9-3.7-9L16 24l6.3-2.6z" fill="currentColor"/><path stroke="#654122" d="M26 19v10"/></symbol>
+<symbol id="mirrorIcon" viewBox="0 0 52 52"><path d="m26 2 9 16-9 29-9-29zM4 13l11 9 7 21L7 31zM48 13l-11 9-7 21 15-12z" stroke-width="1.7"/><path d="m17 18 9 6 9-6M26 3v43M4 14l9 15 8 13m27-28-9 15-8 13M13 29l-6 2m32-2 6 2M11 12l2-6 6 3M41 12l-2-6-6 3"/><path d="m26 4-9 14 9 6zm0 20 9-6-9 27zM4 14l11 8-2 7zm44 0-11 8 2 7z" fill="currentColor" opacity=".46"/></symbol>
+<symbol id="clockIcon" viewBox="0 0 52 52"><path d="M26 4a22 22 0 0 1 19 33l-.5-7m.5 7 5-4M26 48A22 22 0 0 1 7 15l.5 7M7 15l-5 4"/><path d="M14 9h24M14 43h24M17 10c0 11 5 10 9 16-4 6-9 5-9 16M35 10c0 11-5 10-9 16 4 6 9 5 9 16" stroke-width="1.85"/><path fill="currentColor" d="M21 16h10l-5 6zm-1 23 6-6 6 6z"/><path d="M26 27v4M6 11l6-6M46 41l-6 6M9 28h3m28-4h3"/></symbol>
+<symbol id="starbolt" viewBox="0 0 52 52"><path d="M7 35 30 8M9 43l18-20M17 45l12-12M4 26l9-11m20 22 12-14"/><circle cx="34" cy="18" r="12"/><path stroke="none" fill="currentColor" d="m34 6 2.2 9.5L45 18l-8.8 2.4L34 30l-2.4-9.6L22 18l9.6-2.5z"/><path d="M10 4v9m-4-4h8M39 38v10m-5-5h10"/></symbol>
+<symbol id="gravity" viewBox="0 0 52 52"><circle cx="26" cy="26" r="6" fill="currentColor"/><ellipse cx="26" cy="26" rx="25" ry="9" transform="rotate(-32 26 26)"/><ellipse cx="26" cy="26" rx="25" ry="9" transform="rotate(32 26 26)"/><ellipse cx="26" cy="26" rx="9" ry="24"/><circle cx="18" cy="10" r="2.5" fill="currentColor"/><circle cx="43" cy="34" r="2.3" fill="currentColor"/></symbol>
+<symbol id="freeIcon" viewBox="0 0 32 32"><path d="M16 16C12 10 10 7 6.5 8 0 10 0 22 7 23c4 .4 6-3 9-7s5-8 9-8c7 0 7 15 0 15-4 0-6-3-9-7ZM16 2v9m-4-5h8m-4 15v8m-4-4h8"/></symbol>
+</defs></svg>
+<main id="scene">
+<canvas id="realm" aria-label="施法区域，点击传送门穿越，拖动画圈打开传送门" tabindex="0"></canvas>
+<div class="shading"></div>
+<div id="hud">
+<header>
+<div id="brand"><img alt="" src="sigil.svg"><div><h1>镜界行者</h1><div>VEILWALKER</div></div></div>
+<div class="tools"><button id="full" title="全屏 (F)" class="round" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+<button id="sound" class="round" title="关闭声音" aria-label="关闭声音"><svg><use href="#speaker"/></svg></button>
+<button id="help" class="round" title="法术手册 (H)" aria-label="法术手册"><svg><use href="#book"/></svg></button>
+<button id="pauseGame" class="round" title="暂停 (Esc)" aria-label="暂停游戏"><svg><use href="#pause"/></svg></button>
+</div>
+</header>
+<div id="location"><div class="locline"><i></i><span id="place">倒悬之城</span><i></i></div><div id="status" hidden><div id="health"></div><span id="progress"></span></div></div>
+<div id="notice" role="status"></div>
+<div class="bottom">
+<div class="instruction"><span id="hint"></span></div>
+<nav aria-label="法术栏" id="spells"></nav>
+</div>
+<button id="trial" class="goldbtn"><svg><use href="#trialIcon"/></svg><span>秘境冒险</span></button>
+<button id="extra" class="goldbtn" hidden></button>
+</div>
+<dialog id="menu" aria-labelledby="menuTitle">
+<div class="frame">
+<button id="dismiss" aria-label="关闭" class="round"><svg><use href="#close"/></svg></button>
+<img id="crest" alt="" src="sigil.svg">
+<h2 id="menuTitle"></h2>
+<div class="rule"><b></b></div>
+<div id="info"></div>
+<div class="actions" id="actions"></div>
+</div>
+</dialog>
+<div id="entrance"><img alt="" src="sigil.svg"><span>镜界行者</span></div>
+</main>
+<script src="audio.js"></script><script src="mirror.js"></script><script src="magic.js"></script><script>window.Adventures=[]</script><script src="citygames.js"></script><script src="templegames.js"></script><script src="ruinsgames.js"></script><script src="playground.js"></script><script src="game.js"></script>
+</body></html>

@@ -1,0 +1,35 @@
+{
+  "id": "clay-cut-cinema",
+  "name": "切开才放映",
+  "category": "视觉与交互",
+  "description": "同一块彩泥，横切和纵切会放出两段不同的逐帧动画。",
+  "hint": "选红蓝拱门，拖黄色切面，再点「左右切」换个方向看。",
+  "label": "彩泥 · 逐帧动画",
+  "color": "#efe1d1",
+  "directory": "../clay-cut-cinema",
+  "port": 4371,
+  "entry": "index.html",
+  "required": [
+    "index.html",
+    "clay.js",
+    "stage.js",
+    "studio.js",
+    "style.css"
+  ],
+  "files": [
+    "DM-Mono-license.txt",
+    "clay.js",
+    "clay.webp",
+    "dm.woff",
+    "grain.webp",
+    "index.html",
+    "mark.webp",
+    "stage.js",
+    "studio.js",
+    "style.css",
+    "title.svg"
+  ],
+  "publicDirectories": [],
+  "identity": "切开才放映",
+  "enabled": true
+}

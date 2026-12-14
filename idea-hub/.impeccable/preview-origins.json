@@ -544,5 +544,23 @@
     "origin": "http://127.0.0.1:40469/idea-playground/projects/songjian-tinglan/index.html",
     "captured": "2026-12-12T12:35:37.242Z",
     "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "clay-cut-cinema.png",
+    "origin": "http://127.0.0.1:4173/projects/clay-cut-cinema/",
+    "captured": "2026-12-14T03:22:45.064362+00:00",
+    "description": "Actual project screenshot captured after interaction in a fresh cloud browser; no private account data or existing save."
+  },
+  {
+    "file": "ameyori-24.png",
+    "origin": "http://127.0.0.1:4173/projects/ameyori-24/",
+    "captured": "2026-12-14T03:22:45.296315+00:00",
+    "description": "Actual project screenshot captured after interaction in a fresh cloud browser; no private account data or existing save."
+  },
+  {
+    "file": "veilwalker-arcane-rifts.png",
+    "origin": "http://127.0.0.1:4173/projects/veilwalker-arcane-rifts/",
+    "captured": "2026-12-14T03:22:45.642545+00:00",
+    "description": "Actual project screenshot captured after interaction in a fresh cloud browser; no private account data or existing save."
   }
 ]

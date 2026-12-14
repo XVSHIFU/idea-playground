@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f5eb">
+<title>切开才放映</title>
+<link rel="icon" href="mark.webp">
+<link rel="preload" as="image" href="clay.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="loud" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9q2 3 0 6m3-9q4.5 6 0 12"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.3 9a2.7 2.7 0 1 1 4.1 2.3c-1.1.7-1.4 1.1-1.4 2.2"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="enlarge" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c3-5.2 6-7 10-7s7 1.8 10 7c-3 5.2-6 7-10 7S5 17.2 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="noeye" viewBox="0 0 24 24"><path d="M9.5 5.3A10 10 0 0 1 12 5c4 0 7 1.8 10 7-.8 1.3-1.6 2.5-2.5 3.4M6 7c-1.4 1.1-2.8 2.8-4 5 3 5.2 6 7 10 7 2.2 0 4.1-.6 5.8-1.9M3 3l18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+<symbol id="picker" viewBox="0 0 24 24"><path d="M8 2h0l5 8H3Z" fill="#ffbf25" stroke-width="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#4477ed" stroke-width="1.6"/><circle cx="17.8" cy="16.9" r="4.4" fill="#ff5c39" stroke-width="1.6"/></symbol>
+<symbol id="step" viewBox="0 0 24 24"><path d="M6 5v14l10-7Z" fill="currentColor"/><path d="M19 5v14" stroke-width="3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M20 10.6c1.1.65 1.1 2.15 0 2.8L7.5 20.8A1.62 1.62 0 0 1 5 19.4V4.6a1.62 1.62 0 0 1 2.5-1.4Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></g></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h12m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H5m3 3-3-3 3-3"/></symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Zm10-10 5 5M4 15l5 5"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h12a5 5 0 0 1 0 10h-3"/></symbol>
+</svg>
+<main id="studio">
+  <header>
+    <h1><img src="mark.webp" alt="" class="mark"><img src="title.svg" alt="切开才放映" class="title"></h1>
+    <div class="tools">
+      <button class="key round" id="sound" title="打开声音" aria-label="打开声音" aria-pressed="false"><svg><use href="#muted"/></svg></button>
+      <button class="key" id="how"><svg><use href="#question"/></svg>怎么玩</button>
+    </div>
+  </header>
+  <div class="bench">
+    <section class="sculpture" aria-label="彩泥切片台">
+      <div class="model-box">
+        <canvas id="model" width="1800" height="1250" role="slider" aria-label="从下往上切彩泥" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="96" tabindex="0">拖动黄色切面改变画面</canvas>
+        <svg class="hint" viewBox="0 0 176 235" aria-hidden="true">
+          <g transform="translate(18 10) rotate(5 68 15)" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12l12-2M8 4l1 26-4-2M2 23l12-7M19 3l-5 11M18 8l14-3M23 10l1 14m-10-4 17-8-1 9-3-1M17 14v11q0 5 6 4l9-1 1-5"/>
+            <path d="M41 8l9-2M38 16l15-3M46 15l-7 12 12-4-2-4m2 5 2 3M54 13l13-3q0 13-4 19l-4-3M60 3q0 17-7 27"/>
+            <path d="M78 9l10-5M75 15l29-6M83 8l2 22-5-3M77 24l13-7M92 3q2 22 13 25l1-6M101 14q-2 8-13 14M99 4l3 2"/>
+          </g>
+          <path d="M132 36c41 27 45 91 1 164m-3-21 2 23 22-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="dock">
+        <div class="switch" role="group" aria-label="切片方向">
+          <button id="yCut" aria-pressed="true" title="从下往上切"><i class="cut-icon"></i>上下切</button>
+          <button id="xCut" aria-pressed="false" title="从左往右切"><i class="cut-icon vert"></i>左右切</button>
+        </div>
+        <button id="choose" class="key"><svg><use href="#picker"/></svg>换造型</button>
+        <button id="cover" class="key round" title="藏起内部" aria-label="藏起内部" aria-pressed="false"><svg><use href="#eye"/></svg></button>
+      </div>
+    </section>
+    <section class="machine" aria-label="放映机">
+      <div class="bezel">
+        <div id="screen">
+          <canvas id="projection" width="900" height="610" aria-label="当前切面的放映画面"></canvas>
+          <div class="guides"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="console">
+        <div class="counter"><i class="led"></i><span id="current">048</span><span class="total">/ 096</span><span class="unit">帧</span></div>
+        <div class="grille" aria-hidden="true"></div>
+        <button id="zoom" aria-label="放大放映窗" title="放大放映窗"><svg><use href="#enlarge"/></svg></button>
+      </div>
+    </section>
+  </div>
+  <div id="transport">
+    <div class="steps">
+      <button id="prev" aria-label="上一帧" title="上一帧"><svg><use href="#step"/></svg></button>
+      <button id="toggle" title="播放" aria-label="播放"><svg><use href="#play"/></svg></button>
+      <button id="next" aria-label="下一帧" title="下一帧"><svg><use href="#step"/></svg></button>
+    </div>
+    <div id="strip" role="slider" tabindex="0" aria-label="逐帧浏览胶片" aria-valuemin="1" aria-valuemax="96" aria-orientation="horizontal">
+      <div id="thumbnails"></div><div class="playhead"></div>
+    </div>
+    <div class="options">
+      <button id="rate" title="播放速度" aria-label="播放速度" aria-haspopup="true" aria-expanded="false">1×</button>
+      <div id="rates" hidden>
+        <button data-rate="0.25">0.25×</button><button data-rate="0.5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button>
+      </div>
+      <button id="loop" aria-label="关闭循环播放" title="关闭循环播放" aria-pressed="true"><svg><use href="#repeat"/></svg></button>
+    </div>
+  </div>
+</main>
+<dialog id="help">
+  <div class="modal-head"><h2>怎么玩</h2><button class="close" title="关闭" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <p>先试试红蓝相接的拱。黄把手每挪一步，放映机就把那里的截面放大成一帧。切到弯曲处，圆点还会被拉长。</p>
+  <div class="help-example">
+    <div><canvas width="260" height="136" id="exY"></canvas><strong>上下切</strong><span>两点从左右靠近</span></div>
+    <div><canvas width="260" height="136" id="exX"></canvas><strong>左右切</strong><span>一点跃起，换色落下</span></div>
+  </div>
+  <p>拖动黄把手，或在胶片上来回滑动。想出道谜题，可以在「换造型」里画一块彩泥，点眼睛藏起内部，让朋友看两部短片，猜猜你画了什么。</p>
+  <div class="keys"><kbd>空格</kbd> 播放或暂停 <kbd>←</kbd><kbd>→</kbd> 逐帧看</div>
+  <button class="primary close-help">试试看</button>
+</dialog>
+<dialog id="shapes">
+  <div class="modal-head"><h2>换个造型</h2><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <div id="gallery"></div>
+  <button class="primary" id="custom"><svg><use href="#pencil"/></svg>自己捏一块</button>
+</dialog>
+<dialog id="editor">
+  <div class="modal-head"><h2>自己捏一块</h2><button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <p id="drawHint">拖出一根彩泥条，点一下就能放一颗球。</p>
+  <canvas id="board" width="1163" height="638" aria-label="画彩泥的区域"></canvas>
+  <div class="paints">
+    <div id="colors"></div>
+    <button id="undo" aria-label="撤销" title="撤销"><svg><use href="#undo"/></svg></button>
+    <button id="clear">清空</button>
+  </div>
+  <p class="save-note">最近的一幅画保存在当前浏览器里。</p>
+  <button id="useArt" class="primary" disabled>装进放映机</button>
+</dialog>
+<script src="clay.js"></script><script src="stage.js"></script><script src="studio.js"></script>
+</body>
+</html>
