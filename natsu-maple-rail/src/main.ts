@@ -1,3 +1,4 @@
+import { loadActor, type Wardrobe } from './company'
 import { printOne } from './prints'
 import { previewBook } from './review'
 import { showcase } from './folio'
@@ -49,10 +50,18 @@ const load = async (maxTextureSize: number) => {
     if (!response.ok) throw Error(name + ' ' + response.status)
     return response.arrayBuffer()
   }
+  const closet: Wardrobe = {}
   const [entries, hdr, glb] = await Promise.all([
-    Promise.all(textureNames.map(async (n) => [n, await loader.loadAsync('./public/mori/' + n + '.webp')] as const)),
+    Promise.all(
+      textureNames.map(async (n) => [n, await loader.loadAsync('./public/mori/' + n + '.webp')] as const),
+    ),
     bytes('forest.exr'),
     bytes('kirara.glb.gz'),
+    journey.cabinGuest > 0
+      ? loadActor('daytrip')
+          .then((actor) => (closet.daytrip = actor))
+          .catch(() => {})
+      : null,
   ])
   const originals = new Map(entries.map(([name, t]) => [t, { name, image: t.image as HTMLImageElement }]))
   // One identity per texture, including the aliases used by the train.
@@ -85,7 +94,7 @@ const load = async (maxTextureSize: number) => {
     }
   }
   resizeMaps(state.quality)
-  return { maps: Object.fromEntries(entries), glb, hdr, resizeMaps }
+  return { maps: Object.fromEntries(entries), glb, hdr, closet, resizeMaps }
 }
 function advance(now: number) {
   const dt = prev ? Math.max(0, Math.min(0.12, (now - prev) * 0.001)) : 0
@@ -277,6 +286,15 @@ async function main() {
   }
   const gl = mode === 'film' || parameters.get('video') === '1' ? null : canvas.getContext('webgl2', opt)
   if (!gl) return showFilm()
+  if (parameters.has('measure')) {
+    state.quality = 1
+    const renderer = new T.WebGLRenderer({ canvas, context: gl, ...opt })
+    const assets = await load(renderer.capabilities.maxTextureSize)
+    assets.resizeMaps(1)
+    assets.closet.daytrip ??= await loadActor('daytrip')
+    const replay = await ride(renderer, assets, false)
+    return (await import('./benchmark')).measure(renderer, replay, parameters.get('measure') === 'auto')
+  }
   bindings()
   bound = true
   const id = ++epoch
@@ -291,7 +309,8 @@ async function main() {
   }
   const assets = await load(renderer.capabilities.maxTextureSize)
   if (id !== epoch) return
-  const { draw, changeQuality } = await ride(renderer, assets, lite)
+  const { draw, changeQuality, prepareSeason } = await ride(renderer, assets, lite)
+  visit.prepareSeason = prepareSeason
   if (id !== epoch) return
   let budget = new FrameBudget(state.quality),
     lastFrame = 0

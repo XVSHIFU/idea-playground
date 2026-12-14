@@ -23,7 +23,9 @@ export function download(b: Blob, name: string) {
 export function operation<T>(mode: IDBTransactionMode, action: (s: IDBObjectStore) => IDBRequest<T>) {
   return new Promise<T>((resolve, reject) => {
     const request = indexedDB.open(
-      new URLSearchParams(location.search).get('mode') === 'book' ? 'natsu-maple-rail.natsu-samples' : 'natsu-maple-rail.natsu-album',
+      new URLSearchParams(location.search).get('mode') === 'book'
+        ? 'natsu-maple-rail.natsu-samples'
+        : 'natsu-maple-rail.natsu-album',
       1,
     )
     const fail = () => reject(Error(rejection))
@@ -187,29 +189,24 @@ export function album() {
 // Keep the 10.0 keys, wire format, and explicit opt-in to overwrite a previous trip.
 import { holdScene, nextTrip, cancelBlend } from './passage'
 export function records(v: Visit, notice: (message: string) => void, done: () => void) {
-  const j = v.j,
-    quiet = $('quiet') as HTMLInputElement
-  const rider = $('rider') as HTMLInputElement
-  const empty = $('unmanned') as HTMLInputElement
+  const j = v.j
+  const speed = $('cutDuration') as HTMLSelectElement
+  speed.onchange = () => (j.viewDuration = Number(speed.value))
   function syncPeople() {
-    empty.checked = j.unmanned
-    quiet.checked = j.quiet
-    quiet.disabled = j.unmanned
-    rider.disabled = j.unmanned || j.quiet
-    rider.checked = j.rider
+    const id = j.company
+    ;($(id) as HTMLInputElement).checked = true
+    $('companyNote').hidden = id !== 'rider'
+    $('companyNote').textContent =
+      j.cabinGuest > 0 ? '乘客将在水鏡下车。' : '下次在青楓口开门时，前门和空座有余地，乘客才会上车。'
   }
   syncPeople()
-  rider.onchange =
-    empty.onchange =
-    quiet.onchange =
-      () => {
-        holdScene(560)
-        j.rider = rider.checked
-        j.quiet = quiet.checked
-        j.unmanned = empty.checked
-        syncPeople()
-        state.version++
-      }
+  $('company').onchange = (event) => {
+    const el = event.target as HTMLInputElement
+    if (el.name !== 'companion' || !el.checked) return
+    j.company = el.id
+    syncPeople()
+    state.version++
+  }
   const panel = document.createElement('div')
   panel.className = 'records'
   panel.innerHTML =

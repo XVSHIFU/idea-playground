@@ -1,3 +1,5 @@
+import { dressLight } from './cabin'
+import { loadActor, type Name, type Wardrobe } from './company'
 import { traveller } from './traveller'
 import { platformStride } from './footfall'
 import * as T from 'three'
@@ -103,7 +105,15 @@ function distantResident(parent: T.Object3D, n: 3 | 4) {
   }
   return { model, pose }
 }
-export function people(scene: T.Scene, car: T.Group, station: T.Group, paint: Paint) {
+export function people(
+  scene: T.Scene,
+  car: T.Group,
+  station: T.Group,
+  paint: Paint,
+  light: import('./light').Light,
+  closet: Wardrobe = {},
+  warm?: (actor: T.Object3D) => void,
+) {
   const resident = new T.Group()
   resident.position.copy(outer(harbour))
   resident.rotation.y = az
@@ -134,31 +144,39 @@ export function people(scene: T.Scene, car: T.Group, station: T.Group, paint: Pa
   const walkVisibility = fading(walker.model),
     cycleVisibility = fading(cycle),
     riderVisibility = fading(rider.model)
-  // Build anatomy outside the door/checkout frame when the device offers
-  // idle slices. Lazy creation is also the fallback for restored journeys.
-  let guestQueued = false,
-    clerkQueued = false
-  function prepare(shop: boolean) {
-    if (typeof requestIdleCallback !== 'function') return
-    if (shop) {
-      if (clerk || clerkQueued) return
-      clerkQueued = true
-    } else {
-      if (guest || guestQueued) return
-      guestQueued = true
-    }
-    requestIdleCallback(() => {
-      if (shop) {
-        if (!clerk) {
-          clerk = traveller(resident, true)
-          clerk.model.visible = false
-        }
-      } else if (!guest) {
-        guest = traveller(car)
-        guest.model.visible = false
-      }
-    })
+  const roles = new Map<Name, ReturnType<typeof traveller>>()
+  const pending = new Set<Name>()
+  function dress(name: Name, fallback = false) {
+    const actor = traveller(
+      name === 'counter' ? resident : car,
+      name === 'counter',
+      fallback ? undefined : closet[name],
+    )
+    dressLight(actor.model.material, light, car, name === 'counter')
+    actor.model.visible = false
+    roles.set(name, actor)
+    return actor
   }
+  function prepare(name: Name) {
+    if (roles.has(name) || pending.has(name)) return
+    if (closet[name]) {
+      dress(name)
+      return
+    }
+    if (typeof document === 'undefined') return
+    pending.add(name)
+    loadActor(name)
+      .then((mesh) => {
+        closet[name] = mesh
+        if (!roles.has(name)) {
+          const actor = dress(name)
+          warm?.(actor.model)
+        }
+      })
+      .catch((err) => console.warn('Using local costume', name, err))
+      .finally(() => pending.delete(name))
+  }
+  let last: Name | undefined
   let sheltered = 0,
     prev = 0
   return (
@@ -178,10 +196,25 @@ export function people(scene: T.Scene, car: T.Group, station: T.Group, paint: Pa
       doors > 0.98 &&
       ((route?.s ?? -1) > 1190 || (Math.abs((distance % loop) - STOP) < 0.05 && (route?.s ?? -1) < 0))
     const showGuest = route?.rider !== false && !quiet && (n > 0 || terminal)
-    if (!showGuest && route?.rider && !quiet && !guest) prepare(false)
-    if (showGuest) {
-      guest ??= traveller(car)
-      guest.pose(platformStride(n, (route?.s ?? -1) >= 0 ? route!.s < 1 : distance % loop > 800), time)
+    const name = Math.floor(distance / loop) % 2 ? 'return' : 'daytrip'
+    if (last !== name && guest) {
+      guest.model.visible = false
+      guest = undefined
+    }
+    last = name
+    if ((showGuest || route?.rider) && !quiet) prepare(name)
+    if (!showGuest && roles.get(name) && !roles.get(name)!.model.userData.dressed && closet[name]) {
+      roles.get(name)!.dispose()
+      guest = undefined
+      dress(name)
+    }
+    if (showGuest && !pending.has(name)) {
+      guest ??= roles.get(name) ?? dress(name, true)
+      guest.pose(
+        platformStride(n, (route?.s ?? -1) >= 0 ? route!.s < 1 : distance % loop > 800),
+        time,
+        distance % loop,
+      )
       guest.detailAt(guest.model.getWorldPosition(V()).distanceTo(eye))
     }
     if (guest) guest.model.visible = showGuest
@@ -189,9 +222,9 @@ export function people(scene: T.Scene, car: T.Group, station: T.Group, paint: Pa
     if (!resident.visible) return
     const p = resident.worldToLocal(eye.clone())
     const serving = !route?.unmanned && openShop(hour) && p.distanceTo(shop[2]) < 28
-    if (!serving && !route?.unmanned && openShop(hour) && p.distanceTo(shop[2]) < 97) prepare(true)
-    if (serving) {
-      clerk ??= traveller(resident, true)
+    if (!route?.unmanned && openShop(hour) && p.distanceTo(shop[2]) < 115) prepare('counter')
+    if (serving && !pending.has('counter')) {
+      clerk ??= roles.get('counter') ?? dress('counter', true)
       clerk.serve(-30.49, shop[0].y, -10.614, time)
       clerk.detailAt(clerk.model.position.distanceTo(p))
     }

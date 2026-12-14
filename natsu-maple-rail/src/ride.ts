@@ -53,7 +53,7 @@ export function lens(cam: T.PerspectiveCamera, aspect: number, focal: number) {
 }
 export async function ride(
   renderer: T.WebGLRenderer,
-  assets: { maps: Maps; hdr: ArrayBuffer; glb: ArrayBuffer },
+  assets: { maps: Maps; hdr: ArrayBuffer; glb: ArrayBuffer; closet?: import('./company').Wardrobe },
   low = false,
 ) {
   const { maps: m } = assets
@@ -153,7 +153,9 @@ export async function ride(
   const cullStructures = architecture(site)
   const ritual = objects(site, camera, m)
   const rain = shower(scene, l)
-  const cast = people(scene, car, site, palette(m, l))
+  const cast = people(scene, car, site, palette(m, l), l, assets.closet, (actor) => {
+    void renderer.compileAsync(actor, camera, scene).catch(() => {})
+  })
   const expose = shutter(renderer, l, low)
   const changeQuality = (n: number) => {
     if (level === n) return
@@ -258,9 +260,22 @@ export async function ride(
     swing(s, seconds, ((curv * (velocity / 3.6) ** 2) / 9.81) * 0.18, level)
     const season = moment.season ?? 0
     const mode = seasons[season]
-    l.uSeason.value = season
+    const transition = moment.blend,
+      from = transition?.from ?? season,
+      mix = transition?.mix ?? 1
+    const prev = seasons[from]
+    const weight = (i: number) => Number(from === i) * (1 - mix) + Number(season === i) * mix
+    l.uTints.value.set(weight(0), weight(1), weight(2), weight(3))
+    l.uSeason.value = mix < 0.5 ? from : season
     const air = moment.air ?? noon
-    const { sun: direction, day, dusk, power, night, lamp, visibility } = solar(air, season)
+    const sky = solar(air, season)
+    if (transition) {
+      const before = solar(transition.air, from)
+      for (const field of ['day', 'dusk', 'power', 'night', 'lamp', 'visibility'] as const)
+        sky[field] = T.MathUtils.lerp(before[field], sky[field], mix)
+      sky.sun.lerp(before.sun, 1 - mix).normalize()
+    }
+    const { sun: direction, day, dusk, power, night, lamp, visibility } = sky
     l.uDay.value.set(day, dusk, visibility, lamp)
     l.uStorm.value.set(air.cover, air.fog, air.rain, air.snow)
     l.uDrip.value.set(air.wet, air.glass, air.flash, power)
@@ -271,9 +286,12 @@ export async function ride(
     l.uSun.value.copy(direction)
     scene.environmentIntensity = 0.056 + 0.944 * visibility
     ;(scene.background as T.Color).setRGB(l.uMist.value.x, l.uMist.value.y, l.uMist.value.z)
-    sun.color.set(mode.sun)
+    sun.color.set(mode.sun).lerp(new T.Color(prev.sun), 1 - mix)
     sun.color.lerp(new T.Color(0xff9761), dusk)
-    hemi.color.set(mode.air).lerp(new T.Color(0x82b6ff), 1 - day)
+    hemi.color
+      .set(mode.air)
+      .lerp(new T.Color(prev.air), 1 - mix)
+      .lerp(new T.Color(0x82b6ff), 1 - day)
     l.uTravel.value = distance
     l.uTier.value = level
     const out = !!eye?.outdoors
@@ -291,7 +309,7 @@ export async function ride(
     sun.target.position.copy(target)
     l.uTime.value = seconds
     l.uBeam.value = daylight(target, seconds, direction) * power
-    sun.intensity = mode.power * l.uBeam.value
+    sun.intensity = T.MathUtils.lerp(prev.power, mode.power, mix) * l.uBeam.value
     l.uMotion.value = blur ? velocity / kmh : 0
     const sample = (s / L) * skyLight.length
     const idx = Math.floor(sample)
@@ -319,9 +337,9 @@ export async function ride(
     if (tide || eyeWorld.distanceToSquared(dock.p) < 229 ** 2)
       coastView ??= shoreline(scene, m, l, groveKit, rain.roofs)
     coastView?.(eyeWorld, railS, level, air.hour)
-    cast(moment.route, eyeWorld, seconds, air.hour, air.rain, eye?.doors ?? 0, level, distance)
+    cast(moment.route, eyeWorld, seconds, air.hour, air.rain, eye?.doors ?? 0, level, travel)
     rain.draw(eyeWorld, car)
-    seasonGarden(eyeWorld, car, level)
+    seasonGarden(eyeWorld, car, level, season, mix)
     site.visible = eyeWorld.distanceToSquared(stop.p) < 185 ** 2
     if (site.visible) location(eyeWorld)
     lookOut.show(distance, eyeWorld)
@@ -358,5 +376,5 @@ export async function ride(
     viewPort?.(camera, eyeWorld, level, !!moment.photo, !!moment.reflectionOff, railS)
     expose(scene, camera, car, level, moment.photo)
   }
-  return { scene, camera, draw, car, changeQuality, length: L }
+  return { scene, camera, draw, car, changeQuality, prepareSeason: seasonGarden.prepare, length: L }
 }

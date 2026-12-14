@@ -118,6 +118,8 @@ export function trees(surface?: Surface, adjust = true) {
     [3.79, 2.79, 0, -0.68, 1.18],
     [-4.12, 5.2, 0, 0.836, 1.14],
     [3.95, 7.78, 0, 0.48, 1.16],
+    [-4.57, 3.37, 0, -0.74, 1.22],
+    [4.3, 5.63, 0, 2.716, 1.13],
   ]) {
     const a = sh(side, d)
     a.y = bank(a.x, a.z, 13) - 0.23
@@ -128,7 +130,10 @@ export function trees(surface?: Surface, adjust = true) {
       const inward = sh(0, d).sub(sh(side, d)).normalize()
       const pivot = new T.Quaternion().setFromUnitVectors(
         up,
-        inward.multiplyScalar(0.206).add(up).normalize(),
+        inward
+          .multiplyScalar(d < 6 ? 0.274 : 0.206)
+          .add(up)
+          .normalize(),
       )
       newTree.m
         .setPosition(0, 0, 0)

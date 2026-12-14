@@ -297,7 +297,10 @@ export function spatial(v: Visit, sample: boolean, cb: Callbacks) {
     handle = mix.querySelector<HTMLButtonElement>('.volumeHandle')!
   function volumePanel(open: boolean) {
     if (open) setRange(false)
+    mix.classList.toggle('adjusting', open)
     well.classList.toggle('extended', open)
+    handle.textContent = open ? '完成' : '音量'
+    handle.setAttribute('aria-label', open ? '收起主音量' : '调整主音量')
     handle.setAttribute('aria-expanded', String(open))
     if (open) volume.focus({ preventScroll: true })
   }

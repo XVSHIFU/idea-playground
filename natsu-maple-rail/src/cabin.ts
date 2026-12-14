@@ -3,6 +3,54 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { L, rng } from './track'
 import { canopyGLSL, type Light, type Maps } from './light'
+// Same interval in car coordinates for the metalwork, glass and every
+// fragment of a skinned actor. Neither seat nor eye drives this mask.
+const boreAt = (z: string) =>
+  `(smoothstep(525.9,530.8,uTravel-(${z}))*(1.-smoothstep(573.2,578.1,uTravel-(${z}))))`
+export function dressLight(mat: T.MeshStandardMaterial, l: Light, car: T.Group, shop: boolean) {
+  mat.envMapIntensity = shop ? 0.41 : 0.29
+  mat.customProgramCacheKey = () => (shop ? 'counter12' : 'seat12')
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, l, { coach: { value: car.matrixWorld } })
+    shader.vertexShader =
+      'uniform mat4 coach; varying vec3 passengerW,passengerP,cloth;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+      #include <project_vertex>
+      passengerW=(modelMatrix*vec4(transformed,1.)).xyz;
+      passengerP=(inverse(coach)*vec4(passengerW,1.)).xyz;
+      cloth=position;`,
+      )
+    shader.fragmentShader =
+      canopyGLSL +
+      '\nuniform float uFill,uTravel; varying vec3 passengerW,passengerP,cloth;\n' +
+      shader.fragmentShader
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <color_fragment>',
+        `
+      #include <color_fragment>
+      vec2 uv0=cloth.xy+cloth.z*vec2(.67,.34);
+      float threads=(1.-smoothstep(.00025,.0016,length(fwidth(uv0))))*(sin(4120.*uv0.x)+.65*sin(3230.*uv0.y));
+      diffuseColor.rgb*=1.+.033*threads;
+      float bore=${shop ? '0.' : boreAt('passengerP.z')};
+      float leafSpot=leafLight(passengerW);`,
+      )
+      .replace(
+        '#include <aomap_fragment>',
+        `
+      #include <aomap_fragment>
+      reflectedLight.directDiffuse*=(1.-bore)*(.044+.956*leafSpot);
+      reflectedLight.directSpecular*=(1.-bore)*leafSpot*.35;
+      vec3 clothShade=diffuseColor.rgb*(uFill*vec3(.064,.089,.094)+vec3(.04,.047,.017)*leafSpot*uBeam);
+      reflectedLight.indirectDiffuse+=clothShade;
+      reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,reflectedLight.indirectDiffuse*.145+diffuseColor.rgb*vec3(.095,.116,.128)*(.71+.23*passengerP.y),bore);
+      reflectedLight.indirectSpecular*=1.-.78*bore;
+      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.212,.17,.135)*uDay.w;`,
+      )
+  }
+}
 export const labels = [
   'forestPrint',
   'localPrint',
@@ -163,10 +211,10 @@ export async function cabin(
           '#include <aomap_fragment>',
           `
  #include <aomap_fragment>
- if(uSeason>2.5)reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.136,.079,.035);
+ reflectedLight.indirectDiffuse+=uTints.w*diffuseColor.rgb*vec3(.136,.079,.035);
  float sideBounce=pow(max(0.,(abs(lP.x)-.42)/.88),2.)*smoothstep(.03,.97,lP.y)*(1.-smoothstep(1.45,2.19,lP.y));
  reflectedLight.indirectDiffuse+=diffuseColor.rgb*sideBounce*vec3(.022,.044,.047)*uFill;
- reflectedLight.directDiffuse*=${isPile ? '1.284' : '1.04'};
+ reflectedLight.directDiffuse*=${isPile ? '1.333' : '1.04'};
  // Very soft sky and floor bounce through the windows.
  float reach=smoothstep(.12,1.03,abs(lP.x))*(1.-smoothstep(1.76,2.38,lP.y));
  float sweep=(.13+.87*dapples*uBeam)*(.41+.59*reach);
@@ -207,7 +255,7 @@ export async function cabin(
  `
      : ''
  }
- float bore=smoothstep(525.9,530.8,uTravel-lP.z)*(1.-smoothstep(573.2,578.1,uTravel-lP.z));
+ float bore=${boreAt('lP.z')};
  reflectedLight.directDiffuse*=1.-bore;
  reflectedLight.directSpecular*=1.-bore;
  reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,diffuseColor.rgb*vec3(.068,.091,.095)*(.77+.28*lP.y)+reflectedLight.indirectDiffuse*.18,bore);
@@ -367,10 +415,10 @@ export async function cabin(
  float edge=1.-smoothstep(.003,.058,min(min(pane.x,pane.y),min(1.-pane.x,1.-pane.y)));
  float dim=1.-smoothstep(.81,1.33,uFill);
  vec3 c=reflected*(1.19+.69*dim)+vec3(.021,.039,.029)+dust*.31+.026*edge;
- float tunnel=smoothstep(526.,530.,uTravel-pos.z)*(1.-smoothstep(574.,578.,uTravel-pos.z));
+ float tunnel=${boreAt('pos.z')};
  tunnel=max(tunnel,.46*uDay.w);
  c=mix(c,reflected*.64+vec3(.009,.014,.017),tunnel);
- gl_FragColor=vec4(c,clamp(.031+.124*f+.038*dim+.037*dust+.089*edge+.51*tunnel,.022,.711));
+ gl_FragColor=vec4(c,clamp(.018+.123*f+.044*dim+.031*dust+.078*edge+(.51+.075*f)*tunnel,.022,.711));
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`,

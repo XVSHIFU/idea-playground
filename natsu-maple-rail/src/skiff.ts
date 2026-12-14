@@ -86,11 +86,14 @@ function mirror(g: T.BufferGeometry) {
 const strips = [line, stem, sheerSide, rail].map((g) => [mirror(g), g])
 export function fleetAt(root: T.Group, paint: Paint) {
   const fleet: T.Group[] = []
+  const quay = new Kit(paint, root)
+  const north = new T.Vector3(0, 1, 0)
   for (let i = 0; i < 6; i++) {
     const x = -116 + (i % 3) * 8.92,
       z = i < 3 ? 111.6 : 149.4
     const L = [0.94, 0.826, 1, 0.744, 1.04, 0.918][i]
     const yaw = [-0.139, 0.19, -0.095, 0.083, -0.125, -0.088][i] + (i >= 3 ? pi : 0)
+    const lines: Array<(boat: T.Group) => void> = []
     const k = new Kit(paint, root, x, seaY, z, yaw),
       b = k.block.bind(k)
     const trim = ['vermilion', 'ink', 'copper', 'ink', 'copper', 'vermilion'][i]
@@ -98,7 +101,7 @@ export function fleetAt(root: T.Group, paint: Paint) {
     const g = V(1, 1, 1)
     k.part('slate', deck, V(), g)
     for (const s of [-1, 1]) {
-      for (let j = 0; j < 4; j++) k.part([trim, hull, 'mortar', 'ink'][j], strips[j][(s + 1) / 2], V(), g)
+      for (let j = 0; j < 4; j++) k.part(['ink', hull, 'mortar', 'ink'][j], strips[j][(s + 1) / 2], V(), g)
       const pt = (z: number, h: number) => profile(z, 0.94 * s, h)
       for (let p of [-3.38, -2.26, 1.78, 2.44, 3.12, 3.77, 4.33])
         k.beam('steel', pt(p, 0), pt(p, 0.346), 0.018)
@@ -119,8 +122,13 @@ export function fleetAt(root: T.Group, paint: Paint) {
       const end = V(s * 1.92, 1.561, i < 3 ? -6.35 : -5.29).applyAxisAngle(up, i >= 3 ? pi - yaw : -yaw)
       end.x /= L
       end.z /= L
-      k.post('ink', end.x, end.z, 1.442, 0.203, 0.082)
-      k.post('copper', end.x, end.z, 1.61, 0.042, 0.122)
+      const post = end
+        .clone()
+        .multiply(V(L, 1, L))
+        .applyAxisAngle(north, yaw)
+        .add(V(x, seaY, z))
+      quay.post('ink', post.x, post.z, seaY + 1.442, 0.203, 0.082)
+      quay.post('copper', post.x, post.z, seaY + 1.61, 0.042, 0.122)
       const rope = new T.CatmullRomCurve3([
         pt(-3.32, 0.066),
         pt(-3.615, 0.02),
@@ -129,7 +137,31 @@ export function fleetAt(root: T.Group, paint: Paint) {
           .add(V(0, -0.379, 0)),
         end,
       ])
-      k.part('dust', new T.TubeGeometry(rope, 14, 0.022, 6), V(), g)
+      const tube = new T.TubeGeometry(rope, 14, 0.022, 6)
+      const line = new T.Mesh(tube, paint('dust'))
+      k.root.add(line)
+      const p = tube.attributes.position,
+        anchor = p.clone(),
+        delta = V()
+      lines.push((boat) => {
+        // Re-express the fixed quay post in the rocking gunwale frame.
+        delta
+          .copy(post)
+          .sub(boat.position)
+          .applyQuaternion(boat.quaternion.clone().invert())
+          .divide(boat.scale)
+          .sub(end)
+        for (let n = 0; n < p.count; n++) {
+          const a = T.MathUtils.smoothstep(Math.floor(n / 7), 3, 14)
+          p.setXYZ(
+            n,
+            anchor.getX(n) + delta.x * a,
+            anchor.getY(n) + delta.y * a,
+            anchor.getZ(n) + delta.z * a,
+          )
+        }
+        p.needsUpdate = true
+      })
       k.post('steel', s * 0.805, -3.33, 0.729, 0.157, 0.048)
       for (let p of [-0.44, 1.11]) {
         k.post('white', s * 0.773, p, 0.892, 1.02, 0.047)
@@ -180,7 +212,9 @@ export function fleetAt(root: T.Group, paint: Paint) {
     }
     const boat = k.finish()
     boat.scale.set(L, 1, L)
+    boat.userData.lines = lines
     fleet.push(boat)
   }
+  quay.finish()
   return fleet
 }

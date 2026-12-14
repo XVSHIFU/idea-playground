@@ -28,6 +28,8 @@ export function draft(v: Visit) {
  <label>天气${select('forecast', weatherNames)}</label>
  <label>时间流速${select('clockRate', ['固定', '实时', '10 倍', '60 倍'])}</label>
  <label>闪电<input type="checkbox" id="bolt"></label><label>轻声雷鸣<input type="checkbox" id="soft"></label>
+ <label id="portal" hidden>出隧道时换季<input type="checkbox" id="atPortal"></label>
+ <p id="queuedSky" hidden></p><button id="cancelSky" class="flat" hidden>取消预约换季</button>
  <button class="flat" id="restoreSummer">恢复夏日</button><p>应用后生效。返回或关闭可放弃更改。</p>`
   const input = (id: string) => panel.querySelector<HTMLInputElement>('#' + id)!
   function show() {
@@ -35,6 +37,16 @@ export function draft(v: Visit) {
     input('localTime').value = String(Math.floor(a.hour * 60 + 0.00001))
     input('forecast').value = String(a.weather)
     input('season').value = String(season)
+    const active = v.canWait && season !== v.season
+    input('portal').hidden = !active
+    input('portal').style.display = active ? 'flex' : 'none'
+    if (!active) input('atPortal').checked = false
+    input('queuedSky').hidden = input('cancelSky').hidden = !v.queued
+    if (v.queued) input('queuedSky').textContent = '已预约在下一座隧道换至' + seasons[v.queued.season].label
+    input('cancelSky').onclick = () => {
+      v.clearForecast()
+      show()
+    }
     input('bolt').checked = a.lightning
     input('soft').checked = a.quietThunder
     input('timeOut').textContent = face(a.hour) + '　' + weatherNames[a.weather]
@@ -96,9 +108,11 @@ export function draft(v: Visit) {
   return {
     panel,
     apply: () => {
-      v.season = season
-      Object.assign(v.calendar, a)
+      const ok = v.setWeather(season, a, input('atPortal').checked)
+      if (!state.play && !v.queued) v.clearForecast()
       state.version++
+      if (!ok) return '换季准备未完成，沿用当前季节'
+      if (v.queued) return '已预约出洞换季，可在时令与天气中取消'
     },
   }
 }

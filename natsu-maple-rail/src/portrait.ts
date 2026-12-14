@@ -147,11 +147,23 @@ export function portrait(t: Tailor, h: Skin, shop: boolean, skin: number) {
     },
     false,
   )
+  locks(t, h, shop, scale, dark, hair)
+}
+export function locks(
+  t: Tailor,
+  h: Skin,
+  shop: boolean,
+  scale: number,
+  dark: number,
+  hair: number,
+  older = false,
+) {
   // Swept parting, sideburns and occipital contour.
   const cap = (a: number, u: number, offset = 0) => {
     const c = cos(a),
       side = sin(a)
     const line =
+      (older ? 0.016 * ss(c, 0.2, 1) : 0) +
       -0.015 +
       0.077 * ss(c, 0.08, 0.77) -
       0.047 * ss(-c, 0, 0.56) -
@@ -159,17 +171,22 @@ export function portrait(t: Tailor, h: Skin, shop: boolean, skin: number) {
       0.007 * sin(5 * a) +
       0.005 * cos(9 * a - 0.3) +
       0.007 * sin(3 * a - 0.7)
-    const y = lerp(line, 0.139, u),
+    const y = lerp(line, older ? 0.119 : shop ? 0.129 : 0.133, u),
       [w, d, z] = section(Math.min(0.12, y - (y > 0 ? 0.019 * ss(y, 0.005, 0.135) : 0)))
     const pad = (0.006 + 0.011 * sin(PI * u) + 0.002 * cos(8 * a + 4 * u) + offset) * (1 - ss(u, 0.945, 1))
-    return V(side * (scale * w + pad) + 0.011 * u * u, y, z + c * (d + pad) - 0.006 * u)
+    const close = 1 - ss(u, 0.89, 1)
+    return V(
+      side * (scale * w + pad) * close + 0.011 * u * u,
+      y,
+      z + c * (d + pad + 0.004) * close - 0.006 * u + 0.006 * ss(c, 0.25, 0.9) * close,
+    )
   }
   t.grid(24, 60, (i, j) => t.point(h, cap((j * tau) / 60, i / 23), dark, 0.86 + 0.15 * cos(j * 5 + i * 0.23)))
   for (let j = 0; j < 54; j++) {
     const a = (j * tau) / 54
     t.ribbon(
       h,
-      j % 4 ? hair : dark,
+      older && j % 7 === 0 ? 0x695f56 : j % 4 ? hair : dark,
       11,
       (u, v) => {
         const f = cos(a),
@@ -189,6 +206,18 @@ export function portrait(t: Tailor, h: Skin, shop: boolean, skin: number) {
       3,
       0.84 + 0.115 * (0.5 + 0.5 * cos(32.1 * j)),
     )
+  }
+  for (let j = 0; j < 50; j++) {
+    const a = -1.25 + (2.5 * j) / 49
+    const path = Array.from({ length: 6 }, (_, i) => {
+      const u = (5 - i) / 5
+      const p = cap(a + u * 0.28 + 0.038 * cos(j * 13.6), u * 0.46, 0.0012)
+      p.y -= (0.012 + 0.016 * (0.5 + 0.5 * cos(36 * j))) * (1 - u) ** 3
+      p.x -= 0.018 * ss(cos(a), 0.3, 0.88) * (1 - u) ** 2
+      p.z += 0.009 * ss(cos(a), 0.3, 0.88) * (1 - u) ** 2
+      return p
+    })
+    t.tube(h, j % 3 ? hair : dark, path, 0.0012 + 0.0016 * (0.5 + 0.5 * sin(j * 12.1)), 6, 4, 0.76, 1)
   }
   if (shop) {
     t.form(

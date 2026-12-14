@@ -9,7 +9,7 @@ import { toWorld, toSite } from './frame'
 const rnd = rng(1384)
 export function flagstones() {
   return Array.from({ length: 9 }, (_, i) => {
-    const g = mergeVertices(new RoundedBoxGeometry(1, 1, 1, 2, 0.092))
+    const g = mergeVertices(new RoundedBoxGeometry(1, 1, 1, 2, 0.065 + i * 0.005))
     const a = g.attributes.position
     const sx = rnd(-0.39, 0.42),
       sy = rnd(-0.41, 0.38),
@@ -20,12 +20,13 @@ export function flagstones() {
         z = a.getZ(j)
       const chip = Math.exp(-((x - sx) ** 2 + (z - 0.5) ** 2) * 192)
       const pit = Math.exp(-((z - sy) ** 2 + (x + 0.5) ** 2) * 122)
-      const wave = 0.016 * Math.sin(x * n + 0.83 * i) * Math.cos(z * n)
+      const wear = 0.033 * Math.exp(-9 * x * x) * Math.max(0, z) * Math.max(0, y + 0.52)
+      const wave = 0.014 * Math.sin(x * n + 0.83 * i) * Math.cos(z * n)
       a.setXYZ(
         j,
         x + 0.026 * pit + 0.008 * Math.sin(z * 23 + i),
-        y + wave - 0.131 * chip - 0.092 * pit,
-        z - 0.089 * chip + 0.009 * Math.cos(x * n),
+        y + wave - wear - 0.143 * chip - 0.092 * pit,
+        z - wear - 0.096 * chip + 0.009 * Math.cos(x * n),
       )
     }
     g.computeVertexNormals()
@@ -293,10 +294,21 @@ export function jinja(parent: T.Group, paint: Paint, surface: Surface) {
         j % 5 === 1 ? 'slate' : 'stone',
         stone[(j + i * 2) % 9],
         V(x + w / 2, y - 0.144 + rnd(-0.007, 0.005), -d),
-        V(w - 0.007, 0.287, tread + 0.013),
+        V(w - 0.009, 0.287, tread + 0.015 + 0.015 * Math.sin(j * 14.41 + i * 21.2)),
         undefined,
         rnd(0.64, 1.197),
       )
+      if (Math.abs(x) > 1.04) {
+        const k0 = Math.sin(31 * j + 9 * i)
+        details.beam(
+          'moss',
+          V(x + 0.01, y - 0.005, -d - 0.184),
+          V(x + 0.046, y + 0.003, -d - 0.032 + 0.09 * k0),
+          0.011 + 0.004 * k0,
+          0.78,
+          1,
+        )
+      }
       x += w
     }
     for (const s of [-1, 1]) {

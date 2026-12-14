@@ -196,7 +196,8 @@ export function restore(v: Visit, raw: string) {
   check(a.unmanned === undefined || typeof a.unmanned === 'boolean')
   j.unmanned = a.unmanned === true
   check(a.rider === undefined || typeof a.rider === 'boolean')
-  j.rider = a.rider ?? true
+  j.quiet = !j.unmanned && a.quiet
+  j.rider = !j.unmanned && !j.quiet && a.rider === true
   if (j.cabinGuest === 1 && b.p[0] > 0.5 && Math.abs(b.p[2] - benchZ) < 0.66 && !b.out) j.cabinGuest = 0
   let note = ''
   if (!['brake', 'cruise'].includes(j.phase)) {
@@ -263,6 +264,8 @@ export function restore(v: Visit, raw: string) {
   j.onMessage = current.onMessage
   j.onStep = current.onStep
   j.shake = current.shake
+  j.viewDuration = current.viewDuration
+  v.clearForecast()
   Object.assign(current, j)
   for (const key of Object.keys(v.calendar)) Reflect.set(v.calendar, key, c[key])
   Object.assign(v, {

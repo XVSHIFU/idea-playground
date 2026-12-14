@@ -16,7 +16,7 @@ function pleat(p: T.Vector3, a: number, y: number) {
   p.x += 0.004 * sin(a * 8 - y * 9)
   return 1 + f * 0.167 * k
 }
-function clothes(t: Tailor, b: Skin, shop: boolean, fabric: number, skin: number) {
+function clothes(t: Tailor, b: Skin, shop: boolean, fabric: number, skin: number, bag: Skin, older: boolean) {
   const seam = shop ? 0xbeb19e : 0x3d5062
   const width = shop ? 0.89 : 1
   t.form(
@@ -83,16 +83,47 @@ function clothes(t: Tailor, b: Skin, shop: boolean, fabric: number, skin: number
     },
   )
   if (!shop) {
+    if (older) {
+      for (const side of [-1, 1]) {
+        t.ribbon(
+          b,
+          0x9b9782,
+          22,
+          (u, v) =>
+            V(
+              side * (0.062 + 0.045 * u + 0.041 * v),
+              0.473 - 0.465 * u,
+              0.115 + 0.022 * sin(PI * u) - 0.016 * v,
+            ),
+          5,
+        )
+        t.tube(
+          b,
+          0x474e44,
+          [V(0.057 * side, 0.48, 0.066), V(0.025 * side, 0.35, 0.14), V(0.066 * side, 0.012, 0.133)],
+          0.004,
+          19,
+        )
+        t.ribbon(
+          b,
+          0x8d8e7b,
+          11,
+          (u, v) => V(side * (0.092 + 0.045 * v), 0.263 + 0.068 * u, 0.132 - 0.019 * v),
+          6,
+        )
+      }
+    }
     // Woven strap over shoulder and soft gusset bag across the lap
     const strap = new T.CatmullRomCurve3([
       V(-0.151, 0.392, -0.084),
-      V(-0.147, 0.487, -0.042),
-      V(-0.133, 0.497, 0.039),
+      V(-0.147, 0.477, -0.042),
+      V(-0.133, 0.487, 0.039),
       V(-0.111, 0.45, 0.101),
       V(-0.063, 0.397, 0.135),
       V(0.048, 0.275, 0.137),
-      V(0.155, 0.139, 0.128),
+      V(0.138, 0.224, 0.167),
     ])
+    const start = t.pos.length / 3
     t.ribbon(
       b,
       0x716452,
@@ -111,6 +142,14 @@ function clothes(t: Tailor, b: Skin, shop: boolean, fabric: number, skin: number
         18,
         4,
       )
+    const tail = t.joint('webbing', V(0, 0.148, 0.192))
+    // The top of the strap follows the clavicle, the tail follows the canvas buckle.
+    for (let i = start; i < t.pos.length / 3; i++) {
+      const end = ss(t.pos[i * 3], 0.043, 0.115)
+      t.ids[4 * i + 1] = tail.bone
+      t.weights[4 * i] = 1 - end
+      t.weights[4 * i + 1] = end
+    }
     return
   }
   const blue = 0x344e5e
@@ -170,7 +209,8 @@ function pouch(t: Tailor, b: Skin) {
       [0.049, 0.162, 0.063],
       [0.078, 0.151, 0.05],
       [0.086, 0.138, 0.039],
-      [0.09, 0, 0],
+      [0.086, 0.132, 0.031],
+      [0.085, 0.125, 0],
     ],
     30,
     0.36,
@@ -183,8 +223,8 @@ function pouch(t: Tailor, b: Skin) {
     (u, v) =>
       V(
         v * 0.147,
-        -0.015 + u * 0.109 + 0.007 * v * v,
-        0.073 - 0.018 * v * v * v * v - 0.025 * ss(u, 0.76, 1),
+        -0.015 + u * 0.103 - 0.008 * v * v,
+        0.073 - 0.018 * v * v * v * v - 0.037 * ss(u, 0.76, 1),
       ),
     18,
   )
@@ -209,7 +249,12 @@ function pouch(t: Tailor, b: Skin) {
   }
   t.tube(b, 0x7a6750, [V(-0.145, -0.008, 0.058), V(0, -0.017, 0.074), V(0.145, -0.008, 0.058)], 0.002, 10)
 }
-function limbs(t: Tailor, side: number, shop: boolean, skin: number, shirt: number) {
+export type Pattern = {
+  head: (t: Tailor, h: Skin, c: number) => void
+  palm: (t: Tailor, h: Skin, c: number, side: number) => void
+  older: boolean
+}
+function limbs(t: Tailor, side: number, shop: boolean, skin: number, shirt: number, pattern?: Pattern) {
   const thigh = t.joint('thigh' + side, V(0.092 * side)),
     leg = t.joint('shin' + side, V(0.092 * side, -0.436))
   const foot = t.joint('shoe' + side, V(0.092 * side, -0.857))
@@ -271,6 +316,7 @@ function limbs(t: Tailor, side: number, shop: boolean, skin: number, shirt: numb
     21,
     0.74,
   )
+  t.soles.push(Array.from({ length: 22 }, (_, i) => t.pos.length / 3 + 22 + i))
   t.form(
     foot,
     sole,
@@ -316,6 +362,22 @@ function limbs(t: Tailor, side: number, shop: boolean, skin: number, shirt: numb
     0.96,
     pleat,
   )
+  // Sleeve turnback and a raised top-stitched hem.
+  t.form(
+    upper,
+    shirt,
+    [
+      [-0.169, 0.078, 0.082],
+      [-0.172, 0.078, 0.082, 0, 0, 0.64],
+      [-0.176, 0.078, 0.083],
+      [-0.185, 0.077, 0.081],
+      [-0.186, 0.071, 0.074, 0, 0, 0.47],
+    ],
+    24,
+    0.96,
+    pleat,
+  )
+  const first = t.pos.length / 3
   t.form(
     upper,
     skin,
@@ -329,10 +391,11 @@ function limbs(t: Tailor, side: number, shop: boolean, skin: number, shirt: numb
       [-0.34, 0.046, 0.048],
       [-0.391, 0.042, 0.043],
       [-0.474, 0.031, 0.031],
-      [-0.51, 0.032, 0.027],
-      [-0.527, 0.03, 0.026],
-      [-0.538, 0.026, 0.023],
-      [-0.55, 0.002, 0.002],
+      [-0.497, 0.033, 0.031],
+      [-0.511, 0.031, 0.029],
+      [-0.527, 0.031, 0.026],
+      [-0.536, 0.026, 0.022],
+      [-0.547, 0.006, 0.005],
     ],
     21,
     1,
@@ -344,6 +407,61 @@ function limbs(t: Tailor, side: number, shop: boolean, skin: number, shirt: numb
     arm,
     -0.279,
   )
+  for (let i = first; i < t.pos.length / 3; i++) {
+    const j = i * 4,
+      along = ss(hand.base.y - t.pos[i * 3 + 1], -0.031, 0.004)
+    if (along > 0) {
+      t.ids[j] = arm.bone
+      t.ids[j + 1] = hand.bone
+      t.weights[j] = 1 - along
+      t.weights[j + 1] = along
+    }
+  }
+  if (pattern) {
+    // Soft tissue bridges the two oriented cuffs when the hand flexes.
+    t.form(
+      hand,
+      skin,
+      [
+        [0.024, 0.006, 0.006],
+        [0.019, 0.021, 0.019],
+        [0.01, 0.028, 0.025],
+        [0.001, 0.029, 0.025],
+        [-0.01, 0.028, 0.024],
+        [-0.019, 0.023, 0.019],
+        [-0.024, 0.009, 0.006],
+      ],
+      18,
+    )
+  }
+  if (pattern && side > 0 && !shop) {
+    t.form(
+      hand,
+      0x40372e,
+      [
+        [0.013, 0.023, 0.019],
+        [0.012, 0.036, 0.031],
+        [-0.006, 0.035, 0.032],
+        [-0.008, 0.025, 0.02],
+      ],
+      18,
+    )
+    t.form(
+      hand,
+      0x927d5e,
+      [
+        [0.002, 0.013, 0.006, 0.031],
+        [0.016, 0.013, 0.006, 0.031],
+        [0.019, 0.009, 0.004, 0.032],
+      ],
+      14,
+      0.7,
+    )
+  }
+  if (pattern) {
+    pattern.palm(t, hand, skin, side)
+    return { thigh, leg, foot, upper, arm, hand }
+  }
   t.form(
     hand,
     skin,
@@ -390,10 +508,11 @@ function limbs(t: Tailor, side: number, shop: boolean, skin: number, shirt: numb
   return { thigh, leg, foot, upper, arm, hand }
 }
 
-export function traveller(parent: T.Object3D, shop = false) {
+export function cutSuit(shop = false, pattern?: Pattern) {
+  const older = !!pattern?.older
   const t = new Tailor(),
-    skin = shop ? 0xe7b493 : 0xd3a082,
-    shirt = shop ? 0xeae4d6 : 0x586d80
+    skin = shop ? 0xe4b49a : older ? 0xbf9074 : 0xd7a486,
+    shirt = shop ? 0xeae4d6 : older ? 0x868574 : 0x627689
   const seat = t.joint('pelvis'),
     body = t.joint('spine'),
     head = t.joint('head', V(0, 0.654, 0.026)),
@@ -404,14 +523,72 @@ export function traveller(parent: T.Object3D, shop = false) {
     [-0.005, 0.181, 0.107],
     [0.074, 0.165, 0.101],
   ])
-  clothes(t, body, shop, shirt, skin)
+  clothes(t, body, shop, shirt, skin, bag, older)
   if (!shop) pouch(t, bag)
-  portrait(t, head, shop, skin)
-  const arms = [limbs(t, -1, shop, skin, shirt), limbs(t, 1, shop, skin, shirt)]
+  if (pattern) pattern.head(t, head, skin)
+  else portrait(t, head, shop, skin)
+  if (older) {
+    t.tube(
+      bag,
+      0x364657,
+      [V(-0.178, -0.048, 0.066), V(0, -0.046, 0.084), V(0.174, -0.049, 0.066)],
+      0.023,
+      20,
+      10,
+    )
+    t.tube(
+      bag,
+      0x352e27,
+      [V(-0.197, -0.05, 0.061), V(-0.186, -0.05, 0.064), V(-0.146, -0.048, 0.074)],
+      0.016,
+      6,
+      9,
+    )
+    for (const s of [-1, 1])
+      t.tube(
+        bag,
+        0x7d827c,
+        [V(0.119 * s, -0.017, 0.078), V(0.119 * s, -0.047, 0.104), V(0.119 * s, -0.071, 0.075)],
+        0.004,
+      )
+  }
+  for (const side of [-1, 1]) limbs(t, side, shop, skin, shirt, pattern)
   const model = t.mesh()
+  model.userData.soles = t.soles
+  model.userData.far = t.far
+  model.userData.dressed = !!pattern
+  model.userData.older = older
+  return model
+}
+export type Actor = ReturnType<typeof cutSuit>
+export function traveller(parent: T.Object3D, shop = false, prepared?: Actor) {
+  const model = prepared ?? cutSuit(shop)
   const full = model.geometry,
-    far = model.userData.coarse as T.BufferGeometry
-  delete model.userData.coarse
+    far = new T.BufferGeometry()
+  far.attributes = full.attributes
+  far.setIndex(model.userData.far)
+  delete model.userData.far
+  const joint = (name: string) => {
+    const bone = model.skeleton.bones.findIndex((b) => b.name === name)
+    return { bone, base: V().setFromMatrixPosition(model.skeleton.boneInverses[bone].clone().invert()) }
+  }
+  const head = joint('head'),
+    body = joint('spine'),
+    bag = joint('canvas'),
+    tail = shop ? null : joint('webbing')
+  const arms = [-1, 1].map((s) => ({
+    thigh: joint('thigh' + s),
+    leg: joint('shin' + s),
+    foot: joint('shoe' + s),
+    upper: joint('sleeve' + s),
+    arm: joint('arm' + s),
+    hand: joint('hand' + s),
+  }))
+  const lid = model.skeleton.getBoneByName('lids'),
+    pupil = model.skeleton.getBoneByName('pupil')
+  model.castShadow = model.receiveShadow = true
+  model.frustumCulled = false
+  model.material.shadowSide = T.FrontSide
   function detailAt(distance: number) {
     if (distance > 3.91) model.geometry = far
     else if (distance < 3.5) model.geometry = full
@@ -426,15 +603,19 @@ export function traveller(parent: T.Object3D, shop = false) {
     joint.scale.y = vec.length() / l
     joint.quaternion.setFromUnitVectors(down, vec.normalize())
   }
-  function pose(s: Stance, clock: number) {
+  function pose(s: Stance, clock: number, metres = 0) {
     const { sit, hip, a, feet, swing } = s
     model.position.copy(hip)
     model.rotation.y = a
     const lean = sin(sit * PI),
-      breath = sin(clock * 1.8)
+      breath = sin(clock * 1.36 + 0.36 * sin(clock * 0.73)),
+      rest = s.settle,
+      look = ss(metres, 648, 682) * (1 - ss(metres, 739, 770)) * sit,
+      shift = ss(metres, 438, 447) * (1 - ss(metres, 454, 470)) * sit,
+      lower = shop ? ss(clock % 31, 17, 18) * (1 - ss(clock % 31, 21, 22)) : 0
     const trunk = bone(body)
     trunk.rotation.set(
-      0.024 + 0.045 * sit + 0.31 * lean + 0.004 * breath,
+      0.024 + 0.045 * sit + 0.31 * lean + 0.004 * breath + 0.03 * shift + 0.06 * lower + 0.033 * (sit - rest),
       shop ? 0.025 : -0.07 * sit + 0.042 * swing,
       0.02 * sit,
       'YXZ',
@@ -442,22 +623,45 @@ export function traveller(parent: T.Object3D, shop = false) {
     const h = bone(head)
     h.position.copy(head.base).applyQuaternion(trunk.quaternion)
     h.rotation.set(
-      0.07 + 0.17 * lean - 0.043 * sit + 0.008 * breath,
-      shop ? 0.037 + 0.023 * sin(clock * 0.49) : -0.33 * sit - 0.036,
+      0.07 + 0.17 * lean - 0.024 * sit - 0.058 * look + 0.25 * lower + 0.068 * shift + 0.008 * breath,
+      shop ? 0.037 + 0.023 * sin(clock * 0.49) : -0.33 * sit - 0.036 - 0.24 * look,
       0.016 - 0.049 * sit,
       'YXZ',
     )
+    const cycle = clock % 38.7
+    const shut = [1.2, 5.72, 12.5, 15.02, 20.34, 27.91, 34.74].reduce(
+      (max, t) => Math.max(max, bell((cycle - t) / 0.071)),
+      0,
+    )
+    const gaze = 0.0016 * sin(clock * 0.79 + 0.55 * sin(clock * 0.27)) - 0.001 * look
+    for (const b of [lid, pupil])
+      if (b) {
+        b.position
+          .copy(h.position)
+          .add(
+            (b === lid
+              ? V(0, -0.006 * shut, 0.00045 * shut)
+              : V(gaze, -0.0008 - 0.001 * lower, 0)
+            ).applyQuaternion(h.quaternion),
+          )
+        b.quaternion.copy(h.quaternion)
+      }
     bone(bag).position.set(
       0.034 * (1 - sit),
-      0.15 + 0.032 * sit + 0.077 * lean,
-      0.192 + 0.036 * sit + 0.071 * lean,
+      0.15 + 0.025 * sit + 0.077 * lean + 0.058 * (sit - rest),
+      0.192 + 0.067 * sit + 0.071 * lean,
     )
     bone(bag).rotation.set(0.02 + 0.074 * sit, -0.076 * sit, -0.024 * swing - 0.044 * sit)
+    const canvas = bone(bag)
+    canvas.scale.set(1 + 0.03 * rest, 1 - 0.094 * rest, 1 + 0.046 * rest)
+    if (tail) bone(tail).position.copy(canvas.position)
+    if (tail) bone(tail).quaternion.copy(canvas.quaternion)
     for (let i = 0; i < 2; i++) {
       const side = i * 2 - 1,
         { thigh, leg, foot, upper, arm, hand } = arms[i]
       const ankle = feet[i].sole.clone().sub(hip).applyAxisAngle(up, -a).add(V(0, 0.079))
-      const knee = hinge(thigh.base, ankle, V(side * 0.073, 0, 1), 0.436, 0.421)
+      const inseam = model.userData.older ? 0.982 : 1
+      const knee = hinge(thigh.base, ankle, V(side * 0.073, 0, 1), 0.436 * inseam, 0.421 * inseam)
       aim(thigh, thigh.base, knee, 0.436)
       aim(leg, knee, ankle, 0.421)
       bone(foot).position.copy(ankle)
@@ -471,7 +675,34 @@ export function traveller(parent: T.Object3D, shop = false) {
           )
       wrist.z += 0.067 * lean
       wrist.y += 0.061 * lean
-      const elbow = hinge(shoulder, wrist, V(side * 0.27, -0.91, -1 + 0.55 * sit), 0.279, 0.248)
+      // Local -Y runs down the fingers, local -Z through the palm. Lock the
+      // padded knuckle row, not the wrist, to the top and the side of the bag.
+      const onTop = side < 0
+      const fingers = onTop ? V(0.74, -0.415, 0.55) : V(-0.225, -0.75, 0.56)
+      const outward = onTop ? V(0, 1, 0.18) : V(0.87, 0.12, 0.58)
+      const yy = fingers.normalize().negate(),
+        xx = yy.clone().cross(outward).normalize(),
+        zz = xx.clone().cross(yy)
+      const target = canvas.quaternion
+        .clone()
+        .multiply(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(xx, yy, zz)))
+      const anchor = (onTop ? V(-0.082, 0.091, 0.02) : V(0.163, 0.042, 0.033))
+        .multiply(canvas.scale)
+        .applyQuaternion(canvas.quaternion)
+        .add(canvas.position)
+      const grip = V(0, -0.064, -0.019)
+      if (!shop) wrist.lerp(anchor.clone().sub(grip.clone().applyQuaternion(target)), sit)
+      else {
+        wrist.y += 0.043 * lower
+        wrist.z += 0.068 * lower
+      }
+      const elbow = hinge(
+        shoulder,
+        wrist,
+        V(side * (0.27 + 0.37 * sit), -0.91 + 0.43 * sit, -1 + 0.26 * sit),
+        0.279,
+        0.248,
+      )
       aim(upper, shoulder, elbow, 0.279)
       aim(arm, elbow, wrist, 0.248)
       const tip = shop
@@ -480,12 +711,20 @@ export function traveller(parent: T.Object3D, shop = false) {
       const palm = bone(hand)
       palm.position.copy(wrist)
       palm.quaternion.setFromUnitVectors(down, tip.normalize())
-      palm.rotateY(-side * (shop ? 2.65 : 1.5 + 1.76 * sit))
+      palm.rotateY(-side * (shop ? 2.65 : 1.5))
+      if (!shop) palm.quaternion.slerp(target, sit)
     }
   }
   const standing = platformStride(0)
   return {
     model,
+    dispose() {
+      parent.remove(model)
+      full.dispose()
+      far.dispose()
+      model.material.dispose()
+      model.skeleton.dispose()
+    },
     pose,
     detailAt,
     serve(x: number, y: number, z: number, time: number) {

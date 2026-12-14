@@ -11,6 +11,7 @@ export const signed = (n: number, k: number) => Math.sign(n) * pow(abs(n), k)
 export type Skin = { bone: number; base: Point }
 type Ring = [number, number, number, number?, number?, number?] // y, radii, forward offset, width offset, value
 export class Tailor {
+  soles: number[][] = []
   pos: number[] = []
   color: number[] = []
   index: number[] = []
@@ -141,10 +142,6 @@ export class Tailor {
     })
     m.shadowSide = T.FrontSide
     const mesh = new T.SkinnedMesh(g, m)
-    const coarse = new T.BufferGeometry()
-    coarse.attributes = g.attributes
-    coarse.setIndex(this.far)
-    mesh.userData.coarse = coarse
     mesh.add(...this.bones)
     mesh.bind(new T.Skeleton(this.bones))
     mesh.frustumCulled = false

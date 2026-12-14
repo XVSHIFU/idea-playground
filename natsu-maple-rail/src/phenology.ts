@@ -193,29 +193,33 @@ function snowfall(group: T.Group, l: Light, season: number) {
 }
 import { outer, bankY } from './lakeside'
 export function year(scene: T.Scene, l: Light, surface: Surface) {
-  let last = -1,
-    sky = new T.Group(),
-    transform = new T.Matrix4()
-  const trees: T.Group[] = []
-  let petal: T.Texture | undefined
-  function renew(season: number) {
-    last = season
-    scene.remove(sky)
-    const pool = new Set<T.Material | T.BufferGeometry>()
-    sky.traverse((o) => {
-      if (o instanceof T.Mesh) {
-        pool.add(o.geometry)
-        pool.add(o.material)
-        if (o instanceof T.InstancedMesh) o.dispose()
-      }
-    })
-    pool.forEach((o) => o.dispose())
-    petal?.dispose()
-    petal = undefined
-    sky = new T.Group()
-    scene.add(sky)
-    trees.length = 0
-    transform = season === 3 ? new T.Matrix4() : snowfall(sky, l, season)
+  // Prepare only replacement species, in a detached group. A forest, a light
+  // atlas and a shadow pass remain shared by every time of year.
+  function nursery(season: number) {
+    const trees: T.Group[] = [],
+      sky = new T.Group()
+    let petal: T.Texture | undefined
+    const transform = season === 3 ? new T.Matrix4() : snowfall(sky, l, season)
+    const bundle = {
+      season,
+      trees,
+      sky,
+      transform,
+      dispose() {
+        scene.remove(sky)
+        const pool = new Set<T.Material | T.BufferGeometry>()
+        sky.traverse((o) => {
+          if (o instanceof T.Mesh) {
+            pool.add(o.geometry)
+            pool.add(o.material)
+            if (o instanceof T.InstancedMesh) o.dispose()
+          }
+        })
+        pool.forEach((o) => o.dispose())
+        petal?.dispose()
+        petal = undefined
+      },
+    }
     const r = rng(79212)
     if (season === 1 || season === 2) {
       const spring = season === 1
@@ -264,7 +268,7 @@ export function year(scene: T.Scene, l: Light, surface: Surface) {
       local(sh(7.4, run + 1.79), 1.16)
       local(sh(-7.62, run + 6), 1.14)
     }
-    if (season === 0) return
+    if (season === 0) return bundle
     // Scatter where wind deposits material, along the sides of the paving.
     const snow = season === 3,
       pet = season === 1
@@ -324,12 +328,47 @@ export function year(scene: T.Scene, l: Light, surface: Surface) {
     layer.computeBoundingSphere()
     sky.add(layer)
     layer.userData.litter = true
+    return bundle
   }
-  return (p: T.Vector3, car: T.Group, mode: number) => {
-    if (last !== l.uSeason.value) renew(l.uSeason.value)
-    transform.copy(car.matrixWorld).invert()
-    for (let tree of trees)
-      tree.visible = p.distanceToSquared(tree.position) < [41 ** 2, 62 ** 2, 82 ** 2][mode]
-    for (let mesh of sky.children) if (mesh.userData.litter) mesh.visible = p.x < 151 && p.z < 15
+  let current: ReturnType<typeof nursery> | undefined
+  let waiting: typeof current
+  function prepare(next: number) {
+    if (waiting?.season === next) return
+    waiting?.dispose()
+    waiting = next < 0 || current?.season === next ? undefined : nursery(next)
   }
+  function update(p: T.Vector3, car: T.Group, mode: number, next: number, mix: number) {
+    if (!current) {
+      current = nursery(l.uSeason.value)
+      scene.add(current.sky)
+    }
+    if (current.season !== next) {
+      prepare(next)
+      if (waiting && !waiting.sky.parent) scene.add(waiting.sky)
+    } else if (waiting?.sky.parent) {
+      prepare(-1)
+    }
+    if (waiting && mix >= 1 && waiting.season === next) {
+      current.dispose()
+      current = waiting
+      waiting = undefined
+    }
+    const distance = [41 ** 2, 62 ** 2, 82 ** 2][mode]
+    for (const pack of [current, waiting]) {
+      if (!pack?.sky.parent) continue
+      pack.transform.copy(car.matrixWorld).invert()
+      const entering = pack === waiting
+      for (const tree of pack.trees) {
+        const x = tree.position
+        const edge = 0.13 + 0.74 * (0.5 + 0.5 * Math.sin(x.x * 0.47 + x.z * 0.13))
+        tree.visible =
+          x.distanceToSquared(p) < distance &&
+          ((pack.season === next && mix === 1) || entering === mix > edge)
+      }
+      for (const mesh of pack.sky.children)
+        if (!(mesh instanceof T.Group))
+          mesh.visible = pack.season === l.uSeason.value && (!mesh.userData.litter || (p.x < 151 && p.z < 15))
+    }
+  }
+  return Object.assign(update, { prepare })
 }

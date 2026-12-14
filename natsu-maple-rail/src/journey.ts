@@ -69,6 +69,15 @@ export class Journey {
     this.empty = active
     if (active) this.cabinGuest = 0
   }
+  viewDuration = 0.95
+  get company() {
+    return this.unmanned ? 'unmanned' : this.quiet ? 'quiet' : this.rider ? 'rider' : 'solo'
+  }
+  set company(mode: string) {
+    this.unmanned = mode === 'unmanned'
+    this.quiet = mode === 'quiet'
+    this.rider = mode === 'rider'
+  }
   hour = 15
   cabinGuest = 0
   // A rider takes the front door only after it clears, and leaves at the junction.
@@ -296,7 +305,7 @@ export class Journey {
         ? { ...views[n], p: V(0.057, 1.51, 5.38), yaw: Math.PI }
         : views[n]
     this.view = n
-    this.shift(v.p.clone(), true, 0.95, v.focal, true)
+    this.shift(v.p.clone(), true, this.viewDuration, v.focal, true)
     this.anim!.gaze = [this.eye.yaw, this.eye.pitch]
     this.targetYaw = v.yaw
     this.targetPitch = v.pitch

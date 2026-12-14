@@ -1592,3 +1592,16 @@
   #tripMix .volumeWell.extended{animation:liftVolume .17s ease-out}
   @keyframes liftVolume{from{opacity:.1;transform:translateY(6px)}}
 }
+
+#company{border:0;padding:0;margin:1.2em 0;color:inherit}
+#company legend{padding:0;font-weight:600;letter-spacing:.08em}
+#menu #company label{justify-content:flex-start;cursor:pointer;min-height:50px}
+#menu #company label small{margin-left:auto;opacity:.78;letter-spacing:.015em}
+#company label input{flex:none;width:18px;margin:0 .18em 0 0;accent-color:var(--fg)}
+#companyNote,.forecast #queuedSky{font-size:.86rem;line-height:1.7;opacity:.92}
+@media(max-width:700px),(pointer:coarse){
+  #menu #tripMix.adjusting :is(.mPlay,.mSpeed,.mSound){display:none}
+  #menu #tripMix.adjusting .volumeWell.extended{display:flex;position:static;min-width:0;border:0;
+    background:none;box-shadow:none;animation:none;flex:1;padding:0 6px;order:-1}
+  #menu #tripMix.adjusting .mRange{width:100%;max-width:100%;min-width:0}
+}

@@ -21,7 +21,7 @@ export function julySky(l: Light) {
     fragmentShader: `
  varying vec3 vRay;
  uniform sampler2D uNyudo;
- uniform float uTime,uTier,uSeason;
+ uniform float uTime,uTier,uSeason;uniform vec4 uTints;
  uniform vec3 uSun;
  ${deckGLSL}
 ${aerial}
@@ -80,9 +80,9 @@ ${aerial}
      float strip=texture2D(uStrata,drift+vec2(.18,5.)*h).b;
      sky=mix(sky,vec3(.807,.933,1.013),.46*smoothstep(.395,.776,strip)*(1.-smoothstep(.028,.149,h)));
    }
-   if(uSeason==1.)sky=mix(sky,vec3(.831,.903,1.04),.134);
-   if(uSeason==2.)sky+=vec3(.132,.051,.003)*exp(-4.7*h);
-   if(uSeason==3.)sky=mix(sky,vec3(.537,.632,.762),.523);
+   sky=mix(sky,vec3(.831,.903,1.04),.134*uTints.y);
+   sky+=uTints.z*vec3(.132,.051,.003)*exp(-4.7*h);
+   sky=mix(sky,vec3(.537,.632,.762),.523*uTints.w);
    float haze=exp(-4.83*h);
    float bank=texture2D(uStrata,dir.xz/(.24+h)*.305+vec2(.001,-.00039)*uTime).g;
    vec3 overcast=vec3(.264,.322,.397)*(.62+haze+bank*.46)+sky*.126;

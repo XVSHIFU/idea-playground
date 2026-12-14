@@ -1,4 +1,4 @@
-# 驶向夏天的列车 · 11.1 车窗之间
+# 驶向夏天的列车 · 12.0 光影与人间
 
 [GitHub Pages 乘车入口](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/) · [旅行指南](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html) · [回到小创意游乐场](https://xvshifu.github.io/idea-playground/)
 
@@ -12,16 +12,19 @@
 
 ## 试乘
 
-[从青枫林出发](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/) · [同乘去水鏡](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?mode=lake&guest=1) · [在青楓口看乘客上车](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?guest=1) · [换季与上下车短片、三版同机位对照](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html#passage)
+[从空座到空座](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?guest=1) · [在青楓口直接同行](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?mode=lake&guest=1) · [后排三版对照与有声节选](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html#passage)
 
-车内按 1 至 4 换机位，途中可以自行转头。在「乘车手记 → 时令与天气」调整季节、时刻或天气后点「应用」。读档与换季会等新画面就绪再让旧景淡出。正常行驶、步行与跨门槛仍在同一片空间中进行。
+- 默认独自乘车。想看乘客上车，从原起点选「有人同行」，留出前门和前排座位。青楓口有人上车，到水鏡下车。自动运行时约第 41 秒和 152 秒开门。改变车速、占座和挡门都会影响实际过程。
+- 「静谧旅行」只保留营业店员。「无人世界」在营业时段可以自助取用。同行方式在手记设置中四选一。旧进度依次优先恢复无人、静谧、同行和独自。
+- 单击锁定视角，Esc 解锁，再按打开菜单。H 或眼睛图标进入纯观景。按 1 到 4 切换机位，默认自然过渡 0.95 秒，转头会接管。E 起身和交互，WASD 行走，P 摄影。
+- 「时令与天气」可以直接应用。在青楓線车内、前方还有隧道时，也可勾选「出隧道时换季」，在同一面板取消。行驶中位置和窗外视差继续更新。
+- 无 WebGL 2 的浏览器可在试映页观看 12.0 乘客和过道短片。旧的兼容影片只演示录制的路段，不能走动、切换天气或恢复三维存档。
 
-新旅程默认把前排留空。展开手记，点右上的设置，在「操作与辅助」中选择「随车乘客」，下一次有乘客的停站才会有人上车。若已打开「安静旅行」或「无人观景」，先关闭这些模式。「安静旅行」保留店员。「无人观景」可以在营业时间到柜台自助取用。乘车手记首页底部的收起键只关面板，暂停、播放和发车另有按钮。在潮風線去程可点「汐見散步指南」，返程首页直接显示换乘。
+[新增人物与许可](ASSETS-12.md) · [同条件性能表](PERFORMANCE.md) · [验收和限制](ACCEPTANCE.md) · [11.1 恢复点](https://github.com/XVSHIFU/idea-playground/tree/e009ffd2697acfaa46638490bd282a338b88f119/natsu-maple-rail)
 
-运行实时三维需要 WebGL 2。兼容观景影片已包含在 public/film 中。青楓口至水鏡及阵雨两段影片在迁移时压缩了视频码率，保留原分辨率、时长、帧率和音轨。实时三维仍使用原版模型、纹理和天气系统。
+测试页使用独立的内存行程。打开[固定分辨率测试](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?measure=1)或[自适应测试](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?measure=auto)，结束后点「导出 JSON」。软件渲染时全程可能需要几分钟。普通游玩保留动态分辨率。
 
-本次的乘客、店员、服装、骨骼、步态和船体由项目代码直接生成，随源码提供。没有新引入第三方人体、服饰、动作包或音频。其余素材的出处与许可沿用原清单。11.0 源码快照保留在迁移前的项目版本库中。下方为历次说明。
-
+以下为历次记录。
 
 # 驶向夏天的列车 · 11.0 乘车手记
 

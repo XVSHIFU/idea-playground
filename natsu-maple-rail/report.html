@@ -286,7 +286,7 @@
     <header>
       <strong>驶向夏天的列车</strong>
       <nav>
-        <a href="#passage">11.1 试映</a><a href="#map">乘车与换乘</a><a href="#hours">沿途摄影</a><a href="#film">试乘影片</a
+        <a href="#passage">12.0 试映</a><a href="#map">乘车与换乘</a><a href="#hours">沿途摄影</a><a href="#film">试乘影片</a
         ><a href="#record">源码与记录</a>
       </nav>
     </header>
@@ -294,7 +294,7 @@
       <div class="hero">
         <img src="./public/album/sea16.webp" alt="暮色中通向大海的汐見商店街" />
         <div class="intro">
-          <small>青楓線　／　潮風線　　　旅の手帖　11.1</small>
+          <small>青楓線　／　潮風線　　　旅の手帖　12.0</small>
           <h1>直到海边</h1>
           <p>
             沿着青楓线穿过林荫和石砌隧道，在水鏡駅换乘。左窗的山坡渐渐退开，过了最后一片屋顶，海就在眼前。
@@ -309,32 +309,35 @@
         >。
       </p>
       <section id="passage">
-        <small>11.1　／　車窓の光</small>
-        <h2>窗外换了季节。</h2>
-        <p>在手记里打开「时令」，选好天气再点「应用」。按 1 至 4 可以从座位转到过道、车头或侧窗。想有人同行，可在出发前打开「随车乘客」。</p>
-        <div class="pair">
-          <figure>
-            <video controls playsinline preload="none" poster="./public/album/sea0.webp" src="./public/film/11.1-motion.mp4"></video>
-            <figcaption>换机位与换季 · 13 秒，24 帧/秒。使用游戏镜头轨迹和同一条叠化曲线，离线合成。</figcaption>
-          </figure>
-          <figure>
-            <video controls playsinline preload="none" poster="./public/print/comparison-final0.webp" src="./public/film/boarding.mp4"></video>
-            <figcaption>青楓口上车，水鏡下车 · 两站各一段原速连续镜头，中间省去车程。约 15 秒，15 帧/秒。</figcaption>
-          </figure>
-        </div>
-        <p class="foot">两段均由本项目的三维场景离线渲染，网页以 768 × 432 静音播放。实时三维版需要 WebGL 2。</p>
-        <nav class="tools"><a href="./?mode=lake&amp;guest=1">同乘去水鏡　→</a><a href="./?mode=coast&amp;guide=1">打开汐見指南　→</a></nav>
+        <small>12.0　／　光と人</small>
+        <h2>光影与人间</h2>
+        <p>午后三点，靠窗的蓝座椅上落着一片树影。青楓口上来一位带着帆布包的乘客，经过隧道，他朝山谷望了一眼。到水鏡，座位又空了。</p>
+        <nav class="tools"><a href="./?guest=1">从青枫林出发　→</a><a href="./?mode=lake&amp;guest=1">直接同乘去水鏡　→</a><a href="./">独自乘车</a></nav>
         <div class="studySelect" role="group" aria-label="同一车厢的乘客对比">
-          <button aria-pressed="false">空车厢</button><button aria-pressed="false">11.0 乘客</button><button aria-pressed="true">11.1 乘客</button>
+          <button aria-pressed="false">空车厢</button><button aria-pressed="false">11.1 乘客</button><button aria-pressed="true">12.0 乘客</button>
         </div>
         <figure>
           <div class="carStudy">
-            <img loading="lazy" src="./public/print/comparison-emptyhd0.webp" alt="11.0 蓝座椅空车厢" aria-hidden="true"/>
-            <img loading="lazy" src="./public/print/comparison-oldhd0.webp" alt="11.0 车厢中后段，戴帽乘客" aria-hidden="true"/>
-            <img loading="lazy" src="./public/print/comparison-final0.webp" alt="11.1 车厢前部，抱着帆布包看向窗外的乘客" aria-hidden="false"/>
+            <img loading="lazy" src="./public/print/twelve-solo.webp" alt="12.0 蓝座椅空车厢" aria-hidden="true"/>
+            <img loading="lazy" src="./public/print/twelve-previous.webp" alt="11.1 旅客坐在右侧前排" aria-hidden="true"/>
+            <img loading="lazy" src="./public/print/twelve-today.webp" alt="12.0 同一个位置的旅客，双手搭在帆布包上" aria-hidden="false"/>
           </div>
-          <figcaption>青楓線 398.909 米　／　盛夏 15:00　／　车厢后部 25 mm　／　同一机位和环境时刻</figcaption>
+          <figcaption>青楓線 398.909 米　／　盛夏 15:00　／　车厢后部 25 mm　／　同一时刻，高画质离线出图</figcaption>
         </figure>
+        <div class="pair">
+          <figure>
+            <video controls playsinline preload="none" poster="./public/print/twelve-today.webp" src="./public/film/guest12.mp4"></video>
+            <figcaption>青楓口、隧道、水鏡　／　24 秒。三段原速节选，带车内原声。</figcaption>
+          </figure>
+          <figure>
+            <video controls playsinline preload="none" poster="./public/print/twelve-portrait.webp" src="./public/film/aisle12.mp4"></video>
+            <figcaption>沿过道走近　／　连续 8 秒，静音。<a href="./public/print/twelve-satchel.webp">查看手部近景</a></figcaption>
+          </figure>
+        </div>
+        <p class="foot">两段影片取自项目实际三维回放，离线绘制，12 帧/秒。自由行走和摄影需要 WebGL 2。</p>
+        <p>默认独自乘车。在「乘车手记 → 设置 → 沿途的人」切换到有人同行。前门畅通、座位空着时，旅客会在青楓口上车。按 E 起身，走近后可以按 P 摄影。按 H 暂时收起界面。</p>
+        <p>在「时令与天气」里换季。青楓線进入隧道前还可预约在出洞时换季，回到同一页即可取消。</p>
+        <nav class="tools"><a href="./?mode=coast&amp;guide=1">汐見散步指南</a><a href="./?measure=1">本机测试 · 固定分辨率</a><a href="./?measure=auto">测试自动分辨率</a></nav>
       </section>
       <section id="map">
         <small>01　／　のりかえ</small>
@@ -452,7 +455,7 @@
         <small>06　／　记录</small>
         <h2>源码与运行记录</h2>
         <nav class="tools">
-          <a href="./?mode=lake&amp;guide=1">11.1 乘车手记</a><a href="./?mode=paper">10.1 手记试样</a><a href="https://github.com/XVSHIFU/idea-playground/tree/main/natsu-maple-rail">11.1 源码</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/10.0.zip">恢复 10.0</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/7.0.zip">恢复 7.0</a
+          <a href="./?mode=lake&amp;guide=1">12.0 乘车手记</a><a href="./?mode=paper">10.1 手记试样</a><a href="https://github.com/XVSHIFU/idea-playground/tree/main/natsu-maple-rail">11.1 源码</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/10.0.zip">恢复 10.0</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/7.0.zip">恢复 7.0</a
           ><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/5.0.zip">恢复 5.0</a>
         </nav>
         <p>

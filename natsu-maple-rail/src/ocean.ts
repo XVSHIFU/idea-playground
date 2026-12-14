@@ -33,20 +33,20 @@ export function ocean(parent: T.Group, l: Light) {
     uniforms: l,
     side: T.DoubleSide,
     vertexShader: `uniform float uTime;
- varying vec3 wp;varying vec2 beach;varying float bay;
+ varying vec3 wp,port;varying vec2 beach;varying float bay;
  void main(){
  beach=uv;
  bay=smoothstep(91.,105.,uv.y)*(1.-smoothstep(154.,163.,uv.y))*smoothstep(-129.,-121.,position.x);
  vec3 p=position;float t=uTime;
  float roller=sin(.41*p.x+.12*p.z-1.32*t)+.54*sin(.265*p.x-.116*p.z-.89*t);
  p.y+=roller*(1.-bay*.91)*.19*(1.-smoothstep(-22.,-4.,uv.x))*(1.-smoothstep(-54.,-31.,-abs(uv.x))*.54);
- wp=(modelMatrix*vec4(p,1.)).xyz;
+ port=p;wp=(modelMatrix*vec4(p,1.)).xyz;
  vec4 q=projectionMatrix*viewMatrix*vec4(wp,1.);
  q.z=min(q.z,q.w*.999997);
  gl_Position=q;
  }`,
     fragmentShader: `uniform sampler2D uStrata,uMoss;uniform vec3 uSun;uniform float uTime,uBeam,uTier,uSeason;
- varying vec3 wp;varying vec2 beach; varying float bay;
+ varying vec3 wp,port;varying vec2 beach; varying float bay;
  ${aerial}
  ${gustGLSL}
  void main(){
@@ -83,6 +83,18 @@ export function ocean(parent: T.Group, l: Light) {
  c=mix(vec3(.416,.316,.218)*uDay.z*(.77+.64*lace),sky,.46*damp*(.53+rim));
  }
  if(bay>.0){
+ if(abs(port.z-111.6)<8.&&d<80.){
+   float i=clamp(floor((port.x+116.)/8.92+.5),0.,2.);
+   vec2 wharf=port.xz-vec2(-116.+8.92*i,111.6);
+   float a=i<.5?-.139:i<1.5?.19:-.095;
+   vec2 hull=mat2(cos(a),sin(a),-sin(a),cos(a))*wharf;
+   hull+=ripple*(.3+.38*wind);
+   float b=length(vec2(hull.x,hull.y*.31))-(i<.5?1.25:i<1.5?1.1:1.37);
+   float chop=sin(22.*b+swell.y*4.-2.45*t);
+   c*=.98-.47*(1.-smoothstep(-.13,.94,b));
+   c+=vec3(.2,.214,.219)*(.47+.44*chop)*uDay.z*(1.-smoothstep(.0,.95,b))*smoothstep(.06,.37,b+fine.y);
+   c+=vec3(.56,.63,.71)*exp(-11.*abs(b+.055*chop))*smoothstep(.38,.78,lace)*uDay.z;
+ }
  float lamp=0.;
  for(int j=0;j<4;j++){
  vec2 pole=vec2(-122.8,108.+float(j)*15.);

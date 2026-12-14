@@ -100,6 +100,7 @@ export function clearDrag() {
 export function pointerUI(locked: boolean) {
   clearDrag()
   scene.classList.toggle('locked', locked)
+  if (!locked) scene.classList.remove('pure')
   over = false
   if (locked) {
     closeTools()
@@ -396,7 +397,8 @@ export function controls() {
       }
       if (state.menu) return
       e.preventDefault()
-      if (scene.classList.contains('pure')) pure()
+      if (document.pointerLockElement) actions.esc()
+      else if (scene.classList.contains('pure')) pure()
       else if (menu || $('transport').classList.contains('expanded')) closeTools()
       else if (!state.film || scene.classList.contains('spatial')) actions.esc()
       close()
@@ -404,7 +406,7 @@ export function controls() {
     }
     if (scene.classList.contains('showcase')) return
     if (state.menu || e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return
-    if (e.key.toLowerCase() === 'h' && !document.pointerLockElement && !e.repeat) {
+    if (e.key.toLowerCase() === 'h' && !e.repeat) {
       pure()
       return
     }

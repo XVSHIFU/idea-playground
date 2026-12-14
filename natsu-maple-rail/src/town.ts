@@ -442,8 +442,10 @@ export function town(
     shutter.visible = !openShop(hour) && !(p.z < -3.3 && Math.abs(p.x + 30) < 4.79)
     fleet.forEach((o, j) => {
       o.visible = o.position.distanceToSquared(p) < (tier ? 155 : 91) ** 2
-      o.position.y = seaY + 0.051 * Math.sin(l.uTime.value * 1.41 + j)
+      o.position.y = seaY - 0.047 + 0.034 * Math.sin(l.uTime.value * 1.41 + j)
       o.rotation.z = 0.018 * Math.sin(j * 2.21 + 1.67 * l.uTime.value)
+      o.rotation.x = 0.008 * Math.cos(1.17 * l.uTime.value + 2 * j)
+      if (o.visible) for (const line of o.userData.lines) line(o)
     })
   }
 }

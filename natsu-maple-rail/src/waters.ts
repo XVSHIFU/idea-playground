@@ -99,7 +99,10 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
     float rough=1.21*uStorm.z+.19*uDrip.x+.039+.83*wind+.267*ws.x;
     #ifdef RUNNING
     coord=vec2(site.x+t*(.88-.39*ws.y)+.49*ed.y,ed.y*4.);
-    drift=vec2(-1.,.0); rough=.53+.54*ws.z+.27*wind;
+    float side=sign(dFdy(ws.x)*dFdx(site.x)-dFdx(ws.x)*dFdy(site.x));
+    float curl=(.23*ws.y+.48*ws.x)*side;
+    coord.y+=curl*(.58+.21*sin(6.2*site.x+t*2.4));
+    drift=normalize(vec2(-1.,curl)); rough=.53+.54*ws.z+.27*wind+.12*ws.x;
     #endif
     vec2 fine=texture2D(uStrata,coord*vec2(.201,.509)-drift*t*.12).rb-.5;
     vec2 noise=texture2D(uMoss,coord*.52+drift*t*.095).bg-.5;
@@ -141,7 +144,9 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
     vec3 refl=texture2D(mirror,clamp(st+disturb,.001,.999)).rgb;
     sky=mix(sky,refl,hasMirror*mask.x*mask.y*step(.00001,h.w));
     float clear=smoothstep(-.9,4.5,b);
-    vec3 c=mix(deep,sky,clamp(.16+fres*.79,.09,.953));
+    deep=mix(vec3(.079,.291,.223)*uDay.z,deep,smoothstep(.22,3.86,b+noise.x));
+    vec3 c=mix(deep,sky,clamp(.12+fres*.83,.09,.953));
+    c+=vec3(.112,.137,.098)*uDay.z*exp(-.87*b)*smoothstep(.13,.52,noise.x+.49*fine.y);
     if(uDay.w>.01&&uTier>.5){
        // Broken streaks use the bearings of the hamlets on the far rim.
        vec2 v=mat2(${Math.cos(az)},${Math.sin(az)},${-Math.sin(az)},${Math.cos(az)})*(cameraPosition.xz-vec2(${dock.p.x},${dock.p.z}));
@@ -286,7 +291,7 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
       res === policy &&
       dt >= 0 &&
       dt < (force ? 0.1 : large ? 0.126 : tier ? 0.34 : 0.72) &&
-      aim.dot(lastDir) > 0.93 &&
+      aim.dot(lastDir) > (large ? 0.997 : 0.979) &&
       origin.distanceToSquared(eye) < 2.56
     ) {
       uniforms.hasMirror.value = 1

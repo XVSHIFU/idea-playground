@@ -14,6 +14,7 @@ export const lighting = (m: Maps) => ({
   uCanopy: { value: m.transmittance },
   uTime: { value: 0 },
   uTravel: { value: 0 },
+  uTints: { value: new T.Vector4(1, 0, 0, 0) },
   uSeason: { value: 0 },
   uTier: { value: 1 },
   uBeam: { value: 1 },
@@ -35,7 +36,7 @@ export type Light = ReturnType<typeof lighting>
 // A second, denser projection covers receivers along the station walk.
 export const canopyGLSL = `
 uniform sampler2D uCanopy,uHillside;
-uniform float uTime,uBeam,uTier,uSeason;
+uniform float uTime,uBeam,uTier,uSeason; uniform vec4 uTints;
 uniform vec3 uSun;
 ${gustGLSL}
 ${deckGLSL}
@@ -63,7 +64,7 @@ float leafLight(vec3 w){
  float base=mix(a,1.,smoothstep(.41,.53,abs(crossway-.5)));
  if(w.x>413.&&abs(w.z)<97.)base=mix(base,.968,1.-smoothstep(64.,94.,abs(w.z)));
  if(w.x>310.&&w.z>83.)base=mix(base,.90,.84*smoothstep(83.,116.,w.z));
- if(uSeason>2.5)base=.54+.46*base;
+ base+=uTints.w*.54*(1.-base);
  if(x.y<125.||x.y>312.)return base;
  vec3 o=w-vec3(${stop.p.x},${stop.p.y},${stop.p.z});
  vec2 local=mat2(${Math.cos(heading)},${Math.sin(heading)},${-Math.sin(heading)},${Math.cos(heading)})*(o.xz-wind);
@@ -73,7 +74,7 @@ float leafLight(vec3 w){
  through=mix(through,b.b,smoothstep(3.8,6.9,o.y));
  float f=smoothstep(125.,144.,x.y)*(1.-smoothstep(288.,312.,x.y))*(1.-smoothstep(24.,38.,abs(x.x)));
  float leaf=mix(.044+.058*base+.931*through,base,smoothstep(6.,13.,o.y));
- return mix(base,clamp(leaf,.0,1.),f*(uSeason>2.5?.31:1.));
+ return mix(base,clamp(leaf,.0,1.),f*(1.-.69*uTints.w));
 }`
 
 export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'rock' | 'ridge') {
@@ -85,7 +86,7 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
     side: T.DoubleSide,
     vertexColors: true,
     vertexShader: `
- uniform float uTime,uTier,uSeason;
+ uniform float uTime,uTier,uSeason;uniform vec4 uTints;
  ${gustGLSL}
  varying vec3 vTint,vP,vN;
  varying vec2 vUv;
@@ -134,7 +135,7 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
     ${
       leaf
         ? `vTint.b+=3.*fract(phase*.732);
-    if(uSeason>2.5&&color.r>=0.&&length(instanceMatrix[1].xyz)>.09){gl_Position=vec4(2.,2.,2.,1.);return;}`
+    if(uTints.w>.001+.998*fract(phase*13.6)&&color.r>=0.&&length(instanceMatrix[1].xyz)>.09){gl_Position=vec4(2.,2.,2.,1.);return;}`
         : ''
     }
     float bush=1.-smoothstep(.33,.75,length(instanceMatrix[1].xyz)*length(position)*.35);
@@ -142,7 +143,7 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
     float wide=(.06+.94*flow)*(.63+.41*sin(uTime*.896+phase)+.16*sin(1.91*uTime+.512*phase));
     float flex=smoothstep(.12,2.04,h)*(.0039*h+.026*reach);
     flex+=.045*bush*min(1.,reach*2.)*smoothstep(.04,.77,h);
-    float bend=wide*flex*(uSeason>2.5?.63:uSeason==2.?1.18:1.);
+    float bend=wide*flex*(1.-.37*uTints.w+.18*uTints.z);
     if(uTier>.5){
       bend+=flow*.018*min(2.,reach)*sin(uTime*2.75+phase+position.x+position.z*.5);
     }
@@ -265,12 +266,12 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
  float hue=clamp(.58+(vTint.r-.93)*.76+(tex.r-.395)*.86+(green-.5)*.5,.14,.87);
  if(fir) hue=.22;
  vec3 cool=mix(vec3(.012,.065,.038),vec3(.043,.144,.059),hue);
- vec3 warm=mix(vec3(.125,.532,.063),vec3(.496,.954,.072),hue);
+ vec3 warm=mix(vec3(.146,.507,.066),vec3(.493,.871,.11),hue);
  vec3 shade=cool*(.59+.26*elev+.71*green)*mix(1.,1.127,under);
  vec3 beam=warm*(.59+.53*trans)*(.69+.38*abs(incidence));
  col=(shade+beam*lit)*vTint.g*pow(relief,1.77)*(.66+.51*dapple);
  float rim=(1.-smoothstep(.43,.98,tex.a))*trans*(1.-branch);
- col+=vec3(.166,.127,.029)*rim*(.177+.823*lit);
+ col+=vec3(.237,.191,.055)*rim*(.177+.823*lit);
  float underCanopy=(1.-lit)*(.169+.116*under);
  col=mix(col,vec3(dot(col,vec3(.24,.68,.08))),underCanopy*.56);
  col.r*=.609+tex.r*.81;
@@ -278,16 +279,16 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
  #ifndef RAIL_ECO
  col+=vec3(.076,.104,.064)*pow(abs(dot(n,normalize(look+uSun))),18.)*sun;
  #endif
- if(!fir&&uSeason==1.)col*=vec3(1.49,1.135,.944);
- if(!fir&&uSeason==2.){
+ if(!fir)col*=1.+uTints.y*vec3(.49,.135,-.056);
+ if(!fir&&uTints.z>0.){
    float seed=family+.15*(green-.5)+.16*(hue-.44);
    vec3 autumn=mix(vec3(.497,.03,.006),vec3(.976,.193,.013),smoothstep(.23,.59,seed));
    autumn=mix(autumn,vec3(1.15,.731,.055),smoothstep(.59,.93,seed));
-   col=mix(col,autumn*(.115+.91*lit)*(.6+.41*dapple)*pow(relief,1.33)*vTint.g,smoothstep(.03,.19,seed));
+   col=mix(col,autumn*(.115+.91*lit)*(.6+.41*dapple)*pow(relief,1.33)*vTint.g,smoothstep(.03,.19,seed)*smoothstep(0.,1.,uTints.z*1.51-.51*family));
  }
- if(uSeason>2.5){
-   col*=vec3(.68,.79,.764);
-   col=mix(col,vec3(.477,.598,.681)*(.6+lit)*relief,smoothstep(.55,.825,.38*n.y+.49*tex.g+green*.49));
+ if(uTints.w>.0){
+   col*=1.-uTints.w*vec3(.32,.21,.236);
+   col=mix(col,vec3(.477,.598,.681)*(.6+lit)*relief,uTints.w*smoothstep(.55,.825,.38*n.y+.49*tex.g+green*.49));
  }
  col=mix(col,vec3(.039,.022,.009)*(.51+sun*1.79),branch);
  `
@@ -363,8 +364,8 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
  ${
    ridge || kind === 'land'
      ? `
- if(uSeason==2.) col=mix(col,col.grb*vec3(1.13,1.64,.6),smoothstep(.384,.61,green)*.81);
- if(uSeason>2.5)col=mix(col*vec3(.68,.76,.925),vec3(.494,.64,.783)*(.54+.435*sunlight+.17*green),smoothstep(.28,.95,green+n.y*.58));
+ if(uTints.z>.0) col=mix(col,col.grb*vec3(1.13,1.64,.6),smoothstep(.384,.61,green)*.81*uTints.z);
+ if(uTints.w>.0)col=mix(col*(1.-vec3(.32,.24,.075)*uTints.w),vec3(.494,.64,.783)*(.54+.435*sunlight+.17*green),uTints.w*smoothstep(.28,.95,green+n.y*.58));
  col*=mix(1.,.42+.64*sunlight,smoothstep(16.,37.,vD));
  `
      : ''
@@ -372,11 +373,11 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
  ${
    kind === 'rock' || kind === 'wood' || kind === 'rail'
      ? `
- if(uSeason>2.5)col=mix(col,vec3(.53,.67,.81)*(.51+.65*sunlight),smoothstep(.72,1.11,n.y+.31*green));`
+ if(uTints.w>.0)col=mix(col,vec3(.53,.67,.81)*(.51+.65*sunlight),uTints.w*smoothstep(.72,1.11,n.y+.31*green));`
      : ''
  }
  vec3 air=vec3(.204,.414,.526)+back*.163;
- col=mix(col,air,(vP.x>416.?.35:.605)*fog);if(uSeason>2.5)col=mix(col,vec3(.53,.63,.745),.51*smoothstep(12.,119.,vD));
+ col=mix(col,air,(vP.x>416.?.35:.605)*fog);if(uTints.w>.0)col=mix(col,vec3(.53,.63,.745),uTints.w*.51*smoothstep(12.,119.,vD));
  if(fog>.99&&vD>138.)col=mix(col,vec3(.278,.536,.763),(vP.x>416.?.213:.522)*smoothstep(138.,181.,vD));
  ${
    ridge

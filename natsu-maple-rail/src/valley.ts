@@ -108,7 +108,7 @@ function range(light: Light, layer: number) {
  gl_Position=c;}`,
     fragmentShader: `
  varying vec3 wn,wp;
- uniform float uTime,uSeason,uBeam;
+ uniform float uTime,uSeason,uBeam;uniform vec4 uTints;
  uniform vec3 uSun;
  uniform sampler2D uMoss,uStrata;
  ${aerial}
@@ -119,13 +119,13 @@ function range(light: Light, layer: number) {
  float fleck=texture2D(uMoss,uv*.008).r;
  float ice=texture2D(uStrata,uv*.00051).g;
  float mist=texture2D(uStrata,uv*vec2(.00018,.00062)+vec2(.0024,-.00045)*uTime).b;
- float winter=step(2.5,uSeason);
+ float winter=uTints.w;
  ${
    fuji
      ? `
  float slope=(wp.y+126.)/2990.;
  vec3 rock=mix(vec3(.085,.132,.215),vec3(.219,.273,.358),shade*shade)*(.90+fleck*.23);
- float edge=uSeason<.5?1.13:uSeason<1.5?.593:uSeason<2.5?.849:.373;
+ float edge=dot(uTints,vec4(1.13,.593,.849,.373));
  float cap=smoothstep(edge-.03,edge+.013,slope+.126*(ice-.53)+.15*(fleck-.5)+.226*(n.y-.837)+.17*(.44-shade));
  vec3 snow=mix(vec3(.153,.246,.417),vec3(.993,1.08,1.14),shade*shade)*(.92+fleck*.18);
  vec3 c=mix(rock,snow,cap);

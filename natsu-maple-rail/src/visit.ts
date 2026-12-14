@@ -1,4 +1,6 @@
 import { counter, openShop } from './coast'
+import { loop } from './frame'
+import { MathUtils as M } from 'three'
 import { Calendar } from './almanac'
 import { Journey } from './journey'
 import { proj, run } from './path'
@@ -14,6 +16,64 @@ export type Phase = 'shop' | 'free' | 'choose' | 'dispensing' | 'ready' | 'inspe
 export class Visit {
   calendar = new Calendar()
   season = 0
+  prepareSeason = (target: number) => {}
+  queued?: { season: number; calendar: Calendar; exit: number; ready: boolean }
+  private blend?: { start: number; length: number; from: number; air: ReturnType<Calendar['frame']> }
+  get canWait() {
+    return !this.j.branch && this.j.mode === 'ride' && this.j.travel % loop < 519 && !this.j.outside
+  }
+  clearForecast() {
+    this.queued = undefined
+    this.blend = undefined
+    this.prepareSeason(-1)
+  }
+  setWeather(season: number, a: Calendar, defer = false) {
+    const prior = this.frame()
+    this.clearForecast()
+    if (defer && this.canWait && this.season !== season) {
+      this.queued = { season, calendar: a, exit: this.j.travel - (this.j.travel % loop) + 576, ready: false }
+      try {
+        this.prepareSeason(season)
+        this.queued.ready = true
+      } catch {
+        this.clearForecast()
+        return false
+      }
+      return true
+    }
+    this.prepareSeason(season)
+    this.blend = {
+      start: this.j.seconds,
+      length: this.j.velocity > 0.5 ? 3.6 : 2.45,
+      from: this.season,
+      air: prior.air!,
+    }
+    this.season = season
+    Object.assign(this.calendar, a)
+    return true
+  }
+  updateForecast() {
+    const q = this.queued
+    if (q) {
+      const toExit = q.exit - this.j.travel
+      if (this.j.branch || this.j.mode !== 'ride' || toExit <= 8) {
+        this.clearForecast()
+        return
+      }
+      if (q.ready && toExit <= 36) {
+        this.blend = {
+          start: this.j.seconds,
+          length: Math.min(2.5, (toExit - 6) / 10),
+          from: this.season,
+          air: this.calendar.frame(this.season),
+        }
+        this.season = q.season
+        Object.assign(this.calendar, q.calendar)
+        this.queued = undefined
+      }
+    }
+    if (this.blend && this.j.seconds - this.blend.start >= this.blend.length) this.blend = undefined
+  }
   phase: Phase = 'free'
   elapsed = 0
   item = 0
@@ -137,6 +197,7 @@ export class Visit {
     }
   }
   step(dt: number) {
+    this.updateForecast()
     if (this.phase === 'free') return
     this.elapsed += dt
     if (this.phase === 'dispensing' && this.elapsed >= 1.96) {
@@ -148,7 +209,14 @@ export class Visit {
       this.enter(this.waiting ? 'ready' : 'free')
   }
   frame(): Moment {
+    const air = this.calendar.frame(this.season),
+      b = this.blend
+    const mix = b ? M.smoothstep(this.j.seconds - b.start, 0, b.length) : 1
+    if (b)
+      for (const key of ['cover', 'fog', 'rain', 'snow', 'glass', 'wet'] as const)
+        air[key] = M.lerp(b.air[key], air[key], mix)
     return {
+      blend: b ? { from: b.from, mix, air: b.air } : undefined,
       route: {
         s: this.j.branch ? this.j.bDistance : -1,
         dir: this.j.dir,
@@ -158,7 +226,7 @@ export class Visit {
         aboard: this.j.cabinGuest,
       },
       season: this.season,
-      air: this.calendar.frame(this.season),
+      air,
       item: this.item,
       phase: this.phase,
       time: this.elapsed,

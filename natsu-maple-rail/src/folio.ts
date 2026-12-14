@@ -470,7 +470,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
       }
       body.insertAdjacentHTML(
         'beforeend',
-        '<a class="linkRoute" href="./?finish=glass">尝试进入实时列车</a><a class="linkRoute" href="./report.html">旅行指南</a>',
+        '<a class="linkRoute" href="./public/film/guest12.mp4">光影与人间 · 乘客片段（影片）</a><a class="linkRoute" href="./?finish=glass">尝试进入实时列车</a><a class="linkRoute" href="./report.html">旅行指南</a>',
       )
       const live = body.querySelector<HTMLAnchorElement>('a[href="./?finish=glass"]')
       if (live) linkTrip(live)
@@ -529,8 +529,9 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
         d.panel,
         g('check') + '应用' + (showcase ? '到手记' : ''),
         () => {
-          if (!showcase) holdScene()
-          d.apply()
+          if (!showcase && j.velocity < 0.2) holdScene(460)
+          const alert = d.apply()
+          if (alert) notice(alert)
           update(true)
           back()
         },

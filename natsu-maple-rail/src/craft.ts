@@ -131,7 +131,7 @@ export function palette(m: Maps, l: Light) {
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, l)
       s.vertexShader =
-        'varying vec3 vSite; varying float upFace; uniform float uSeason;\n' +
+        'varying vec3 vSite; varying float upFace; uniform float uSeason;uniform vec4 uTints;\n' +
         (name === 'leaf' ? 'uniform float uTime;\n' + gustGLSL + '\n' : '') +
         s.vertexShader.replace(
           '#include <project_vertex>',
@@ -160,7 +160,7 @@ export function palette(m: Maps, l: Light) {
           lifted=mat3(instanceMatrix)*(normal/max(dim*dim,vec3(.000001)));
         #endif
         upFace=normalize(mat3(modelMatrix)*lifted).y;
-        ${name === 'roof' ? `if(uSeason>2.5 && upFace>.48)gl_Position=projectionMatrix*viewMatrix*vec4(vSite+vec3(.0,.045,0.),1.);` : ''}
+        ${name === 'roof' ? `if(uTints.w>.0 && upFace>.48)gl_Position=projectionMatrix*viewMatrix*vec4(vSite+vec3(.0,.045*uTints.w,0.),1.);` : ''}
         ${
           sign
             ? ''
@@ -183,7 +183,7 @@ export function palette(m: Maps, l: Light) {
             `
       #include <color_fragment>
       ${sign ? '' : 'diffuseColor.rgb*=1.92;'}
-      float opening=leafLight(vSite);
+      float opening=leafLight(vSite); opening=mix(opening,opening*(.63+.37*opening),.78);
       vec2 ground=vSite.xz-uSun.xz*vSite.y/max(.097,uSun.y);
       float wind=gust(ground+uSun.xz*8.,uTime+.72);
       vec2 motion=wind*vec2(.068,-.033)*(.54+.46*sin(uTime*2.21+ground.x*.27));
@@ -206,15 +206,25 @@ export function palette(m: Maps, l: Light) {
       ${
         !sign && name !== 'paper'
           ? `
-      if(uSeason>2.5){
+      if(uTints.w>0.){
         float roof=${name === 'roof' ? '1.' : '0.'};
         float pocket=grain*.55+.22*scratch+.22*opening+.11*breaks;
         float cover=smoothstep(.51-.33*roof,.673-.18*roof,pocket)*smoothstep(.32,.84,upFace);
         vec2 local=mat2(${Math.cos(heading)},${Math.sin(heading)},${-Math.sin(heading)},${Math.cos(heading)})*(vSite.xz-vec2(${toWorld(V()).x},${toWorld(V()).z}));
         if(local.x< -2.7&&local.x> -12.&&abs(local.y-1.)<9.8&&vSite.y<4.)cover=0.;
         ${name === 'stone' || name === 'slate' || name === 'mortar' ? `cover*=.12+.88*smoothstep(.47,1.29,edge+.23*grain);` : ''}
-        diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.704,.785,.88),vec3(.81,.922,1.05)*(.92+.25*grain),cover);
+        diffuseColor.rgb=mix(diffuseColor.rgb*(1.-vec3(.296,.215,.12)*uTints.w),vec3(.81,.922,1.05)*(.92+.25*grain),cover*uTints.w);
       }`
+          : ''
+      }
+      ${
+        name === 'slate' || name === 'stone'
+          ? `
+        vec2 walk=mat2(${Math.cos(heading)},${Math.sin(heading)},${-Math.sin(heading)},${Math.cos(heading)})*(vSite.xz-vec2(${toWorld(V()).x},${toWorld(V()).z}));
+        float moist=smoothstep(.36,.73,grain*.47+.64*breaks+.11*(1.-opening))*smoothstep(.15,.87,upFace);
+        diffuseColor.rgb*=1.-.33*moist;
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.85,.39),smoothstep(.72,.96,moist)*.54);
+      `
           : ''
       }
       float soak=pow(max(.0001,uDrip.x),${wood ? '.65' : name === 'steel' || name === 'copper' ? '2.2' : '1.'})*${sign ? '0.' : wood ? '.84' : '.94'};
@@ -233,7 +243,7 @@ export function palette(m: Maps, l: Light) {
             '#include <roughnessmap_fragment>',
             `#include <roughnessmap_fragment>
              roughnessFactor=mix(roughnessFactor,.163,soak*(.39+.55*smoothstep(.408,.625,grain)));
-             ${name === 'stone' || name === 'slate' || name === 'mortar' ? `roughnessFactor=clamp(roughnessFactor*(.79-.19*grain-.22*step(2.5,uSeason)),.24,.93);` : ''}`,
+             ${name === 'stone' || name === 'slate' || name === 'mortar' ? `roughnessFactor=clamp(roughnessFactor*(.79-.19*grain-.22*uTints.w),.24,.93);` : ''}`,
           )
           .replace(
             '#include <aomap_fragment>',

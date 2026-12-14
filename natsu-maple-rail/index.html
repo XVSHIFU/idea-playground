@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#111c1a" />
     <meta
       name="description"
-      content="《驶向夏天的列车》11.1 · 乘车手记。沿着山间环线去水鏡，换乘潮風線去汐見。"
+      content="《驶向夏天的列车》12.0 · 光影与人间。沿着山间环线去水鏡，换乘潮風線去汐見。"
     />
-    <title>驶向夏天的列车 · 11.1 乘车手记</title>
+    <title>驶向夏天的列车 · 12.0 光影与人间</title>
     <link rel="icon" type="image/svg+xml" href="./public/aoba.svg" />
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/folio.css" />
@@ -64,9 +64,15 @@
           <label>鼠标灵敏度<input type="range" id="sense" min="0.4" max="2.4" step="0.1" value="1" /></label>
           <label>反转鼠标垂直方向<input type="checkbox" id="invert" /></label>
           <label>镜头晃动<input type="range" id="shake" min="0" max="1" step=".1" value=".8" /></label>
-          <label>随车乘客 · 从下一次上车起<input type="checkbox" id="rider" /></label>
-          <label>安静旅行 · 减少路人<input type="checkbox" id="quiet" /></label>
-          <label>无人观景 · 商店自助<input type="checkbox" id="unmanned" /></label>
+          <label>机位过渡<select id="cutDuration"><option value=".48">快速</option><option selected value=".95">自然</option><option value="1.62">电影</option></select></label>
+          <fieldset id="company">
+            <legend>沿途的人</legend>
+            <label><input type="radio" id="solo" name="companion" checked>独自乘车<small>空车厢，沿途如常</small></label>
+            <label><input type="radio" id="rider" name="companion">有人同行<small>至多一名乘客</small></label>
+            <label><input type="radio" id="quiet" name="companion">静谧旅行<small>只保留营业店员</small></label>
+            <label><input type="radio" id="unmanned" name="companion">无人世界<small>商店自助取用</small></label>
+            <p role="status" id="companyNote" hidden></p>
+          </fieldset>
           <details>
             <summary>操作说明</summary>
             <p>单击画面自由转头，Esc 释放鼠标，再按一次打开手记。也可以按住画面拖动。</p>

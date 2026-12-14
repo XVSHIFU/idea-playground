@@ -75,7 +75,8 @@ function foot(step: number, side: number, out: boolean) {
 export type Stance = ReturnType<typeof platformStride>
 export function platformStride(progress: number, out = false) {
   const step = clamp(progress / 0.797, 0, 1) * count
-  const sit = ss(progress, 0.799, 1)
+  const sit = ss(progress, 0.799, 0.945)
+  const settle = ss(progress, 0.922, 1)
   const left = foot(step, -1, out),
     right = foot(step, 1, out)
   const u = clamp(step - 0.445 * ss(step, 0, 1) * (1 - ss(step, 11, 13)), 0, count)
@@ -89,7 +90,7 @@ export function platformStride(progress: number, out = false) {
   const walking = ss(step, 0, 0.8) * (1 - ss(step, 10.5, 13))
   hip.y += lerp(0.911 - 0.029 * walking + 0.012 * walking * Math.cos(step * Math.PI * 2), 0.557, sit)
   const swing = left.sole.clone().sub(right.sole).applyAxisAngle(up, -a).z
-  return { hip, a, sit, feet: [left, right], swing: clamp(swing * 1.75, -1, 1) * walking }
+  return { hip, a, sit, settle, feet: [left, right], swing: clamp(swing * 1.75, -1, 1) * walking }
 }
 export function hinge(root: Vector3, end: Vector3, pole: Vector3, above: number, below: number) {
   const axis = end.clone().sub(root)
