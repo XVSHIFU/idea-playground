@@ -68,13 +68,13 @@ test('catalog rejects path escapes, duplicate ports, and missing declared assets
   await assert.rejects(buildSite(root), /missing/);
 });
 
-test('serves declared GLB models and FLAC recordings at the project subpath', async t => {
+test('serves declared GLB, compressed GLB, EXR and FLAC assets at the project subpath', async t => {
   const root = await fixture(t);
   await createProject('test-project', { root });
   const directory = path.join(root, 'test-project');
   const manifestPath = path.join(directory, 'integration.json');
   const manifest = await readJson(manifestPath);
-  const media = { 'scene.glb': 'model/gltf-binary', 'score.flac': 'audio/flac' };
+  const media = { 'scene.glb': 'model/gltf-binary', 'cabin.glb.gz': 'application/gzip', 'sky.exr': 'image/x-exr', 'score.flac': 'audio/flac' };
   for (const name of Object.keys(media)) {
     await writeFile(path.join(directory, name), Buffer.from([0, 128, 255]));
     manifest.files.push(name);

@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict'
+import { Journey, cabinFree, idle } from '../src/journey'
+import { kmh } from '../src/track'
+const j = new Journey()
+j.act()
+j.tick(0.4)
+assert(j.eye.p.y > 1.39 && j.eye.p.y < 1.5)
+j.tick(0.55)
+assert(!j.seat)
+const walk = (a: number, t: number) => {
+  j.targetYaw = a
+  j.tick(0.6)
+  j.tick(t, { ...idle, forward: 1, fast: true })
+  j.tick(0.6)
+  assert(cabinFree(j.eye.p.x, j.eye.p.z))
+}
+walk(Math.PI / 2, 1)
+assert(j.eye.p.x > -0.49)
+j.act()
+j.tick(1)
+assert(j.seat && j.eye.p.x < -0.8)
+j.act()
+j.tick(1)
+walk(-Math.PI / 2, 2)
+j.act()
+j.tick(1)
+assert(j.seat && j.eye.p.x > 0.8)
+j.act()
+j.tick(1)
+walk(0, 6)
+assert(j.eye.p.z < -5.4 && j.eye.p.z > -5.67)
+walk(Math.PI, 7)
+assert(j.eye.p.z > 5.4 && j.eye.p.z < 5.67)
+const s = j.travel
+j.tick(2, idle, false)
+assert.equal(s, j.travel)
+j.preset(3)
+j.tick(1)
+assert(Math.abs(j.eye.p.x - 0.805) < 1e-5)
+j.act()
+j.tick(1)
+let z = j.eye.p.z
+j.tick(4)
+assert.equal(j.eye.p.z, z)
+assert(j.velocity > 0 && j.velocity <= kmh)
+console.log('Cabin traversal and seat transfers OK', j.travel)

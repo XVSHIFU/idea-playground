@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>直到海边　｜　乘车手记</title>
+    <link rel="icon" href="./public/aoba.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #112f32;
+        --rust: #a94730;
+        --grey: #506563;
+        --paper: #f7f5eb;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        font:
+          16px/1.82 system-ui,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        color: var(--ink);
+      }
+      main,
+      footer,
+      header {
+        width: min(1130px, 91vw);
+        margin: auto;
+      }
+      header,
+      nav,
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+        padding: 23px 0;
+      }
+      strong {
+        font-weight: 600;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 5px;
+        text-decoration-thickness: 1px;
+      }
+      header a {
+        text-decoration: none;
+        font-size: 14px;
+      }
+      small {
+        letter-spacing: 0.16em;
+        font-size: 12px;
+        color: var(--rust);
+        font-weight: 650;
+      }
+      h1,
+      h2,
+      h3,
+      header strong {
+        font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+      h1 {
+        font-size: clamp(42px, 6.2vw, 82px);
+        letter-spacing: 0.13em;
+        margin: 12px 0 23px;
+      }
+      h2 {
+        font-size: clamp(27px, 3.2vw, 43px);
+        margin: 10px 0 24px;
+      }
+      h3 {
+        font-size: 23px;
+        margin: 12px 0;
+      }
+      header strong {
+        font-size: 21px;
+      }
+      button {
+        font: inherit;
+      }
+      .hero {
+        isolation: isolate;
+        position: relative;
+        min-height: clamp(480px, 68svh, 680px);
+        display: grid;
+        align-items: end;
+        color: #fffef4;
+        overflow: hidden;
+      }
+      .hero img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 48% 49%;
+        z-index: -2;
+      }
+      .hero:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          linear-gradient(0deg, #041b20ce, transparent 87%),
+          linear-gradient(90deg, #081d2057, transparent 80%);
+      }
+      .intro {
+        padding: 5.5%;
+      }
+      .intro p {
+        max-width: 535px;
+        color: #f9f8ec;
+      }
+      .intro small {
+        color: #f9e2b7;
+      }
+      .tools a {
+        display: inline-block;
+        padding: 11px 20px;
+        text-decoration: none;
+        background: #154c4e;
+        color: #fffef4;
+        font-size: 14px;
+        border-radius: 3px;
+      }
+      .intro .tools a {
+        background: var(--paper);
+        color: #123737;
+      }
+      .intro .tools a + a {
+        background: #142c2f91;
+        color: white;
+        border: 1px solid #fff9;
+      }
+      .tools a:hover,
+      .tools a:focus-visible {
+        background: #9f432e;
+        color: white;
+      }
+      p {
+        color: var(--grey);
+        margin: 10px 0 20px;
+      }
+      .foot {
+        font-size: 14px;
+      }
+      section {
+        margin-top: 62px;
+        padding-top: 30px;
+        border-top: 1px solid #b3bdb0;
+      }
+      .three,
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+      }
+      .pair {
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+      .three > article {
+        border-top: 3px solid var(--ink);
+        padding-top: 15px;
+      }
+      .three > article:nth-child(2) {
+        border-color: var(--rust);
+      }
+      figure {
+        margin: 0;
+      }
+      img,
+      video {
+        display: block;
+        width: 100%;
+        background: #d6dad0;
+        object-fit: cover;
+      }
+      figure img {
+        aspect-ratio: 16/9;
+      }
+      figcaption {
+        margin: 8px 0;
+        font-size: 14px;
+        color: var(--grey);
+      }
+      .season {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 22px 0;
+        flex-wrap: wrap;
+      }
+      .season button {
+        padding: 6px 13px;
+        border: 0;
+        color: var(--ink);
+        background: transparent;
+        cursor: pointer;
+        border-bottom: 1px solid #677f74;
+      }
+      .season button[aria-pressed='true'] {
+        color: var(--paper);
+        background: var(--ink);
+      }
+      .track {
+        display: grid;
+        grid-template-columns: 1fr 1.6fr;
+        gap: 26px;
+      }
+      .track figure > img {
+        aspect-ratio: 9/16;
+        max-height: 620px;
+        object-fit: contain;
+        background: none;
+      }
+      footer {
+        padding: 45px 0;
+        color: var(--grey);
+        font-size: 14px;
+      }
+      details {
+        border-block: 1px solid #b3bdb0;
+        padding: 12px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-size: 17px;
+      }
+      #still {
+        aspect-ratio: 16/9;
+      }
+      @media (max-width: 700px) {
+        header {
+          gap: 9px;
+        }
+        .three,
+        .pair,
+        .track {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .intro .tools a {
+          padding: 10px 12px;
+        }
+        .intro {
+          padding: 24px;
+        }
+        .intro small {
+          letter-spacing: 0.09em;
+        }
+        section {
+          margin-top: 35px;
+        }
+        nav {
+          gap: 12px;
+        }
+        .hero {
+          min-height: 515px;
+        }
+      }
+      .carStudy{position:relative;display:grid;isolation:isolate;background:#0b231f}
+      .carStudy img{grid-area:1/1;transition:opacity .73s ease-in-out;opacity:0}
+      .carStudy img[aria-hidden=false]{opacity:1}
+      #passage .studySelect{display:flex;gap:1.4em;flex-wrap:wrap;margin:22px 0 12px}
+      #passage .studySelect button{border:none;border-bottom:2px solid transparent;color:var(--grey);background:none;
+        font:inherit; cursor:pointer;min-height:44px;padding:0}
+      #passage button[aria-pressed=true]{border-color:var(--rust);color:var(--ink)}
+      #passage video{aspect-ratio:16/9;background:#142a2a}
+      @media(prefers-reduced-motion:reduce){.carStudy img{transition:none}}
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>驶向夏天的列车</strong>
+      <nav>
+        <a href="#passage">11.1 试映</a><a href="#map">乘车与换乘</a><a href="#hours">沿途摄影</a><a href="#film">试乘影片</a
+        ><a href="#record">源码与记录</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero">
+        <img src="./public/album/sea16.webp" alt="暮色中通向大海的汐見商店街" />
+        <div class="intro">
+          <small>青楓線　／　潮風線　　　旅の手帖　11.1</small>
+          <h1>直到海边</h1>
+          <p>
+            沿着青楓线穿过林荫和石砌隧道，在水鏡駅换乘。左窗的山坡渐渐退开，过了最后一片屋顶，海就在眼前。
+          </p>
+          <nav class="tools"><a href="./">从青枫林出发　→</a><a href="./?mode=coast">水鏡直达汐見　→</a></nav>
+        </div>
+      </div>
+      <p class="foot">
+        自由行走需要 WebGL 2。若打开后只有影片，可直接看<a href="#film">兼容试乘</a>，或在当前浏览器体验<a
+          href="./?mode=book"
+          >存档和相册</a
+        >。
+      </p>
+      <section id="passage">
+        <small>11.1　／　車窓の光</small>
+        <h2>窗外换了季节。</h2>
+        <p>在手记里打开「时令」，选好天气再点「应用」。按 1 至 4 可以从座位转到过道、车头或侧窗。想有人同行，可在出发前打开「随车乘客」。</p>
+        <div class="pair">
+          <figure>
+            <video controls playsinline preload="none" poster="./public/album/sea0.webp" src="./public/film/11.1-motion.mp4"></video>
+            <figcaption>换机位与换季 · 13 秒，24 帧/秒。使用游戏镜头轨迹和同一条叠化曲线，离线合成。</figcaption>
+          </figure>
+          <figure>
+            <video controls playsinline preload="none" poster="./public/print/comparison-final0.webp" src="./public/film/boarding.mp4"></video>
+            <figcaption>青楓口上车，水鏡下车 · 两站各一段原速连续镜头，中间省去车程。约 15 秒，15 帧/秒。</figcaption>
+          </figure>
+        </div>
+        <p class="foot">两段均由本项目的三维场景离线渲染，网页以 768 × 432 静音播放。实时三维版需要 WebGL 2。</p>
+        <nav class="tools"><a href="./?mode=lake&amp;guest=1">同乘去水鏡　→</a><a href="./?mode=coast&amp;guide=1">打开汐見指南　→</a></nav>
+        <div class="studySelect" role="group" aria-label="同一车厢的乘客对比">
+          <button aria-pressed="false">空车厢</button><button aria-pressed="false">11.0 乘客</button><button aria-pressed="true">11.1 乘客</button>
+        </div>
+        <figure>
+          <div class="carStudy">
+            <img loading="lazy" src="./public/print/comparison-emptyhd0.webp" alt="11.0 蓝座椅空车厢" aria-hidden="true"/>
+            <img loading="lazy" src="./public/print/comparison-oldhd0.webp" alt="11.0 车厢中后段，戴帽乘客" aria-hidden="true"/>
+            <img loading="lazy" src="./public/print/comparison-final0.webp" alt="11.1 车厢前部，抱着帆布包看向窗外的乘客" aria-hidden="false"/>
+          </div>
+          <figcaption>青楓線 398.909 米　／　盛夏 15:00　／　车厢后部 25 mm　／　同一机位和环境时刻</figcaption>
+        </figure>
+      </section>
+      <section id="map">
+        <small>01　／　のりかえ</small>
+        <h2>走过雨棚，换一列车。</h2>
+        <div class="three">
+          <article>
+            <small>01　青楓口　AOKAEDEGUCHI</small>
+            <h3>山里的早晨</h3>
+            <figure><img src="./public/album/sea0.webp" alt="绒布座位和青枫" /></figure>
+            <p>
+              乘车手记里选择在青楓口下车。靠近售货机按 E 选麦茶，等落瓶后再按 E 取出。回车后在过道中央朝座椅按
+              E，坐定再按 E 发车。
+            </p>
+          </article>
+          <article>
+            <small>02　水鏡　MIZUKAGAMI</small>
+            <h3>湖边换乘</h3>
+            <figure><img src="./public/album/sea12.webp" alt="雨中的换乘通道" /></figure>
+            <p>
+              在水鏡下车，沿站台走到中间出口。出站房后右转，沿「②
+              潮風線」木牌和有顶通道到另一站台。进门走到空座前，坐下再发车。直走通往湖畔。
+            </p>
+          </article>
+          <article>
+            <small>03　汐見　SHIOMI</small>
+            <h3>去渔港散步</h3>
+            <figure><img src="./public/album/sea18.webp" alt="渔港与海堤内侧" /></figure>
+            <p>
+              从车站正门下坡，右手边的汐見商店从早六点营业到晚八点。到水边左转，沿防波堤内侧和住宅路回站。返程到水鏡走「①
+              青楓線」换回环线。
+            </p>
+          </article>
+        </div>
+        <details open>
+          <summary>如何操作</summary>
+          <p>
+            单击自由转头。第一次 Esc 释放鼠标，第二次打开手记。浏览器拒绝锁定时按住拖动。WASD 行走，Shift
+            快走，E 起身、坐下或互动。数字 1–4 选择观景机位。移动端用摇杆、滑动和情境按钮。
+          </p>
+          <p>
+            车停稳并开门后才能跨过门槛。下车后列车一直等候，手记里可选择沿路返回。换乘后会以刚登上的列车为准。潮風線去程为左侧站台，返程为行驶方向右侧，都是同一侧车门。若想直接再起身，打开手记选择起身。
+          </p>
+          <p>
+            手记内可以切换四季和时间天气，选择安静旅行。按 P 用 24、35、50 或 85 毫米镜头取景。白色快门下载
+            PNG，「存相册」只写入当前浏览器。换设备前请导出进度和照片。
+          </p>
+        </details>
+      </section>
+      <section id="hours">
+        <small>02　／　水鏡湖　35 MM</small>
+        <h2>留在同一张长椅上</h2>
+        <div class="season" id="hoursBar"></div>
+        <img id="still" src="./public/album/sea9.webp" alt="湖面上的群山和天光" />
+        <p id="label" class="foot"></p>
+        <nav class="tools">
+          <a href="./?mode=lake&amp;sky=rain">青楓口始发 · 夏日阵雨</a><a href="./?sky=mist">春晨薄雾</a
+          ><a href="./?sky=summer">盛夏午后</a><a href="./?sky=glow">深秋晚霞</a
+          ><a href="./?sky=snow">冬夜飘雪</a>
+        </nav>
+      </section>
+      <section>
+        <small>03　／　海までの旅</small>
+        <h2>沿海岸慢慢走</h2>
+        <div class="pair" id="printsGrid"></div>
+        <div class="track" style="margin-top: 36px">
+          <figure>
+            <img loading="lazy" src="./public/album/seaV.webp" alt="栈桥朝向富士山拍下的竖幅倒影" />
+            <figcaption>水鏡栈桥 · 竖幅</figcaption>
+          </figure>
+          <article>
+            <h3>下次从哪里出发？</h3>
+            <p>
+              手记内有自动和手动两个位置。重新打开时，选择「继续旅行与存档」，再选择一条记录。用其他人的设备体验时，请留意照片和进度会保存在这一台设备上。
+            </p>
+            <p>
+              试着把防波堤上的位置存下来，再从新页面读回。这个演示使用独立的存储位置，附三张可放大、收藏和导出的摄影原片。
+            </p>
+            <nav class="tools"><a href="./?mode=book">体验存档与相册　→</a></nav>
+            <p class="foot">实景由项目离线绘制。浏览器在演示页面实际读写存档和相册，演示页不能控制列车。</p>
+          </article>
+        </div>
+      </section>
+      <section id="film">
+        <small>04　／　車窓</small>
+        <h2>不走动，听一会儿雨。</h2>
+        <div class="pair">
+          <figure>
+            <video controls playsinline preload="none" poster="./public/album/sea4.webp" src="./public/film/rain.mp4"></video>
+            <figcaption>雨中环线　96.4 秒 · 青楓口至水鏡开门</figcaption>
+          </figure>
+          <figure>
+            <video
+              controls
+              playsinline
+              preload="none"
+              poster="./public/album/sea13.webp"
+              src="./public/film/coast.mp4"
+            ></video>
+            <figcaption>潮風線　88 秒 · 从山口看海至抵达汐見前</figcaption>
+          </figure>
+        </div>
+        <p>
+          两段均为 Three.js 低档离线逐帧绘制，768 × 432，10 帧/秒，行车速度 1 倍。也可<a href="./?mode=preview"
+            >从神社前开始试乘</a
+          >。
+        </p>
+      </section>
+      <section>
+        <small>05　／　同机位</small>
+        <h2>两次夏日旅行</h2>
+        <p>左侧为原版 5.0，右侧为 10.0。窄屏上按先旧后新的顺序排列。相机位置、焦距和里程保持一致。</p>
+        <div class="pair" id="compare"></div>
+      </section>
+      <section id="record">
+        <small>06　／　记录</small>
+        <h2>源码与运行记录</h2>
+        <nav class="tools">
+          <a href="./?mode=lake&amp;guide=1">11.1 乘车手记</a><a href="./?mode=paper">10.1 手记试样</a><a href="https://github.com/XVSHIFU/idea-playground/tree/main/natsu-maple-rail">11.1 源码</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/10.0.zip">恢复 10.0</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/7.0.zip">恢复 7.0</a
+          ><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/5.0.zip">恢复 5.0</a>
+        </nav>
+        <p>
+          GitHub 项目目录提供源码、模型、材质、声音和兼容影片。早期恢复包仍留在旧站。山林的高密度枝叶与夜间换乘仍需要实体显卡和手机测试。乘客采用程序化关节动作，近看仍有滑步或穿插风险。
+        </p>
+        <nav>
+          <a href="https://github.com/XVSHIFU/idea-playground/blob/main/natsu-maple-rail/ACCEPTANCE.md">验收记录</a><a href="https://github.com/XVSHIFU/idea-playground/blob/main/natsu-maple-rail/PERFORMANCE.md">运行测量</a
+          ><a href="https://github.com/XVSHIFU/idea-playground/blob/main/natsu-maple-rail/measurements.csv">逐帧数据</a><a href="https://github.com/XVSHIFU/idea-playground/blob/main/natsu-maple-rail/README.md">使用和授权</a
+          ><a href="https://github.com/XVSHIFU/idea-playground/blob/main/natsu-maple-rail/ROADMAP.md">开发记录</a>
+          <a href="./public/Three-LICENSE.txt">Three.js</a><a href="./public/print/Noto-CJK-license.txt">字体许可</a><a href="./public/mori/Mei-license.txt">广播许可</a>
+        </nav>
+      </section>
+    </main>
+    <footer>海風に乗って　　／　　青楓口 ・ 水鏡 ・ 汐見</footer>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const pictures=document.querySelectorAll('.carStudy img')
+      const switches=document.querySelectorAll('.studySelect button')
+      switches.forEach((b,i)=>b.addEventListener('click',()=>{
+        switches.forEach((t,j)=>{
+          t.setAttribute('aria-pressed',String(i===j))
+          pictures[j].setAttribute('aria-hidden',String(i!==j))
+        })
+      }))
+      const clock = [
+        ['05:12　晨雾', 7],
+        ['06:44　初晴', 8],
+        ['15:00　夏昼', 1],
+        ['18:46　西照', 9],
+        ['19:21　暮色', 10],
+        ['20:09　入夜', 11],
+      ]
+      const bar = $('hoursBar')
+      clock.forEach(([title, id], i) => {
+        const b = document.createElement('button')
+        b.textContent = title
+        bar.append(b)
+        b.onclick = () => {
+          for (const other of bar.children) other.setAttribute('aria-pressed', String(b === other))
+          $('still').src = './public/album/sea' + id + '.webp'
+          $('label').textContent = '水鏡湖畔　／　夏　／　' + title + '　　35 mm・16:9'
+        }
+      })
+      bar.children[3].click()
+      function print(grid, id, title) {
+        const f = document.createElement('figure')
+        const img = new Image()
+        img.alt = title
+        img.src = './public/album/sea' + id + '.webp'
+        img.loading = 'lazy'
+        const a = document.createElement('a')
+        a.href = img.src
+        a.append(img)
+        const c = document.createElement('figcaption')
+        c.textContent = title
+        f.append(a, c)
+        $(grid).append(f)
+      }
+      for (const [id, label] of [
+        [14, '汐見駅 · 海岸出口'],
+        [15, '坡道上的商店'],
+        [20, '潮水退去时'],
+        [17, '汐見渔港 · 雨夜'],
+        [5, '雨后回到参道'],
+        [21, '水鏡站台 · 初雪'],
+      ])
+        print('printsGrid', id, label)
+      for (const [i, label] of ['蓝座与青枫', '湖边长椅', '富士見'].entries()) {
+        print('compare', 'Before' + i, '5.0　' + label)
+        print('compare', i, '10.0　' + label)
+      }
+    </script>
+  </body>
+</html>

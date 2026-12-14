@@ -1,0 +1,1594 @@
+/* 11.0   乗車のしおり   |   enamel lettering on optical glass */
+#crest,
+#menu #bookmarks {
+  display: none;
+}
+#menu #finishes .choices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+#menu #finishes .choices button {
+  min-width: 0;
+  font-size: 0.84rem;
+  padding-inline: 2px;
+}
+.swatch.glass {
+  background:
+    linear-gradient(137deg, #fbfbdb88 3%, transparent 24% 64%, #d2ffde32 75%, transparent 86%),
+    linear-gradient(160deg, #306860, #0a2531);
+  box-shadow:
+    inset 0 0 0 1px #eed29a80,
+    inset 0 -6px 10px #123a4659;
+}
+#scene.spatial {
+  --look-x: 0;
+  --look-y: 0;
+  --ivory: #fff3d8;
+  --gold: #ead09a;
+  --rule-gold: #efd7a566;
+  --night: #0a2228;
+  --glow: #f4bb64;
+  --sky-ink: #ffe4b3;
+  --swing: cubic-bezier(0.19, 0.7, 0.25, 1);
+  --deck-edge: max(3.5vw, 26px, env(safe-area-inset-right));
+}
+.etch {
+  stroke: currentColor;
+  stroke-width: 1.55;
+  fill: none;
+  display: block;
+  height: auto;
+  width: 100%;
+}
+#scene.spatial.subdued {
+  --gold: #f7cd8b;
+  --glow: #ffb14d;
+  --ivory: #ffecc6;
+}
+#scene.spatial #surface {
+  touch-action: none;
+}
+.spatial #menu[data-finish='glass'].panning,
+.spatial #menu[data-finish='glass'] .glassHome,
+.spatial #controls,
+.spatial #menu[data-finish='glass'] #case.glassTop {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.spatial #menu[data-finish='glass'] input[type='range'] {
+  touch-action: none;
+}
+.spatial :is(#hud, #arrival, #controls) {
+  color: var(--ivory);
+}
+.spatial :is(#hud, #arrival) {
+  text-shadow:
+    0 1px 5px #071a16,
+    1px 3px 18px #08160ddd;
+  transform-origin: 0 45%;
+}
+.spatial #hud {
+  top: 15.5%;
+  left: 4.45%;
+  transform: perspective(1100px) rotateY(12deg) rotateZ(7.5deg);
+}
+.spatial #lineMark {
+  gap: clamp(9px, 1vw, 18px);
+}
+.spatial #lineMark .g {
+  border: 0;
+  padding: 0;
+  width: clamp(32px, 2.6vw, 48px);
+  height: auto;
+}
+.spatial #lineMark div {
+  font: 700 clamp(1.12rem, 1.6vw, 1.75rem)/1.35 var(--serif);
+  letter-spacing: 0.13em;
+}
+.spatial #lineMark small,
+.spatial #climateBtn span,
+.spatial #arrival span {
+  display: none;
+}
+.spatial #climateBtn {
+  gap: 0.68em;
+  font:
+    500 clamp(1.12rem, 1.55vw, 1.8rem) Georgia,
+    serif;
+  letter-spacing: 0.035em;
+}
+.spatial #climateBtn::before {
+  height: 1.2em;
+  background: #ffeccab3;
+  margin: 0 3px 0 0;
+}
+.spatial #climateBtn svg {
+  width: 1.28em;
+  height: 1.28em;
+  stroke-width: 1.36;
+}
+.spatial:not(.ashore) #arrival {
+  bottom: auto;
+  top: 53%;
+  left: 4.65%;
+  max-width: 36vw;
+  transform: perspective(1000px) rotateY(9deg) rotateZ(-2deg);
+}
+.spatial #arrival div {
+  font: 500 clamp(1.1rem, 1.55vw, 1.85rem)/1.35 var(--serif);
+  letter-spacing: 0.2em;
+}
+.spatial #arrival div::before {
+  height: 1.05em;
+  width: 3px;
+  background: #fa7236;
+  box-shadow: 0 0 8px #ffab6247;
+}
+.spatial #arrival strong {
+  font: 700 clamp(2.3rem, 3.95vw, 4.5rem)/1.2 var(--serif);
+  letter-spacing: 0.12em;
+  margin: 0.18em 0 0.12em;
+}
+.spatial #arrival small {
+  display: block;
+  font:
+    500 clamp(0.88rem, 1.13vw, 1.18rem)/1.15 Georgia,
+    serif;
+  letter-spacing: 0.235em;
+  color: inherit;
+  margin: 0;
+}
+.spatial #arrival small:empty {
+  display: none;
+}
+.spatial #arrival p {
+  margin: 0.78em 0 0;
+  gap: 0.51em;
+  flex-wrap: wrap;
+  font: 500 clamp(0.92rem, 1.22vw, 1.3rem)/1.55 var(--serif);
+  letter-spacing: 0.12em;
+}
+.spatial #arrival p .g {
+  width: 1.18em;
+  height: 1.18em;
+  stroke-width: 1.25;
+}
+.spatial #arrival i {
+  height: 0.9em;
+  margin: 0 3px;
+}
+.spatial #hud:before {
+  opacity: 0.68;
+}
+.spatial #arrival:before {
+  opacity: 0.8;
+}
+.spatial #quietView {
+  background: #081c1e52;
+  border: 1px solid #fff7de44;
+  color: #fff2d7;
+  right: var(--deck-edge);
+}
+.spatial #instruction,
+.spatial #notice {
+  font: 400 0.875rem/1.5 var(--sans);
+  color: #fff0d5;
+  border: 1px solid #f8d89e44;
+  padding: 9px 16px;
+  border-radius: 30px;
+  background: #0c252ac4;
+  top: max(19px, env(safe-area-inset-top));
+  bottom: auto;
+}
+.spatial #instruction span {
+  display: inline;
+  margin-left: 14px;
+  color: #ffefd7ce;
+}
+.spatial #use {
+  color: var(--ivory);
+  background: #071e25ad;
+  border-color: #e7cb9169;
+}
+.spatial.awake:not(.ashore) #use {
+  left: auto;
+  right: calc(50% + 1vw);
+  bottom: max(5.3vh, 32px);
+  transform: none;
+}
+.spatial.awake.ashore #use {
+  left: auto;
+  right: var(--edge);
+  bottom: 104px;
+  transform: none;
+}
+.spatial #controls {
+  --pad: 20px;
+  width: clamp(535px, 46.5vw, 760px);
+  bottom: max(5vh, 22px, env(safe-area-inset-bottom));
+  right: var(--deck-edge);
+  transform-origin: 58% 75%;
+  transform: translateY(14px);
+  transition:
+    transform 0.42s var(--swing),
+    opacity 0.32s;
+  color: var(--ivory);
+}
+.spatial:not(.still).awake #controls {
+  transform: perspective(1350px) translate3d(calc(var(--look-x) * 4px), calc(var(--look-y) * 3px), 0px)
+    rotateY(calc(-5.5deg + var(--look-x) * 1.6deg)) rotateX(calc(3deg - var(--look-y) * 1.8deg))
+    rotateZ(-0.7deg);
+}
+.spatial.still.awake #controls {
+  transform: none;
+}
+.spatial #controls nav,
+.spatial #options:not([hidden]),
+.spatial #finderBar,
+.spatial #pausePoint {
+  color: var(--ivory);
+  border: 1px solid var(--rule-gold);
+  background: linear-gradient(140deg, #4969554a, transparent 32%, #19374637 97%), rgba(7, 31, 36, 0.8);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  box-shadow:
+    inset 0 1px 0 #fff2c933,
+    0 8px 22px #03101042;
+}
+.spatial #controls nav {
+  height: clamp(55px, 3.9vw, 66px);
+  border-radius: 40px;
+  gap: 0;
+  padding: 3px 10px 3px 14px;
+  justify-content: space-between;
+  border-color: #e8ce9eaf;
+}
+.spatial #controls nav button {
+  color: inherit;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex: 0 1 auto;
+  border-radius: 24px;
+}
+.spatial #controls button svg:not(.etch) {
+  width: 22px;
+  height: 22px;
+}
+.spatial #controls #guide {
+  flex-direction: row;
+  order: -1;
+  gap: 8px;
+  flex: 0 1 auto;
+  white-space: nowrap;
+  width: auto;
+  padding: 0 8px 0 0;
+  justify-content: flex-start;
+}
+.spatial #guide b {
+  font: 700 clamp(1rem, 1.25vw, 1.38rem) var(--serif);
+  letter-spacing: 0.14em;
+}
+.spatial #guide .etch {
+  width: clamp(30px, 2.25vw, 38px);
+  color: var(--gold);
+  flex: none;
+}
+.spatial #controls #guide .g-next {
+  transform: rotate(-90deg);
+  width: 16px;
+  height: 16px;
+}
+.spatial #controls #transport {
+  order: 2;
+  display: flex;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+.spatial #transport button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.spatial #controls :is(#routeBtn, #weatherBtn, #moreBtn) {
+  display: none;
+}
+.spatial #controls :is(#position, #takeBtn) {
+  font-size: 0;
+  gap: 0;
+  order: 1;
+}
+.spatial #controls #dockAction {
+  font-size: 1rem;
+  order: 4;
+  flex: none;
+  width: auto;
+}
+.spatial #controls #screen {
+  display: none;
+}
+.spatial #controls #speed {
+  display: none;
+}
+.spatial #controls #moreBtn {
+  display: flex;
+  font-size: 0;
+  gap: 0;
+  order: 3;
+}
+.spatial #controls #transport.expanded {
+  position: absolute;
+  inset: auto 0 calc(100% + 10px) auto;
+  background: #0b2327ed;
+  border: 1px solid var(--rule-gold);
+  border-radius: 30px;
+  padding: 3px 11px;
+}
+.spatial #controls #transport.expanded :is(#screen, #speed) {
+  display: flex;
+}
+.spatial #controls:has(.expanded) #options {
+  bottom: calc(100% + 75px);
+}
+.spatial #controls #options {
+  z-index: 2;
+}
+.spatial #controls #options:not([hidden]) {
+  background-color: #091f24ed;
+  right: 8px;
+  border-radius: 18px;
+}
+.spatial #options.list .active {
+  color: var(--gold);
+}
+.spatial #controls #dockRoute {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: relative;
+  padding: 0;
+  background: none;
+  overflow: visible;
+  cursor: pointer;
+  margin: 0 auto -4px;
+}
+.spatial #dockRoute .panorama {
+  aspect-ratio: 3.98;
+  transition: transform 0.34s;
+  pointer-events: none;
+}
+.spatial #dockRoute:hover .panorama {
+  transform: translateY(-3px);
+}
+.spatial #controls:not(:has(#options[hidden])) #dockRoute,
+.spatial #controls:has(.expanded) #dockRoute {
+  display: none;
+  pointer-events: none;
+}
+.spatial.ashore #controls #dockRoute {
+  display: none;
+}
+.spatial #controls #dockAction b,
+.spatial #menu .way b {
+  height: 2.1em;
+  min-width: 7.5em;
+  padding: 0 0.98em;
+  border-radius: 30px;
+  font: 700 clamp(0.94rem, 1.11vw, 1.22rem) var(--serif);
+  letter-spacing: 0.095em;
+  background: linear-gradient(#fff5d9, #e8d0a4);
+  color: #102a31;
+  box-shadow:
+    0 1px 2px #03191d8c,
+    inset 0 0 0 1px #fff6ca9c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.62em;
+  text-shadow: 0 1px #fff7dd;
+  white-space: nowrap;
+  transition: filter 0.2s;
+}
+.spatial #menu .way {
+  background: none;
+  flex: none;
+  border-radius: 24px;
+}
+.spatial #menu .way:hover b,
+.spatial #controls #dockAction:hover b {
+  filter: brightness(1.085);
+}
+.spatial :is(.way, #dockAction) i {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: #8d8a71;
+  border: 1px solid #59573e;
+  box-shadow:
+    inset 0 1px 2px #352c2166,
+    0 1px 0 #fff9;
+}
+.spatial :is(.way, #dockAction).lit i {
+  background: #f05227;
+  border-color: #782f19;
+  box-shadow:
+    inset 0 1px 1px #fff7,
+    0 0 6px #f0501485;
+}
+.spatial #controls #dockAction.lit b:after,
+.spatial #menu .way.lit b:after {
+  content: '✓';
+  font: 700 0.78rem var(--sans);
+  margin-left: -0.2em;
+}
+
+/* The two paintings have different bridge deck heights. Train, captions
+   and station targets remain independent of the background opacity. */
+.panorama {
+  --deck: 60%;
+  --arc: -0.9px;
+  width: 100%;
+  aspect-ratio: 2.42;
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 5px 8px #00131747);
+  background: radial-gradient(ellipse at 55% 61%, #172f3694 20%, transparent 67%);
+}
+.panorama.sea {
+  --deck: 64.7%;
+  --paint: #d35528;
+}
+.panorama :is(.behind, .vista, .distance, .foreground, .petals) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 0.52s var(--swing);
+}
+.panorama .behind {
+  color: var(--sky-ink);
+  transform: translate3d(calc(var(--look-x) * -5px), calc(var(--look-y) * -3px), 0);
+}
+.panorama .disk {
+  position: absolute;
+  width: 5.5%;
+  aspect-ratio: 1;
+  top: 4%;
+  left: 76%;
+  border-radius: 50%;
+  background: linear-gradient(#f07d3c, #fbc684);
+  box-shadow: 0 0 12px #ffc5793b;
+}
+.panorama .calligraphy {
+  position: absolute;
+  left: 23%;
+  width: 68%;
+  top: 4%;
+  color: #f6dfb5b8;
+  animation: cloudDrift 41s ease-in-out infinite alternate;
+}
+@keyframes cloudDrift {
+  from {
+    transform: translateX(-8%);
+  }
+  to {
+    transform: translateX(8%);
+  }
+}
+.panorama .vista {
+  transform: translate3d(calc(var(--look-x) * 2px), calc(var(--look-y) * 1.6px), 0);
+}
+.panorama .distance,
+.panorama .foreground {
+  background: url('../public/print/kaede.webp') no-repeat center/100% 100%;
+}
+.panorama.sea :is(.distance, .foreground) {
+  background-image: url('../public/print/sea.webp');
+}
+.panorama .distance {
+  transform: translate3d(calc(var(--look-x) * -3.5px), calc(var(--look-y) * -2px), 0);
+  mask-image: linear-gradient(#000 30%, transparent 49%);
+  opacity: 0.87;
+}
+.panorama .foreground {
+  mask-image: linear-gradient(transparent 27%, #000 46%, #000 83%, #0007 96%, #0001);
+  opacity: 0.97;
+}
+.panorama .course {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: var(--deck);
+  height: 2px;
+  border-radius: 100%;
+  background: #fcdfa6;
+  box-shadow: 0 1px 3px #06202d99;
+}
+.panorama .course::before,
+.panorama .course::after {
+  content: '';
+  position: absolute;
+  width: clamp(8px, 0.7vw, 12px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  top: 50%;
+  border: 2px solid #fff1c9;
+  box-shadow: 0 0 3px #061a26;
+  background: #10313b;
+}
+.panorama .course::before {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.panorama .course::after {
+  right: 0;
+  transform: translate(50%, -50%);
+}
+.panorama .trolley {
+  position: absolute;
+  top: var(--deck);
+  left: var(--location, 50%);
+  width: 12%;
+  transform: translate(-50%, -98%);
+  filter: drop-shadow(0px 2px 2px #031b23a6);
+}
+.spatial #controls .trolley .etch,
+.spatial #menu .trolley .etch {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.panorama .pin,
+#menu .panorama button.pin {
+  color: #ffeabe;
+  position: absolute;
+  top: calc(var(--deck) - 1.15em);
+  font: 700 clamp(0.94rem, 1.25vw, 1.3rem)/1.35 var(--serif);
+  transform: translate(-50%, -100%);
+  width: max-content;
+  letter-spacing: 0.09em;
+  min-height: 0;
+  display: block;
+  padding: 6px 0;
+  white-space: nowrap;
+  background: none;
+  filter: drop-shadow(0 1px 2px #051626b3);
+  transition: filter 0.2s;
+}
+.panorama .pin0 {
+  left: 9%;
+}
+.panorama .pin1 {
+  left: 91%;
+}
+.panorama .pin b {
+  display: block;
+  padding: 3px 0.66em;
+  background: #efd6a1;
+  position: relative;
+  isolation: isolate;
+  clip-path: polygon(
+    0 5px,
+    5px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px)
+  );
+}
+.panorama .pin b:before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: linear-gradient(135deg, #15333b, #0b202d);
+  clip-path: inherit;
+  z-index: -1;
+}
+#menu .panorama .pin:hover {
+  filter: brightness(1.24) drop-shadow(0 0 6px #ffde9188);
+}
+.panorama .pin:after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 50%;
+  height: calc(1.15em + 1px);
+  width: 1px;
+  background: #efd6a1;
+}
+#dockRoute .panorama .pin {
+  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+  top: var(--deck);
+  transform: translate(-50%, 1px);
+}
+#dockRoute .pin b {
+  background: none;
+  text-shadow:
+    0 1px 5px #00191a,
+    0 0 10px #001e24;
+  padding-inline: 0;
+}
+#dockRoute .pin b:before,
+#dockRoute .pin:after {
+  display: none;
+}
+#dockRoute .foreground {
+  mask-image: linear-gradient(transparent 24%, #000 41% 63%, #0004 83%, transparent 100%);
+}
+#dockRoute .trolley {
+  width: 10.5%;
+}
+.panorama .petals {
+  overflow: hidden;
+  display: none;
+}
+.spatial:not([data-season='summer']) .petals {
+  display: block;
+}
+.panorama .petals i {
+  position: absolute;
+  left: 18%;
+  width: 1.1%;
+  aspect-ratio: 1;
+  top: 30%;
+  background: #ffe1e2;
+  border-radius: 90% 10%;
+  animation: leafFall 7s ease-in-out infinite;
+}
+.panorama .petals i:nth-child(2) {
+  left: 78%;
+  animation-delay: -5s;
+}
+.panorama .petals i:nth-child(3) {
+  left: 22%;
+  animation-delay: -3s;
+}
+.panorama .petals i:nth-child(4) {
+  left: 64%;
+  animation-delay: -2s;
+}
+.panorama .petals i:nth-child(5) {
+  left: 35%;
+  animation-delay: -4s;
+}
+.panorama .petals i:nth-child(6) {
+  left: 9%;
+  animation-delay: -1s;
+}
+.panorama .petals i:nth-child(7) {
+  left: 84%;
+  animation-delay: -6s;
+}
+@keyframes leafFall {
+  0% {
+    transform: translate(-2em, -3em) rotate(20deg);
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+  }
+  64% {
+    transform: translate(0.7em, 2em) rotate(390deg);
+  }
+  100% {
+    transform: translate(0.25em, 5em) rotate(600deg);
+    opacity: 0;
+  }
+}
+.spatial[data-season='autumn'] .petals i {
+  background: #ef772d;
+}
+.spatial[data-season='winter'] .petals i {
+  background: #fff;
+  border-radius: 100%;
+  width: 0.65%;
+}
+.spatial[data-season='spring'] .foreground {
+  filter: hue-rotate(-14deg) brightness(1.1);
+}
+.spatial[data-season='autumn'] .foreground {
+  filter: sepia(0.54) hue-rotate(-33deg) saturate(1.85);
+}
+.spatial[data-season='winter'] :is(.distance, .foreground) {
+  filter: grayscale(0.66) brightness(1.3);
+  opacity: 0.83;
+}
+.spatial[data-air='fog'] .distance {
+  opacity: 0.5;
+}
+.spatial[data-air='rain'] .behind,
+.spatial[data-air='cloudy'] .disk {
+  opacity: 0.5;
+}
+.spatial[data-air='rain'] .disk,
+.spatial[data-air='snow'] .disk {
+  display: none;
+}
+.spatial[data-air='rain'] .petals {
+  display: none;
+}
+.spatial[data-air='rain'] .vista:after {
+  content: '';
+  position: absolute;
+  inset: 5% 3%;
+  background: repeating-linear-gradient(111deg, transparent 0 9px, #ebf6ef65 10px, transparent 11px 20px);
+  mask-image: radial-gradient(#0004, transparent 75%);
+  animation: drizzle 1.6s linear infinite;
+}
+@keyframes drizzle {
+  to {
+    transform: translateX(-21.4px);
+  }
+}
+.spatial[data-sun='night'] .disk {
+  background: #ffefcf;
+  box-shadow: 0 0 14px #fff2d566;
+}
+.spatial[data-sun='low'] .disk {
+  top: 11%;
+}
+.spatial[data-sun='night'] .distance {
+  opacity: 0.59;
+}
+.spatial.subdued .panorama {
+  background: radial-gradient(ellipse, #16324370, transparent 70%);
+}
+.spatial.subdued .panorama :is(.foreground, .distance) {
+  opacity: 0.72;
+}
+.spatial .panorama :is(.foreground, .distance, .disk) {
+  transition:
+    opacity 1.5s,
+    filter 1.5s,
+    transform 0.6s var(--swing);
+}
+.spatial:is(.paused, .still) .panorama *,
+.spatial:is(.paused, .still) .panorama .vista:after {
+  animation-play-state: paused;
+}
+.spatial:not(.awake) #controls .panorama * {
+  animation-play-state: paused;
+}
+
+/* Open guide. Only the inked sheet is filtered; the rest of the cabin stays sharp. */
+#menu[data-finish='glass'] {
+  --fg: var(--ivory);
+  --muted: #e3e6d8;
+  --accent: #ffad7f;
+  --soft: #deeddf16;
+  --sea: #9edada;
+  --action: #edd5a5;
+  --rule: #eddaac56;
+  --buttonText: #11282c;
+  --ink: #122b2e;
+  --stub: #132e33;
+  --pad: clamp(18px, 2.05vw, 34px);
+  --inset: 0px;
+  --bg: #102c32;
+  --radius: clamp(20px, 1.94vw, 34px);
+  touch-action: none;
+  color-scheme: dark;
+}
+#menu[data-finish='glass'].panning {
+  cursor: grabbing;
+}
+#menu[data-finish='glass'] #case {
+  flex-shrink: 0;
+  --tilt: -4deg;
+  width: clamp(428px, 37vw, 624px);
+  margin-right: var(--deck-edge);
+  max-height: calc(94dvh - 24px);
+  background:
+    linear-gradient(152deg, #fffde511 0%, #37584e0a 32%, #051b2b20 86%),
+    linear-gradient(174deg, #0e292da8, #092329c0 45%, #061e28ca);
+  border: 1px solid #ffe0a796;
+  box-shadow:
+    0 20px 56px #00120f38,
+    inset 0 0 0 1px #ffeabb13,
+    inset 0 1px 0 #fff3cf57,
+    inset 0 -1px 0 #a8d6dc38;
+  -webkit-backdrop-filter: blur(13px) saturate(80%);
+  backdrop-filter: blur(13px) saturate(80%);
+  animation: unfold 0.38s var(--swing);
+  transform-origin: center 55%;
+  transform: perspective(1380px) translate3d(calc(5px * var(--look-x)), calc(3px * var(--look-y)), 0)
+    rotateY(calc(var(--tilt) + 2deg * var(--look-x))) rotateX(calc(0.9deg - 1.6deg * var(--look-y)))
+    rotateZ(-0.58deg);
+  transition:
+    transform 0.56s var(--swing),
+    border-color 1s;
+  touch-action: pan-y;
+}
+#menu[data-finish='glass'] #case.glassTop {
+  --tilt: -9deg;
+  background:
+    radial-gradient(ellipse at calc(64% - 34% * var(--look-x)) -20%, #fff1b316, transparent 51%),
+    linear-gradient(176deg, #091f24a3 0%, rgba(8, 32, 30, 0.3) 25%, #0d333751 44%, #0c2828a6 65%, #061d27b9);
+  -webkit-backdrop-filter: blur(3px) saturate(84%);
+  backdrop-filter: blur(3px) saturate(84%);
+}
+#scene.subdued #menu[data-finish='glass'] #case {
+  border-color: #e5c18788;
+}
+#scene.subdued #menu[data-finish='glass'] #case.glassTop {
+  background: linear-gradient(167deg, #5d563236, #07192685 40%, #0d252cd9);
+}
+#menu[data-finish='glass'] #case:after {
+  box-shadow: inset 0 0 16px #f9e3b70e;
+  z-index: 0;
+  background: linear-gradient(128deg, #ffffdc07, transparent 20%, transparent 64%, #d8f4fc05);
+}
+#menu[data-finish='glass'] #case:before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: calc(53% + var(--look-x) * 19%);
+  width: 27%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #fff6d9, transparent);
+  filter: drop-shadow(0 0 5px #ffd894);
+  transition: left 0.75s var(--swing);
+  pointer-events: none;
+}
+#scene.showcase.spatial #hud {
+  display: none;
+}
+#scene.showcase #stockTray .choices:has([data-stock='glass']) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#scene.still #menu[data-finish='glass'] #case {
+  transform: none;
+  animation: none;
+}
+@keyframes unfold {
+  from {
+    opacity: 0.22;
+    transform: perspective(1380px) translate3d(0, 5dvh, -45px) rotateX(7deg) rotateY(-12deg);
+  }
+}
+#menu[data-finish='glass'] :is(.binding, .stitch, #seal) {
+  display: none;
+}
+#menu[data-finish='glass'] #case header {
+  padding: clamp(13px, 1.2vw, 22px) calc(var(--pad) - 10px) 12px var(--pad);
+  gap: 4px;
+  min-height: 0;
+}
+#menu[data-finish='glass'] #case.glassTop header {
+  padding-bottom: 6px;
+}
+#menu[data-finish='glass'] #case header button {
+  font-size: 1rem;
+  color: var(--ivory);
+  border-radius: 50%;
+}
+#menu[data-finish='glass'] #case header .g {
+  width: 1.45em;
+  height: 1.45em;
+  stroke-width: 1.35;
+}
+#menu[data-finish='glass'] #heading {
+  font-size: clamp(1.4rem, 1.95vw, 2.1rem);
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 5px #132124bd;
+}
+#menu[data-finish='glass'] #case.glassTop #crest {
+  display: flex;
+  margin-right: 4%;
+  align-items: center;
+  color: var(--gold);
+}
+#crest:after {
+  content: '';
+  border-right: 1px solid #f7dcaaa8;
+  height: 1.5em;
+  margin-left: clamp(10px, 1.2vw, 21px);
+}
+#crest .etch {
+  width: clamp(32px, 2.8vw, 46px);
+}
+#menu[data-finish='glass'] #case.glassTop #bookmarks {
+  display: flex;
+  margin-left: auto;
+}
+#menu[data-finish='glass'] #case.glassTop #tune {
+  margin-left: 0;
+}
+#menu[data-finish='glass'] #case .glassHome {
+  padding: 0;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  animation: none;
+}
+#menu[data-finish='glass'] #pages > div {
+  touch-action: pan-y;
+}
+#menu[data-finish='glass'] .glassHome .panorama {
+  margin: 0 auto;
+  width: 99%;
+  max-height: 38dvh;
+}
+.glassHome .panorama .vista {
+  mask-image: linear-gradient(90deg, transparent, #000 5% 95%, transparent);
+}
+#menu[data-finish='glass'] .interchange {
+  font: 700 clamp(1rem, 1.21vw, 1.24rem) var(--serif);
+  padding: 0 var(--pad) clamp(7px, 0.62vw, 11px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#menu[data-finish='glass'] .toLine {
+  gap: 0;
+  letter-spacing: 0.075em;
+}
+#menu[data-finish='glass'] .toLine span {
+  border-left: 1px solid #efd7a593;
+  padding-left: 1em;
+  margin-left: 1em;
+}
+#menu[data-finish='glass'] .toLine .g-turn {
+  width: 1.6em;
+  height: 1.6em;
+  color: var(--gold);
+}
+#menu[data-finish='glass'] .toLine .g-next {
+  width: 0.85em;
+  margin-left: 0.35em;
+}
+#menu[data-finish='glass'] .engraved {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-inline: var(--pad);
+  border-block: 1px solid var(--rule-gold);
+  padding-block: clamp(12px, 1.23vw, 19px);
+}
+#menu[data-finish='glass'] .engraved button {
+  flex-direction: column;
+  font: 700 clamp(1rem, 1.22vw, 1.25rem) var(--serif);
+  gap: 6px;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 3px #00191a;
+}
+.engraved .etch {
+  width: clamp(51px, 4.7vw, 78px);
+  color: var(--gold);
+  filter: drop-shadow(0 2px 4px #081717a1);
+  transition: transform 0.24s;
+}
+#menu .engraved button:hover .etch {
+  transform: translateY(-3px);
+}
+#menu[data-finish='glass'] #case footer {
+  padding: 11px var(--pad) 14px;
+  align-items: center;
+}
+#menu[data-finish='glass'] #case #resume {
+  font: 700 1.03rem var(--serif);
+  border-radius: 28px;
+  box-shadow: none;
+  min-height: 44px;
+}
+#menu[data-finish='glass'] #case.glassTop footer {
+  gap: 4px;
+  justify-content: flex-end;
+}
+#menu[data-finish='glass'] #case.glassTop #resume {
+  font-size: clamp(1rem, 1.16vw, 1.23rem);
+  background: none;
+  color: var(--ivory);
+  white-space: nowrap;
+  display: flex;
+  flex: none;
+  gap: 0;
+  padding-left: 6px;
+  letter-spacing: 0.1em;
+}
+#menu[data-finish='glass'] #case.glassTop #resume:before {
+  content: '';
+  height: 1.14em;
+  border-left: 1px solid var(--rule-gold);
+  margin-right: clamp(12px, 1vw, 20px);
+}
+#menu[data-finish='glass'] #case.glassTop #resume:hover {
+  color: #fff;
+  filter: drop-shadow(0 0 5px #fff5);
+}
+#tripMix {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  margin-left: -0.5rem;
+  gap: 1px;
+}
+#menu #tripMix button {
+  min-width: 38px;
+  font:
+    400 clamp(1.08rem, 1.36vw, 1.45rem) Georgia,
+    serif;
+  gap: 0.26em;
+  letter-spacing: 0.01em;
+}
+#menu #tripMix .mSpeed {
+  padding: 0 0.35em;
+}
+#menu #tripMix .mSpeed small {
+  font:
+    400 0.72em Georgia,
+    serif;
+  color: var(--ivory);
+  letter-spacing: 0.01em;
+}
+#tripMix svg {
+  stroke-width: 1.42;
+  width: 24px;
+  height: 24px;
+}
+#tripMix input.mRange {
+  min-width: 35px;
+  height: 40px;
+  width: 100%;
+  max-width: 34%;
+  margin: 0 0.6em 0 0.3em;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+}
+#tripMix .mRange::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--ivory) var(--fill), #faebc075 var(--fill));
+  border-radius: 4px;
+}
+#tripMix .mRange::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: #ffefcb;
+  box-shadow: 0 1px 5px #0013;
+}
+#tripMix .mRange::-moz-range-thumb {
+  background: #ffefcb;
+  border: none;
+}
+#tripMix .mRange::-moz-range-track {
+  background: #faebc099;
+  height: 2px;
+}
+#tripMix .speedLine {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  background: #0a252bf5;
+  box-shadow: 0 4px 16px #001a;
+  border: 1px solid var(--rule-gold);
+  border-radius: 24px;
+  padding: 0 10px 0 16px;
+  max-width: 92%;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+#tripMix .speedLine input {
+  min-width: 50px;
+}
+#scene.spatial .swatch.glass {
+  background-color: #16433a;
+}
+#menu[data-finish='glass'] .skies span {
+  background: linear-gradient(transparent, #04151dec);
+}
+#menu[data-finish='glass'] .reserve i {
+  background: #61706e;
+}
+#menu[data-finish='glass'] .reserve[aria-checked='true'] i {
+  background: #3d8d67;
+}
+#menu[data-finish='glass'] .reserve span small {
+  color: var(--muted);
+}
+#menu[data-finish='glass'] .records p[role='status'] {
+  background: #132d30;
+}
+#menu[data-finish='glass'] #reset {
+  color: #ffb083;
+}
+#menu[data-finish='glass'] .glassHome .panorama button.pin:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+}
+#menu[data-finish='glass'] #case .skies button {
+  border-radius: 9px;
+}
+#scene.film.spatial #menu #bookmarks {
+  display: none;
+}
+#scene.film.spatial #menu #tune {
+  margin-left: auto;
+}
+
+#scene.film.spatial #menu .glassHome :is([data-page='sky'], [data-page='shutter']) {
+  display: none;
+}
+
+/* Adapt the virtual distance and keep touch targets reachable. */
+@media (max-width: 1130px) {
+  .spatial #controls {
+    width: min(54vw, 540px);
+    min-width: 470px;
+  }
+  .spatial #controls #transport:not(.expanded) {
+    position: static;
+    display: flex;
+    background: none;
+  }
+  .spatial #controls #transport:not(.expanded) #sound {
+    display: none;
+  }
+  .spatial #controls #guide .g-next {
+    display: none;
+  }
+  .spatial #controls #dockAction b {
+    font-size: 0.9rem;
+  }
+  .spatial #hud {
+    top: 12%;
+  }
+  .spatial.awake:not(.ashore) #use {
+    right: var(--edge);
+    bottom: calc(23vh + 88px);
+  }
+  .spatial #notice {
+    top: 17px;
+    font-size: 0.8rem;
+  }
+  .spatial #arrival i {
+    display: none;
+  }
+  .spatial #arrival p {
+    column-gap: 0.35em;
+    font-size: 0.92rem;
+  }
+  .spatial:not(.ashore) #arrival {
+    max-width: 36vw;
+  }
+}
+@media (max-height: 620px) {
+  #menu[data-finish='glass'] #case {
+    width: min(45vw, 410px);
+    --pad: 18px;
+    --tilt: -5deg;
+  }
+  #menu[data-finish='glass'] #case.glassTop {
+    --tilt: -6deg;
+  }
+  #menu[data-finish='glass'] #case header {
+    padding-block: 5px;
+  }
+  #menu[data-finish='glass'] #case .panorama {
+    aspect-ratio: 2.72;
+  }
+  #menu[data-finish='glass'] #case footer {
+    padding-block: 4px 6px;
+  }
+  #menu[data-finish='glass'] .engraved {
+    padding-block: 6px;
+  }
+  #menu[data-finish='glass'] .engraved button {
+    font-size: 0.9rem;
+    gap: 3px;
+  }
+  #menu .engraved .etch {
+    width: 42px;
+  }
+  #menu[data-finish='glass'] .interchange {
+    padding-bottom: 3px;
+  }
+  .spatial #arrival p {
+    font-size: 0.875rem;
+    margin-top: 0.4em;
+  }
+  .spatial #arrival strong {
+    font-size: 2rem;
+  }
+  .spatial #controls {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .spatial #controls #dockRoute {
+    width: 92%;
+  }
+}
+@media (max-width: 930px) {
+  .spatial #controls {
+    min-width: 0;
+    width: clamp(386px, 55vw, 490px);
+  }
+  .spatial #controls nav {
+    gap: 0;
+    padding: 3px 7px;
+  }
+  .spatial #controls nav button {
+    min-width: 39px;
+    width: 39px;
+  }
+  .spatial #controls #guide {
+    padding: 0 2px;
+    gap: 6px;
+  }
+  .spatial #controls #guide b {
+    letter-spacing: 0.06em;
+  }
+  .spatial #controls #dockAction b {
+    min-width: 6.3em;
+    font-size: 0.86rem;
+    padding: 0 0.65em;
+    gap: 0.4em;
+  }
+  #menu[data-finish='glass'] #case {
+    margin-right: var(--deck-edge);
+    width: min(52vw, 418px);
+  }
+  #menu[data-finish='glass'] .toLine span {
+    margin-left: 0.65em;
+    padding-left: 0.65em;
+  }
+  .spatial:not(.ashore) #arrival {
+    left: 4%;
+    max-width: 34vw;
+  }
+  .spatial #arrival strong {
+    font-size: 1.9rem;
+  }
+  .spatial #arrival p {
+    font-size: 0.875rem;
+  }
+  .spatial #arrival p svg:not(:first-child) {
+    display: none;
+  }
+  .spatial #arrival p i {
+    display: block;
+    width: 100%;
+    height: 0;
+  }
+  .spatial #hud {
+    left: 4%;
+    top: 8%;
+  }
+  .spatial #climateBtn {
+    margin-left: 12px;
+  }
+  .spatial #instruction,
+  .spatial #notice {
+    top: 8px;
+    max-width: 45vw;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
+  #scene.spatial {
+    --deck-edge: 13px;
+  }
+  #scene.spatial #hud {
+    top: max(18px, env(safe-area-inset-top));
+    left: 5%;
+    transform: rotate(2deg);
+  }
+  #scene.spatial #climateBtn {
+    display: flex;
+    gap: 7px;
+  }
+  .spatial #quietView {
+    right: 14px;
+    top: max(18px, env(safe-area-inset-top));
+  }
+  .spatial:not(.ashore) #arrival {
+    max-width: 88%;
+    top: auto;
+    bottom: calc(clamp(100px, 27vw, 180px) + 94px + env(safe-area-inset-bottom));
+    left: 6%;
+    transform: rotate(-1deg);
+  }
+  #scene.spatial.reading #arrival {
+    display: none;
+  }
+  .spatial #arrival small {
+    display: inline-block;
+    margin-left: 0.7em;
+    font-size: 0.8125rem;
+  }
+  .spatial #arrival div {
+    font-size: 0.99rem;
+  }
+  .spatial #arrival p i {
+    display: inline-block;
+    height: 0.83em;
+    width: 1px;
+  }
+  .spatial #arrival p svg:not(:first-child) {
+    display: inline-block;
+  }
+  .spatial #instruction,
+  .spatial #notice {
+    top: max(87px, calc(59px + env(safe-area-inset-top)));
+    max-width: 91vw;
+    width: max-content;
+    font-size: 0.82rem;
+    padding: 7px 12px;
+  }
+  .spatial #controls,
+  .spatial.awake #controls {
+    width: calc(100% - 26px);
+    left: 13px;
+    right: auto;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    transform: none !important;
+  }
+  .spatial #controls #dockRoute {
+    width: 100%;
+    margin-bottom: -1px;
+  }
+  .spatial #dockRoute .panorama {
+    aspect-ratio: 3.4;
+  }
+  .spatial #controls #dockAction b {
+    font-size: 0.875rem;
+  }
+  .spatial #controls #transport:not(.expanded) {
+    display: none;
+  }
+  .spatial #controls nav button {
+    min-width: 40px;
+    width: 40px;
+    min-height: 44px;
+  }
+  .spatial #controls nav {
+    height: 54px;
+    gap: 0;
+  }
+  .spatial #controls #guide .etch {
+    width: 27px;
+  }
+  .spatial #controls #guide b {
+    font-size: 0.96rem;
+  }
+  #menu[data-finish='glass'] #case {
+    --pad: 18px;
+    --radius: 22px;
+    width: calc(100% - 20px);
+    margin: 0 10px max(11px, env(safe-area-inset-bottom));
+    max-height: calc(100dvh - env(safe-area-inset-bottom) - 94px - env(safe-area-inset-top));
+    border-radius: var(--radius);
+    transform: perspective(1150px) rotateX(2.6deg) rotateY(-1.5deg);
+  }
+  #menu[data-finish='glass'] #case header {
+    padding-block: 9px 5px;
+  }
+  #menu[data-finish='glass'] #case.glassTop #crest {
+    margin-right: 8px;
+  }
+  #menu[data-finish='glass'] #case header button {
+    width: 39px;
+  }
+  #menu[data-finish='glass'] #case #heading {
+    font-size: 1.28rem;
+    letter-spacing: 0.1em;
+  }
+  #menu[data-finish='glass'] #crest:after {
+    margin-left: 10px;
+  }
+  #menu[data-finish='glass'] .panorama .pin {
+    font-size: 0.875rem;
+  }
+  #menu[data-finish='glass'] .panorama .pin b {
+    padding-inline: 0.4em;
+  }
+  #menu[data-finish='glass'] #case footer {
+    padding: 6px var(--pad) 10px;
+  }
+  #menu[data-finish='glass'] .interchange {
+    font-size: 0.94rem;
+  }
+  #menu[data-finish='glass'] .toLine span {
+    margin-left: 9px;
+    padding-left: 9px;
+  }
+  #menu[data-finish='glass'] .engraved button {
+    font-size: 0.94rem;
+  }
+  #menu[data-finish='glass'] .engraved .etch {
+    width: 46px;
+  }
+  #tripMix .speedLine {
+    left: 9px;
+  }
+  #tripMix button.mSpeed small {
+    font-size: 0.75rem;
+  }
+  #menu #tripMix button {
+    font-size: 1rem;
+    min-width: 33px;
+  }
+  #menu #tripMix .mSpeed {
+    padding: 0 0.15em;
+  }
+  #tripMix .mRange {
+    margin: 0;
+  }
+  #menu[data-finish='glass'] #case.glassTop #resume {
+    font-size: 0.94rem;
+    letter-spacing: 0.03em;
+    padding-left: 1px;
+  }
+  #menu[data-finish='glass'] #case.glassTop #resume:before {
+    margin-right: 0.65em;
+  }
+  .spatial.awake:not(.ashore) #use {
+    bottom: auto;
+    top: 27%;
+    right: 16px;
+  }
+  .spatial.ashore #use {
+    bottom: 90px;
+  }
+  .spatial:not(.sitting) #controls #dockRoute {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .spatial #controls #guide .etch {
+    display: none;
+  }
+  .spatial #controls #guide {
+    padding-left: 4px;
+  }
+  .spatial #controls nav button {
+    min-width: 35px;
+    width: 35px;
+  }
+  #menu[data-finish='glass'] #case {
+    --pad: 12px;
+  }
+  #menu[data-finish='glass'] #case header button {
+    width: 36px;
+  }
+  #menu[data-finish='glass'] .toLine .g-next {
+    display: none;
+  }
+  #menu #tripMix button.mSpeed small {
+    display: none;
+  }
+  #menu #finishes .choices button {
+    font-size: 0.76rem;
+  }
+  .spatial #controls #dockAction b,
+  .spatial #menu .way b {
+    font-size: 0.81rem;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #scene.spatial {
+    --deck-edge: max(16px, env(safe-area-inset-right));
+  }
+  #menu[data-finish='glass'] #case {
+    --pad: 15px;
+    width: clamp(326px, 53vw, 410px);
+    max-height: calc(100dvh - 20px);
+    transform: none;
+  }
+  #scene.spatial #menu[data-finish='glass'] #case .panorama {
+    max-height: 34dvh;
+  }
+  #menu[data-finish='glass'] #case header {
+    padding-block: 0;
+  }
+  #menu[data-finish='glass'] .engraved {
+    padding: 2px 0;
+  }
+  #menu[data-finish='glass'] .engraved button {
+    gap: 5px;
+    flex-direction: row;
+    letter-spacing: 0.05em;
+  }
+  #menu .engraved .etch {
+    width: 28px;
+  }
+  #menu[data-finish='glass'] #case footer {
+    padding-block: 1px;
+  }
+  #menu[data-finish='glass'] .interchange {
+    padding-bottom: 0;
+    font-size: 0.88rem;
+  }
+  #menu[data-finish='glass'] #heading {
+    font-size: 1.12rem;
+  }
+  .spatial #hud {
+    top: 6%;
+    transform: none;
+  }
+  .spatial #controls,
+  .spatial.awake #controls {
+    width: clamp(366px, 56vw, 450px);
+    transform: none !important;
+  }
+  .spatial #controls #dockRoute {
+    width: 90%;
+  }
+  .spatial #instruction,
+  .spatial #notice {
+    font-size: 0.75rem;
+    max-width: 38vw;
+  }
+  .spatial #arrival {
+    top: 46%;
+  }
+  .spatial #arrival p {
+    margin-top: 0.12em;
+  }
+  .spatial #arrival strong {
+    font-size: 1.65rem;
+  }
+  .spatial #arrival small {
+    display: none;
+  }
+  .spatial #arrival div {
+    font-size: 1rem;
+  }
+  .spatial.awake:not(.ashore) #use {
+    bottom: 52%;
+    right: 22px;
+  }
+}
+
+/* Leave the foreground outside the timetable clear, even over a bright lake. */
+.spatial #hud:before, .spatial #arrival:before {
+  background:radial-gradient(ellipse at 39% 49%, #021210b0 5%, #03161383 36%, transparent 71%);
+  opacity:.91;
+}
+#menu[data-finish='glass'] #case:not(.glassTop){
+  transform:none;
+  --look-x:0; --look-y:0;
+}
+#menu .printName{font-size:.83rem;letter-spacing:.17em}
+#menu .stroll h3{margin:1.25em 0 .9em}
+#menu .stroll .flat {display:flex;align-items:center;gap:9px}
+#menu .stroll .flat svg:last-child{margin-left:auto}
+#tripMix .volumeWell{display:contents}
+#menu #tripMix .volumeHandle{display:none}
+@media (max-width:700px), (pointer:coarse){
+  #menu #tripMix button{min-width:44px;min-height:44px;flex-shrink:0;padding-inline:2px}
+  #menu #tripMix .volumeHandle{display:flex;font:400 .87rem system-ui;justify-content:center}
+  #tripMix .volumeWell{display:none}
+  #tripMix .volumeWell.extended{
+    display:flex;position:absolute;bottom:calc(100% + 2px);left:var(--pad);
+    padding:0 18px;background:#092529f5;box-shadow:0 5px 16px #001a;
+    border:1px solid var(--rule-gold);border-radius:24px;
+  }
+  #menu #tripMix input.mRange{width:min(50vw,188px);max-width:none;height:46px;margin:0;touch-action:none}
+  #tripMix .mRange::-webkit-slider-thumb{height:19px;width:19px;margin-top:-8px}
+  #menu #tripMix .mSpeed{padding:0 3px}
+}
+@media (max-width:370px){#menu #tripMix .mSpeed small{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  .spatial.awake:not(.reading) #dockRoute:not(:is(:hover,:focus-visible)) :is(.behind,.distance,.foreground,.petals,.pin){
+    animation:foldLandscape .74s 1.48s ease-in-out forwards;
+  }
+  .spatial.awake:not(.reading) #dockRoute:not(:is(:hover,:focus-visible)) .vista{
+    transition:transform .52s 1.58s var(--swing);
+    transform:translateY(16%);
+  }
+  @keyframes foldLandscape{
+    to{opacity:0;translate:0 9px}
+  }
+  #tripMix .volumeWell.extended{animation:liftVolume .17s ease-out}
+  @keyframes liftVolume{from{opacity:.1;transform:translateY(6px)}}
+}

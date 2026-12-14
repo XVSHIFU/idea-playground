@@ -1,0 +1,362 @@
+import { shower } from './shower'
+import { solar, noon } from './almanac'
+import { seasons, suns, type Moment } from './calendar'
+import { dock, az, lakeAt, nextLake, rot } from './lakeside'
+import { delta } from './delta'
+import { crossings } from './crossings'
+import { objects } from './objects'
+import { year } from './phenology'
+import { valley } from './valley'
+import { daylight } from './weather'
+import { profiles } from './quality'
+import { architecture } from './architecture'
+import { carriageBudget } from './budget'
+import { localMaps, signs } from './craft'
+import { stop, heading, dockRotation } from './site'
+import { station, livery } from './station'
+import * as T from 'three'
+import { EXRLoader } from 'three/addons/loaders/EXRLoader.js'
+import { shutter } from './lens'
+import { cabin, labels } from './cabin'
+import * as coast from './coast'
+import { people } from './people'
+import { palette } from './craft'
+import { shoreline } from './shore'
+import { forest } from './forest'
+import { lighting, type Maps } from './light'
+import { V, tau, carPose, L, wrap, kmh, sectors } from './track'
+import skyLight from './irradiance.json'
+export { kmh }
+export const textureNames = [
+  'aoba',
+  'kaede',
+  'sugi',
+  'scree',
+  'nyudo',
+  'strata',
+  'moss',
+  'wear',
+  'pile',
+  'transmittance',
+  'fleck',
+  'woodlight',
+  ...labels,
+  ...localMaps,
+]
+import { views } from './views'
+export { views }
+import type { Eye } from './journey'
+export function lens(cam: T.PerspectiveCamera, aspect: number, focal: number) {
+  cam.aspect = aspect
+  cam.fov = T.MathUtils.radToDeg(2 * Math.atan(18 / Math.min(2.27, Math.max(1.04, aspect)) / focal))
+  cam.updateProjectionMatrix()
+}
+export async function ride(
+  renderer: T.WebGLRenderer,
+  assets: { maps: Maps; hdr: ArrayBuffer; glb: ArrayBuffer },
+  low = false,
+) {
+  const { maps: m } = assets
+  for (let [n, x] of Object.entries(m)) {
+    if (!labels.includes(n) && !signs.includes(n)) x.wrapS = x.wrapT = T.RepeatWrapping
+    else x.colorSpace = T.SRGBColorSpace
+    x.generateMipmaps = true
+    x.minFilter = T.LinearMipmapLinearFilter
+    x.magFilter = T.LinearFilter
+    x.anisotropy = low ? 1 : n === 'aoba' ? 4 : n === 'pile' || n === 'fleck' ? 4 : 2
+    x.needsUpdate = true
+  }
+  m.nyudo.wrapT = T.ClampToEdgeWrapping
+  m.map = m.aomap
+  m.timetable = m.nextStop
+  const data = new EXRLoader().parse(assets.hdr)
+  const hdr = new T.DataTexture(
+    data.data as Uint16Array,
+    data.width,
+    data.height,
+    T.RGBAFormat,
+    T.HalfFloatType,
+  )
+  hdr.mapping = T.EquirectangularReflectionMapping
+  hdr.minFilter = hdr.magFilter = T.LinearFilter
+  hdr.needsUpdate = true
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(44, 1, 0.043, 259)
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1
+  let pmrem = new T.PMREMGenerator(renderer)
+  let filtered = pmrem.fromEquirectangular(hdr)
+  hdr.dispose()
+  pmrem.dispose()
+  scene.environment = filtered.texture
+  scene.background = new T.Color(0.42, 0.66, 0.754)
+  const l = lighting(m)
+  l.uSun.value.copy(suns[0])
+  const { car, swing, doors, board } = await cabin(assets.glb, m, l, renderer, filtered.texture, low)
+  const trim = carriageBudget(car)
+  let level = low ? 0 : 2
+  const hemi = new T.HemisphereLight(0xe5ffe6, 0xbec8b8, 0.38)
+  const sun = new T.DirectionalLight(0xffedc8, 6.7)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  sun.castShadow = true
+  sun.shadow.mapSize.set(low ? 640 : 2048, low ? 640 : 2048)
+  Object.assign(sun.shadow.camera, { left: -8.8, right: 8.8, bottom: -4.2, top: 4.2, near: 1, far: 36 })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.radius = 2
+  sun.shadow.bias = -0.00021
+  sun.shadow.normalBias = 0.008
+  const flicker = new T.Group()
+  scene.add(car, hemi, sun, sun.target)
+  car.add(flicker)
+  flicker.add(camera)
+  const site = new T.Group()
+  site.position.copy(stop.p)
+  site.rotation.y = heading
+  scene.add(site)
+  const outside = new T.Group()
+  site.add(outside)
+  const lakeEye = new T.Group()
+  lakeEye.position.copy(dock.p)
+  lakeEye.rotation.y = az
+  scene.add(lakeEye)
+  const shell = livery(car, m, l)
+  const indicators: T.MeshStandardMaterial[] = []
+  shell.traverse((o) => {
+    if (o instanceof T.Mesh && o.material.name === 'nextStop') indicators.push(o.material)
+  })
+  const pierEye = new T.Group()
+  lakeEye.add(pierEye)
+  pierEye.position.copy(coast.harbour)
+  car.remove(flicker)
+  doors(1)
+  const waiting = car.clone()
+  doors(0)
+  car.add(flicker)
+  scene.add(waiting)
+  const pausedSigns: T.MeshStandardMaterial[] = []
+  waiting.traverse((o) => {
+    if (o instanceof T.Mesh && o.material?.name === 'nextStop') {
+      o.material = o.material.clone()
+      pausedSigns.push(o.material)
+    }
+  })
+  const parkedSea = coast.coastPose(0)
+  let coastView: ReturnType<typeof shoreline> | undefined
+  const { show, surface, groveKit, stream, groveRoot } = forest(scene, l, low)
+  const seasonGarden = year(scene, l, surface)
+  const lookOut = valley(scene, m, l)
+  lookOut.far.traverse((o) => o.layers.enable(2))
+  let viewPort: ReturnType<typeof delta> | undefined
+  const portals = crossings(scene, m, l)
+  const location = station(site, m, l, surface)
+  const cullStructures = architecture(site)
+  const ritual = objects(site, camera, m)
+  const rain = shower(scene, l)
+  const cast = people(scene, car, site, palette(m, l))
+  const expose = shutter(renderer, l, low)
+  const changeQuality = (n: number) => {
+    if (level === n) return
+    level = n
+    const res = profiles[level].shadow
+    sun.shadow.mapSize.set(res, res)
+    if (sun.shadow.map) {
+      sun.shadow.map.dispose()
+      sun.shadow.map = null
+    }
+    for (const [name, t] of Object.entries(m)) {
+      const aniso = level === 0 ? 1 : ['aoba', 'pile', 'fleck'].includes(name) ? level * 2 : 2
+      if (t.anisotropy === aniso) continue
+      t.anisotropy = aniso
+      t.needsUpdate = true
+    }
+  }
+  const draw = (
+    travel: number,
+    seconds: number,
+    v: number,
+    yaw = 0,
+    pitch = 0,
+    aspect = 16 / 9,
+    velocity = kmh,
+    eye?: Eye,
+    blur = true,
+    moment: Moment = {},
+  ) => {
+    const distance = wrap(travel, L * sectors)
+    const railS = moment.route?.s ?? -1,
+      tide = railS >= 0,
+      atSea = railS > coast.length - 0.0001
+    const sector = Math.floor(distance / L),
+      s = tide ? wrap(railS, L) : distance - sector * L,
+      a = (s * tau) / L
+    const { p, orientation, curv } = tide ? coast.coastPose(railS) : carPose(distance)
+    const joint = wrap(s, L / 10)
+    const bump = 0.00086 * Math.sin(5.12 * joint) * Math.exp(-joint * 1.62)
+    const shake = eye ? Math.min(1, eye.shake / 0.8) : 1
+    const roll = -curv * 0.24 + 0.00078 * Math.sin(17 * a) * shake
+    car.position.copy(p)
+    const moving = Math.min(1, velocity * 0.42)
+    car.position.y += moving * shake * (bump + 0.00136 * Math.sin(31 * a))
+    car.quaternion.copy(orientation)
+    car.rotateZ(roll * moving)
+    car.userData.door = eye?.doors ?? 0
+    doors(eye?.doors ?? 0)
+    const panel = tide
+      ? moment.route!.dir < 0
+        ? m.tideBack
+        : m.tide
+      : nextLake(distance)
+        ? m.mizuNext
+        : m.nextStop
+    board(panel)
+    for (const t of indicators) t.map = panel
+    const parent = eye?.outdoors ? (atSea ? pierEye : lakeAt(distance) ? lakeEye : outside) : flicker
+    if (camera.parent !== parent) parent.add(camera)
+    flicker.position.set(0.0018 * Math.cos(14 * a), -0.00056 * Math.cos(35 * a) + bump * 0.5, 0)
+    flicker.rotation.z = 0.00113 * Math.sin(15 * a) + roll * 0.108
+    const view = eye ?? views[v]
+    if (eye) {
+      flicker.position.multiplyScalar(eye.shake * moving)
+      flicker.rotation.z *= eye.shake * moving
+    }
+    camera.position.copy(view.p)
+    const align =
+      !moment.photo && aspect < 1.28 && v === 0 && !eye?.outdoors
+        ? 0.097 * (1 - T.MathUtils.smoothstep(view.p.y, 1.25, 1.51))
+        : 0
+    camera.rotation.set(
+      T.MathUtils.clamp(
+        view.pitch +
+          pitch -
+          (moment.phase === 'bow'
+            ? 0.369 * Math.sin(Math.PI * T.MathUtils.smoothstep(moment.time ?? 0, 1, 3.934))
+            : 0),
+        -1.48,
+        1.48,
+      ),
+      view.yaw + yaw + align,
+      0,
+      'YXZ',
+    )
+    if (!tide && eye && !eye.outdoors && eye.doors > 0) {
+      const upright = new T.Quaternion().slerp(
+        (lakeAt(distance) ? rot : dockRotation).clone().invert(),
+        T.MathUtils.smoothstep(-view.p.x, 0.65, 1.221),
+      )
+      camera.quaternion.premultiply(upright)
+    }
+    if (moment.photo) {
+      camera.aspect = aspect
+      camera.fov = T.MathUtils.radToDeg(2 * Math.atan(18 / Math.max(1, aspect) / moment.photo.mm))
+      camera.userData.lens = 0
+      camera.updateProjectionMatrix()
+    } else if (camera.aspect !== aspect || camera.userData.lens !== view.focal) {
+      lens(camera, aspect, view.focal)
+      camera.userData.lens = view.focal
+    }
+    swing(s, seconds, ((curv * (velocity / 3.6) ** 2) / 9.81) * 0.18, level)
+    const season = moment.season ?? 0
+    const mode = seasons[season]
+    l.uSeason.value = season
+    const air = moment.air ?? noon
+    const { sun: direction, day, dusk, power, night, lamp, visibility } = solar(air, season)
+    l.uDay.value.set(day, dusk, visibility, lamp)
+    l.uStorm.value.set(air.cover, air.fog, air.rain, air.snow)
+    l.uDrip.value.set(air.wet, air.glass, air.flash, power)
+    l.uMist.value
+      .set(0.51, 0.613, 0.716)
+      .multiplyScalar(visibility)
+      .addScaledVector(V(0.57, 0.19, 0.073), dusk * 0.47)
+    l.uSun.value.copy(direction)
+    scene.environmentIntensity = 0.056 + 0.944 * visibility
+    ;(scene.background as T.Color).setRGB(l.uMist.value.x, l.uMist.value.y, l.uMist.value.z)
+    sun.color.set(mode.sun)
+    sun.color.lerp(new T.Color(0xff9761), dusk)
+    hemi.color.set(mode.air).lerp(new T.Color(0x82b6ff), 1 - day)
+    l.uTravel.value = distance
+    l.uTier.value = level
+    const out = !!eye?.outdoors
+    sun.shadow.normalBias = out ? 0.027 : 0.008
+    sun.shadow.bias = out ? -0.00071 : -0.00014
+    const target = out ? camera.getWorldPosition(V()) : p
+    if (out !== !!sun.userData.walk) {
+      sun.userData.walk = out
+      const a = out ? 15 : 8.8,
+        b = out ? 11 : 4.2
+      Object.assign(sun.shadow.camera, { left: -a, right: a, bottom: -b, top: b, far: out ? 68 : 36 })
+      sun.shadow.camera.updateProjectionMatrix()
+    }
+    sun.position.copy(target).addScaledVector(l.uSun.value, out ? 36 : 17)
+    sun.target.position.copy(target)
+    l.uTime.value = seconds
+    l.uBeam.value = daylight(target, seconds, direction) * power
+    sun.intensity = mode.power * l.uBeam.value
+    l.uMotion.value = blur ? velocity / kmh : 0
+    const sample = (s / L) * skyLight.length
+    const idx = Math.floor(sample)
+    const clear = T.MathUtils.lerp(skyLight[idx], skyLight[(idx + 1) % skyLight.length], sample - idx)
+    const density =
+      1 -
+      0.315 * T.MathUtils.smoothstep(distance, 123, 143) * (1 - T.MathUtils.smoothstep(distance, 151, 168)) -
+      0.216 * T.MathUtils.smoothstep(distance, 193, 207) * (1 - T.MathUtils.smoothstep(distance, 233, 247))
+    const lit = (0.778 + clear * 0.596) * density
+    l.uFill.value = lit * (0.886 + 0.114 * l.uBeam.value)
+    hemi.intensity = 0.321 * lit * (1 + 0.073 * (1 - l.uBeam.value))
+    hemi.intensity *= Math.max(0.106, visibility)
+    l.uFill.value *= 0.58 + 0.42 * visibility
+    renderer.toneMappingExposure = (1.033 - 0.179 * (lit - 1)) * 2 ** (moment.photo?.ev ?? 0)
+    camera.updateWorldMatrix(true, false)
+    const eyeWorld = camera.getWorldPosition(V())
+    car.updateWorldMatrix(true, false)
+    const idle = tide ? dock : parkedSea
+    waiting.visible = eyeWorld.distanceToSquared(idle.p) < (level ? 61 : 44) ** 2
+    if (waiting.visible) {
+      waiting.position.copy(idle.p)
+      waiting.quaternion.copy(idle.orientation)
+      for (const mtl of pausedSigns) mtl.map = tide ? m.nextStop : m.tide
+    }
+    if (tide || eyeWorld.distanceToSquared(dock.p) < 229 ** 2)
+      coastView ??= shoreline(scene, m, l, groveKit, rain.roofs)
+    coastView?.(eyeWorld, railS, level, air.hour)
+    cast(moment.route, eyeWorld, seconds, air.hour, air.rain, eye?.doors ?? 0, level, distance)
+    rain.draw(eyeWorld, car)
+    seasonGarden(eyeWorld, car, level)
+    site.visible = eyeWorld.distanceToSquared(stop.p) < 185 ** 2
+    if (site.visible) location(eyeWorld)
+    lookOut.show(distance, eyeWorld)
+    portals(eyeWorld)
+    ritual(eyeWorld, moment, aspect, camera.fov)
+    cullStructures(camera, eyeWorld, level)
+    shell.visible = !!eye?.outdoors
+    car.visible = !eye?.outdoors || eyeWorld.distanceTo(p) < 72
+    groveRoot.visible = stream.visible = railS < 125
+    if (stream.visible) show(sector, camera, level, tide)
+    trim(level, camera)
+    // On foot the train is stationary. Redraw the shadow tile at metre
+    // boundaries instead of quantising the viewer's eye or its highlights.
+    if (out) {
+      const tile = [2, 1.5, 1][level]
+      const anchor = target.clone().divideScalar(tile).round().multiplyScalar(tile)
+      sun.target.position.copy(anchor)
+      sun.position.copy(anchor).addScaledVector(l.uSun.value, 36)
+      const key = anchor.toArray().join(',') + '_' + level + '_' + season + '_' + Math.floor(air.hour * 30)
+      sun.shadow.autoUpdate = false
+      sun.shadow.needsUpdate = key !== sun.userData.anchor
+      sun.userData.anchor = key
+    } else {
+      const parked = velocity === 0 && eye?.doors === 1
+      const key = 'doors_' + level + '_' + season + '_' + Math.floor(air.hour * 30)
+      sun.shadow.autoUpdate = !parked
+      sun.shadow.needsUpdate = parked && sun.userData.anchor !== key
+      sun.userData.anchor = parked ? key : ''
+    }
+    // Keep the station CPU geometry for the return lap. WebGL allocates
+    // buffers only for the pages the traveller actually sees.
+    if (!viewPort && eyeWorld.distanceToSquared(dock.p) < 306 ** 2)
+      viewPort = delta(scene, renderer, m, l, groveKit)
+    viewPort?.(camera, eyeWorld, level, !!moment.photo, !!moment.reflectionOff, railS)
+    expose(scene, camera, car, level, moment.photo)
+  }
+  return { scene, camera, draw, car, changeQuality, length: L }
+}

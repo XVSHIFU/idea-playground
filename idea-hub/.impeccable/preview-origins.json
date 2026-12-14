@@ -562,5 +562,11 @@
     "origin": "http://127.0.0.1:4173/projects/veilwalker-arcane-rifts/",
     "captured": "2026-12-14T03:22:45.642545+00:00",
     "description": "Actual project screenshot captured after interaction in a fresh cloud browser; no private account data or existing save."
+  },
+  {
+    "file": "natsu-maple-rail.png",
+    "origin": "http://127.0.0.1:43001/idea-playground/projects/natsu-maple-rail/index.html",
+    "captured": "2026-12-14T10:35:22.466Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
   }
 ]

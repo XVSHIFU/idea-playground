@@ -11,6 +11,7 @@ export const PUBLIC_MIME_TYPES = {
   '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.flac': 'audio/flac',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.glb': 'model/gltf-binary',
+  '.exr': 'image/x-exr', '.gz': 'application/gzip',
   '.pdf': 'application/pdf', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8'
 };
 export const PUBLIC_EXTENSIONS = new Set(Object.keys(PUBLIC_MIME_TYPES));
@@ -72,6 +73,7 @@ export async function collectPublicFiles(project, root = ROOT) {
         await add(`${name}/${child.name}`);
       }
     } else {
+      if (/\.gz$/i.test(name) && !/\.glb\.gz$/i.test(name)) fail(`${project.id}: unsupported compressed asset ${name}`);
       if (!PUBLIC_EXTENSIONS.has(path.extname(name).toLowerCase())) fail(`${project.id}: unsupported public file ${name}`);
       result.add(name);
     }

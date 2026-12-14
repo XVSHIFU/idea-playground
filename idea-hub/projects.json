@@ -2250,5 +2250,45 @@
     ],
     "identity": "雨宿り",
     "enabled": true
+  },
+  {
+    "id": "natsu-maple-rail",
+    "name": "驶向夏天的列车",
+    "category": "场景与漫游",
+    "description": "乘青楓線穿过山林，在水鏡换乘去海边。可以下车走上神社石阶，或坐在湖畔看四季。",
+    "hint": "拖动看窗外，按 1 至 4 换机位。打开乘车手记预约下车，按 E 起身。",
+    "label": "山海铁路 · 四季旅行",
+    "color": "#d7e8df",
+    "directory": "../natsu-maple-rail",
+    "port": 4374,
+    "entry": "index.html",
+    "required": [
+      "index.html",
+      "app/main.js",
+      "src/style.css",
+      "src/folio.css",
+      "src/spatial.css",
+      "public/mori/kirara.glb.gz",
+      "public/mori/forest.exr",
+      "public/film/ring0.mp4"
+    ],
+    "files": [
+      "index.html",
+      "report.html",
+      "src/style.css",
+      "src/folio.css",
+      "src/spatial.css",
+      "public/aoba.svg",
+      "public/Three-LICENSE.txt"
+    ],
+    "identity": "驶向夏天的列车",
+    "enabled": true,
+    "publicDirectories": [
+      "app",
+      "public/mori",
+      "public/print",
+      "public/album",
+      "public/film"
+    ]
   }
 ]
