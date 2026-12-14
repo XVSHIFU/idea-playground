@@ -31,11 +31,12 @@ const rim = (u: number, d: number) =>
       0.37 * Math.sin(53 * u),
     66 + (islet(u) + d) * Math.sin(u),
   )
-export function delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Light, g: Seed) {
+export function* delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Light, g: Seed) {
   const place = new T.Group()
   place.position.copy(dock.p)
   place.rotation.y = az
   scene.add(place)
+  place.visible = false
   let r = rng(881235)
   const terrain = new Batch(),
     wet = new Batch(),
@@ -49,7 +50,9 @@ export function delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Lig
     zs: number[] = []
   for (let x = -180; x <= 97; x += x < -57 ? 4 : x > 51 ? 1.9 : 0.473) xs.push(x)
   for (let z = -73; z <= 194; z += z < -23 || z > 119 ? 1.9 : 0.442) zs.push(z)
-  zs.forEach((z, j) =>
+  yield
+  for (const [j, z] of zs.entries()) {
+    if (j % 54 === 0) yield
     xs.forEach((x, i) => {
       const h = bankY(x, z),
         bed = Math.min(x - shore(z), Math.abs(z - river(x)) - width(x))
@@ -73,13 +76,16 @@ export function delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Lig
         z,
         V(1 + T.MathUtils.smoothstep(-bed, -1.8, 0.52), r(0.85, 1.18), 0.9),
       )
-    }),
-  )
+    })
+  }
+  yield
   const soil = terrain.build()
   soil.computeVertexNormals()
   const land = new T.Mesh(soil, woodland(l, 'land'))
   place.add(land)
   const region = cells.mesh(land, 12)
+  region()
+  yield
   const woods = new Batch()
   for (let j = 0; j < 7; j++)
     for (let i = 0; i <= 328; i++) {
@@ -131,6 +137,74 @@ export function delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Lig
   )
   place.add(lamps)
   lamps.layers.enable(2)
+  // A rocky tongue reaches into the lake from the left, rooted below
+  // the surface. It shares both the colour and the reflected view.
+  const bank = new Batch(),
+    spur = rng(30492)
+  const point = (u: number, v: number) => {
+    const profile = (1 - u) * (0.68 + 0.15 * Math.sin(12 * u) + 0.15 * Math.sin(21 * u + 0.4))
+    const h = profile * (1 - v * v)
+    return V(
+      -193 + u * 99 + v * 6,
+      water -
+        1.18 +
+        17 * h +
+        (0.51 * Math.sin(u * 67 + v * 8) + 0.39 * Math.sin(v * 17)) * Math.max(0.22, 1 - u),
+      108 + u * 37 + v * (22 - 18 * u) + 3 * Math.sin(u * 6.9),
+    )
+  }
+  for (let i = 0; i <= 76; i++)
+    for (let j = 0; j <= 17; j++) {
+      const u = i / 76,
+        v = j / 8.5 - 1,
+        p = point(u, v)
+      if (i * j) bank.quad(bank.len - 19, 18)
+      bank.v(p, up, p.x, p.z, V(1, spur(0.4, 0.82), 0.88))
+      if (p.y > water + 0.99 && spur() < 0.66) {
+        const h = (1.24 + 4.2 * (1 - u)) * spur(0.54, 1.32)
+        for (let n = 0; n < 3; n++)
+          woods.blade(
+            p.clone().add(V(0, h * 0.39 - 0.37, 0)),
+            V(0.04, 1, 0.07),
+            h * 1.42,
+            h * spur(0.55, 0.83),
+            12 + n,
+            V(0.49, spur(0.28, 0.63), 1),
+            n * 2.27 + v,
+            false,
+          )
+      }
+    }
+  for (let i = 0; i <= 64; i++)
+    for (let j = 0; j <= 12; j++) {
+      const u = i / 64,
+        v = 1 - j / 6
+      const p = V(
+        -7 - 72 * u,
+        water - 1.04 + (8.25 + 2.07 * Math.cos(u * 9.1)) * (1 - u) * (1 - v * v) + spur(-0.44, 0.38),
+        188 + v * (16 - 7 * u) + Math.sin(u * 14) * 3,
+      )
+      if (i * j) bank.quad(bank.len - 14, 13)
+      bank.v(p, up, p.x, p.z, V(1, spur(0.39, 0.73), 1))
+      if (p.y <= water + 0.3 || spur() > 0.77) continue
+      const h = spur(2.05, 5.15) * (1.13 - 0.68 * u)
+      for (let j = 0; j < 3; j++)
+        woods.blade(
+          p.clone().add(V(0, h * 0.25, 0)),
+          V(0.11, 1, -0.056),
+          h * 1.51,
+          0.86 * h,
+          12 + ((i + j) % 4),
+          V(0.53, spur(0.36, 0.8), 0.87),
+          j * 2.06 + u,
+          false,
+        )
+    }
+  const rock = bank.build()
+  rock.computeVertexNormals()
+  const cape = new T.Mesh(rock, woodland(l, 'rock'))
+  cape.layers.enable(2)
+  place.add(cape)
   const farG = wet.build()
   farG.computeVertexNormals()
   const shoreLine = new T.Mesh(farG, woodland(l, 'land')),
@@ -141,6 +215,7 @@ export function delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Lig
   }
   // Near trees, trees in the reflection pass, and collision clearances use
   // the same placements. No second copy of any woody or leafy geometry.
+  yield
   const grids = new Map<string, { p: T.Vector3; k: number; list: T.Matrix4[] }>()
   function plant(x: number, z: number, k: number, scale: number, h = bankY(x, z)) {
     if (z < 1 && x < -3.5 && x > -22.37) return
@@ -263,6 +338,7 @@ export function delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Lig
     (z < 1.5 && x > -22.37) ||
     (x > -11 && Math.abs(z) < 13) ||
     houses.some(([a, b, w, d]) => Math.abs(x - a) < w / 2 + 0.99 && Math.abs(z - b) < d / 2 + 0.86)
+  yield
   for (let i = 0; i < 1690; i++) {
     const x = r(-4, 28),
       z = r(71, 120),
@@ -291,6 +367,7 @@ export function delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Lig
     if (Math.abs(river(x) - z) > width(x) + 2) plant(x, z, j % 3 ? 3 : 1, r(0.52, 1.15))
   }
   for (let i = 0; i < 4240; i++) {
+    if (i % 1060 === 0) yield
     const z = r(-47, 146),
       x = r(-57, 66),
       margin = rightOfWay(z) - x
@@ -325,6 +402,7 @@ export function delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Lig
       cover.blade(V(x, y - 0.046, z), dir, size * r(0.71, 1.56), size * 0.61, 4 + (j % 4), randTint(), a)
     }
   }
+  yield
   const under = new T.Mesh(cover.build(), g.foliage)
   place.add(under)
   const groups = [...grids.values()].map(({ p, k, list }) => {
@@ -344,6 +422,7 @@ export function delta(scene: T.Scene, renderer: T.WebGLRenderer, m: Maps, l: Lig
     })
     return { p, k, lods }
   })
+  yield
   const waterPass = waters(scene, place, renderer, l)
   return (
     camera: T.PerspectiveCamera,

@@ -4,7 +4,8 @@ import { seaY, beachX } from './coast'
 import type { Light } from './light'
 import { aerial } from './almanac'
 import { gustGLSL } from './weather'
-export function ocean(parent: T.Group, l: Light) {
+import { basin } from './basin'
+export function ocean(parent: T.Group, l: Light, pool: ReturnType<typeof basin>) {
   const row = [
     -2720, -1150, -792, -493, -330, -255, -201, -162, -144, -133, -125, -116, -107, -99, -90, -78, -72, -67,
     -60, -54, -48, -41, -36, -30, -26, -16, -8, -3, 0, 1, 2, 3, 4, 6, 9,
@@ -30,7 +31,7 @@ export function ocean(parent: T.Group, l: Light) {
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(faces)
   const mat = new T.ShaderMaterial({
-    uniforms: l,
+    uniforms: { ...l, ...pool.uniforms },
     side: T.DoubleSide,
     vertexShader: `uniform float uTime;
  varying vec3 wp,port;varying vec2 beach;varying float bay;
@@ -45,7 +46,7 @@ export function ocean(parent: T.Group, l: Light) {
  q.z=min(q.z,q.w*.999997);
  gl_Position=q;
  }`,
-    fragmentShader: `uniform sampler2D uStrata,uMoss;uniform vec3 uSun;uniform float uTime,uBeam,uTier,uSeason;uniform vec4 uTints;
+    fragmentShader: `uniform mat4 tideVP;uniform sampler2D mooring;uniform float hasPier;uniform sampler2D uStrata,uMoss;uniform vec3 uSun;uniform float uTime,uBeam,uTier,uSeason;uniform vec4 uTints;
  varying vec3 wp,port;varying vec2 beach; varying float bay;
  ${aerial}
  ${gustGLSL}
@@ -59,7 +60,7 @@ export function ocean(parent: T.Group, l: Light) {
  vec2 swell=texture2D(uStrata,p*vec2(.045,.012)+vec2(-.027,.005)*t).gb-.5;
  vec2 fine=texture2D(uMoss,p*vec2(.36,.67)+swell*.081+vec2(.082,.17)*t).br-.5;
  vec2 ripple=.57*swell+fine*(.49+.36*uStorm.z)*reach;
- vec2 slopes=ripple*(.38+.48*wind+.28*uStorm.z)*(1.-bay*.56);
+ vec2 slopes=ripple*(.424+.58*wind+.28*uStorm.z)*(1.-bay*.56);
  float waves=sin(beach.x*.52+beach.y*.051-t*1.504+swell.x*1.21);
  vec3 n=normalize(vec3(slopes.x+.053*(1.-bay)*waves,1.,slopes.y));
  vec3 r=reflect(-eye,n);
@@ -68,7 +69,7 @@ export function ocean(parent: T.Group, l: Light) {
  vec3 sky=mix(vec3(.157,.327,.569),vec3(.568,.731,.864),rim)*uDay.z+vec3(1.56,.38,.097)*uDay.y*pow(max(.0,dot(r,uSun)),11.);
  float depth=smoothstep(-1.,42.,-beach.x+3.*swell.y);
  vec3 sea=mix(vec3(.037,.348,.301),vec3(.009,.097,.169),depth);
- sea=mix(sea,vec3(.018,.105,.139),.61*bay);
+ sea=mix(sea,vec3(.011,.071,.094),.83*bay);
  sea*=1.+uTints.y*vec3(.33,.13,.093)-uTints.z*vec3(.046,.17,.096);
  sea=mix(sea,vec3(.052,.113,.162)*(.72+.31*(1.-bay)),.78*uTints.w);
  float shade=texture2D(uStrata,p*.002+vec2(.0014,-.00077)*t).g;
@@ -85,22 +86,34 @@ export function ocean(parent: T.Group, l: Light) {
  c=mix(vec3(.416,.316,.218)*uDay.z*(.77+.64*lace),sky,.46*damp*(.53+rim));
  }
  if(bay>.0){
- if(abs(port.z-111.6)<8.&&d<80.){
+ float wall=min(min(abs(port.z-106.83),abs(port.z-154.7)),min(abs(port.x+82.),abs(port.x+122.17)));
+ c*=1.-.54*exp(-.85*wall);
+ float impact=0.;
+ if(abs(port.z-130.)>10.&&port.x< -90.&&port.x> -121.&&d<83.){
    float i=clamp(floor((port.x+116.)/8.92+.5),0.,2.);
-   vec2 wharf=port.xz-vec2(-116.+8.92*i,111.6);
-   float a=i<.5?-.139:i<1.5?.19:-.095;
+   bool farRow=port.z>130.;
+   vec2 wharf=port.xz-vec2(-116.+8.92*i,farRow?149.4:111.6);
+   float a=farRow?(i<.5?.083:i<1.5?-.125:-.088):(i<.5?-.139:i<1.5?.19:-.095);
    vec2 hull=mat2(cos(a),sin(a),-sin(a),cos(a))*wharf;
-   hull+=ripple*(.3+.38*wind);
-   float b=length(vec2(hull.x,hull.y*.31))-(i<.5?1.25:i<1.5?1.1:1.37);
-   float chop=sin(22.*b+swell.y*4.-2.45*t);
-   c*=.98-.47*(1.-smoothstep(-.13,.94,b));
-   vec2 stern=hull+uTints.z*vec2(.95,-1.36);
-   c*=1.-.35*uTints.z*(1.-smoothstep(.96,1.8,length(stern*vec2(1.,.242))));
-   c+=vec3(.2,.214,.219)*(.47+.44*chop)*uDay.z*(1.-smoothstep(.0,.95,b))*smoothstep(.06,.37,b+fine.y);
-   c+=vec3(.56,.63,.71)*exp(-11.*abs(b+.055*chop))*smoothstep(.38,.78,lace)*uDay.z;
+   hull/=farRow?(i<.5?-.744:i<1.5?-1.04:-.918):(i<.5?.94:i<1.5?.826:1.);
+   float u=clamp((hull.y+3.58)/8.,0.,1.);
+   float b=max(abs(hull.x)-1.28*(.847+.21*sin(2.51*u)-.968*pow(u,4.57)),max(-3.56-hull.y,hull.y-4.23));
+   c*=1.-.71*exp(-max(0.,b)*1.21);
+   float hit=smoothstep(.62,1.23,sin(1.37*t+i*2.71+1.85*hull.y)+3.05*fine.x);
+   impact=hit*exp(-15.*abs(b+.143*ripple.y))*smoothstep(.46,.79,lace+.31*fine.y);
  }
+ if(hasPier>.5){
+   vec4 projected=tideVP*vec4(wp,1.);
+   vec2 st=projected.xy/max(.001,projected.w)*.5+.5;
+   vec2 safe=smoothstep(vec2(.0),vec2(.068),.5-abs(st-.5));
+   vec2 bend=(ripple+.079*vec2(sin(19.*port.z-t),sin(41.*port.x+1.61*t)))*vec2(.085,.176)*(.43+.68*wind)*(.216+.784*reach)*smoothstep(.0,.29,eye.y);
+   vec4 pier=texture2D(mooring,clamp(st+bend,.002,.998));
+   float alpha=safe.x*safe.y*step(.001,projected.w)*(.427+.38*rim)*smoothstep(.08,.67,bay);
+   c=c*(1.-alpha*pier.a)+alpha*min(pier.rgb,vec3(.59))*vec3(.68,.84,.92);
+ }
+ c+=vec3(.47,.58,.61)*uDay.z*(impact+.33*exp(-9.*wall)*smoothstep(.79,1.39,lace+waves*.39));
  // Spray on the inner faces of the breakwater, suppressed in the lee.
- float breaker=abs(port.x+141.+.46*swell.x+.24*ripple.y);
+ float breaker=abs(port.x+122.17+.46*swell.x+.24*ripple.y);
  float spray=exp(-breaker*1.49)*smoothstep(90.,116.,port.z)*(1.-smoothstep(147.,165.,port.z));
  c+=vec3(.38,.43,.46)*smoothstep(.27,.86,lace+.11*sin(.73*port.z-2.3*t))*spray*uDay.z;
  float lamp=0.;
@@ -113,6 +126,7 @@ export function ocean(parent: T.Group, l: Light) {
  c+=vec3(1.,.364,.101)*lamp*bay*uDay.w*(.56+.66*lace);
  }
  float line=smoothstep(175.,2052.,d);
+ c=mix(c,uMist,(.13*uTints.y+.057*uTints.x)*smoothstep(40.,280.,d));
  c=mix(c,mix(vec3(.149,.321,.461)*uDay.z,sky,.185),line);
  c=mix(c,uMist,1.-exp(-max(0.,d-9.)*(.0095*uStorm.y+.00092*uStorm.x)));
  gl_FragColor=vec4(c,1.);

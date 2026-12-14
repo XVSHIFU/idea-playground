@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { sh, beta } from './path'
+import { harbour, seaY } from './coast'
+import { outer } from './lakeside'
 import { az, dock } from './lakeside'
 import { heading, toWorld } from './frame'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -232,6 +234,9 @@ export function palette(m: Maps, l: Light) {
          name === 'stone' || name === 'slate' || name === 'mortar'
            ? `
       float border=smoothstep(.33,1.5,edge+.31*(grain-.46));
+      float level=vSite.y-(${outer(harbour).y + seaY})+.41*(grain-.51)+.064*(scratch-.4);
+      float salt=coastWear*(1.-smoothstep(.29,.56,level))*(1.-smoothstep(.38,.89,upFace));
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.21,.315,.236),salt);
       soak=max(uStorm.z*.75,soak*mix(pow(soak,1.7),1.17-.21*opening,border));
       soak=clamp(soak+.19*uTints.w*(1.-border),0.,1.);
       `
@@ -249,6 +254,12 @@ export function palette(m: Maps, l: Light) {
       vec2 shrineWalk=vSite.xz-vec2(${toWorld(sh(0, 6)).x},${toWorld(sh(0, 6)).z});
       float groveShade=1.-smoothstep(7.,13.7,length(shrineWalk));
       lit*=1.-groveShade*(.56-.53*smoothstep(.48,.76,screenLeaf+.22*(breaks-.5)))*(.99-.62*uTints.w);
+      float gaps=texture2D(uMoss,(ground+motion*1.7)*.58).r;
+      float beamSpot=smoothstep(.519,.675,.51*screenLeaf+.28*breaks+.21*gaps+.13*(opening-.39));
+      lit=mix(lit,lit*(.19+.61*beamSpot)+.749*beamSpot*beamSpot,groveShade*(1.-.8*uTints.w));
+      lit=min(1.,lit);
+      ${name === 'vermilion' ? 'diffuseColor.rgb*=mix(vec3(.66,.49,.54),vec3(1.07,.946,.84),lit);' : ''}
+      ${name === 'stone' || name === 'slate' ? 'diffuseColor.rgb*=1.-groveShade*.24*border*smoothstep(.34,.6,grain);' : ''}
       lit*=1.+uTints.z*.118*smoothstep(.34,.71,screenLeaf);
 
       `,
@@ -265,9 +276,9 @@ export function palette(m: Maps, l: Light) {
       #include <aomap_fragment>
       reflectedLight.directDiffuse*=lit*${name === 'paper' ? '.263' : '.81'};
       reflectedLight.directSpecular*=lit*.69;
-      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.044,.059,.065);
+      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.046,.058,.068);
       ${name === 'paper' ? 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.048+.079*lit*uBeam);' : ''}
-      reflectedLight.indirectDiffuse*=mix(.461,.97,lit*uBeam)*vec3(.963,1.,1.032);
+      reflectedLight.indirectDiffuse*=mix(.462,.994,lit*uBeam)*vec3(.963,1.,1.032);
       float mist=smoothstep(22.,122.,length(vViewPosition));
       `,
           )
@@ -414,32 +425,10 @@ export function bench(k: Kit, x: number, y: number, z: number) {
   for (let i = -2; i <= 2; i++)
     k.block('cedar', x + 0.098 * i, y + 0.432, z, 0.089, 0.057, 2.18, 1.4, 0, 0, 0, true)
   for (let i = 0; i < 3; i++)
-    k.block(
-      'cedar',
-      x - 0.195 - i * 0.017,
-      y + 0.595 + 0.113 * i,
-      z,
-      0.044,
-      0.099,
-      2.18,
-      1.4,
-      0,
-      0,
-      0.13,
-      true,
-    )
+    k.block('cedar', x - 0.195 - i * 0.017, y + 0.595 + 0.113 * i, z, 0.044, 0.099, 2.18, 1.4, 0, 0, 0.13, true)
 }
 // Splayed tiled roof with separate valley, ridge, verge, apron and eave rolls.
-export function roof(
-  k: Kit,
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  d: number,
-  rise: number,
-  tile = true,
-) {
+export function roof(k: Kit, x: number, y: number, z: number, w: number, d: number, rise: number, tile = true) {
   const pitch = Math.atan2(rise, d / 2),
     len = Math.hypot(d * 0.5, rise)
   for (let s of [-1, 1]) {

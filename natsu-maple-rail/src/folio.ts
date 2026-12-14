@@ -454,12 +454,12 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
       body.querySelector<HTMLButtonElement>('#filmFull')!.onclick = () => $('screen').click()
       push('设置', body, '完成', back)
     } else if (state.film && (k === 'journeys' || k === 'sky' || k === 'films' || k === 'records')) {
-      const body = mount('<p>当前播放观景影片。自由探索、实时摄影与调整天气需要 WebGL 2。</p>')
+      const body = mount('<p>历代观景影片可播放、暂停和全屏。自由探索、实时摄影与调整天气需要 WebGL 2。</p>')
       for (const [title, mode] of [
-        ['青楓線 · 神社', 'film'],
-        ['青楓線 · 湖畔', 'lake'],
-        ['青楓線 · 夏日阵雨', 'lake&sky=rain'],
-        ['潮風線 · 汐見', 'coast'],
+        ['青楓線 · 神社　4.10', 'film'],
+        ['青楓線 · 湖畔　5.0', 'lake'],
+        ['青楓線 · 夏日阵雨　7.0', 'lake&sky=rain'],
+        ['潮風線 · 汐見　10.0', 'coast'],
       ]) {
         const a = document.createElement('a')
         a.className = 'linkRoute'
@@ -470,7 +470,7 @@ export function folio(v: Visit, release: () => void, camera: () => void, notice:
       }
       body.insertAdjacentHTML(
         'beforeend',
-        '<a class="linkRoute" href="./public/film/guest12.mp4">光影与人间 · 乘客片段（影片）</a><a class="linkRoute" href="./?finish=glass">尝试进入实时列车</a><a class="linkRoute" href="./report.html">旅行指南</a>',
+        '<a class="linkRoute" href="./public/film/guest12.mp4">12.0 光影与人间 · 乘客片段（影片）</a><a class="linkRoute" href="./?finish=glass">尝试进入实时列车</a><a class="linkRoute" href="./report.html">旅行指南</a>',
       )
       const live = body.querySelector<HTMLAnchorElement>('a[href="./?finish=glass"]')
       if (live) linkTrip(live)

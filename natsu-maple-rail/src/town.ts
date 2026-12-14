@@ -1,3 +1,4 @@
+import { surge } from './tide'
 import { fleetAt } from './skiff'
 import * as T from 'three'
 import { V, up, rng } from './track'
@@ -100,7 +101,7 @@ export function town(
     const port = i >= 12 && i <= 16,
       beach = i >= 6 && i <= 9
     if (beach) continue
-    const h = port ? 0.922 : beach ? 0.21 : 0.32
+    const h = port ? 2.05 : beach ? 0.21 : 0.32
     b(
       port ? 'stone' : beach ? 'dust' : 'slate',
       p.x,
@@ -250,18 +251,7 @@ export function town(
             zz = f + s * 0.45
           k.post('vermilion', xx, zz, hill(xx, zz), 0.348, 0.157)
           for (let g = 0; g < 6; g++)
-            b(
-              'leaf',
-              xx,
-              hill(xx, zz) + 0.395,
-              zz,
-              0.096,
-              0.37,
-              0.071,
-              r(0.5, 1.32),
-              g * 1.274,
-              r(0.17, 1.27),
-            )
+            b('leaf', xx, hill(xx, zz) + 0.395, zz, 0.096, 0.37, 0.071, r(0.5, 1.32), g * 1.274, r(0.17, 1.27))
         }
     }
   }
@@ -394,26 +384,109 @@ export function town(
   b('stone', -78, -5.8, 130, 8, 3.13, 57)
   b('slate', -128, -5.91, 131, 3, 4.73, 59)
   for (let j = 0; j < 27; j++)
-    b(
-      'stone',
-      -129.326,
-      -5.42,
-      104 + j * 2.099,
-      2.72,
-      1.77,
-      2.15,
-      0.9,
-      pi * r(),
-      r(-0.71, 0.52),
-      r(-0.3, 0.4),
-    )
+    b('stone', -129.326, -5.42, 104 + j * 2.099, 2.72, 1.77, 2.15, 0.9, pi * r(), r(-0.71, 0.52), r(-0.3, 0.4))
   for (const z of [105, 155]) {
     k.post('chalk', -127.75, z, -4.15, 4.31, 0.307)
     k.post('vermilion', -127.75, z, -1.328, 0.718, 0.326)
     k.post('paper', -127.75, z, 0.182, 0.714, 0.28)
   }
+  // A tidal shelf below the coping. Shells gather in pockets between joints.
+  for (const [x, z, dx, dz] of [
+    [-82.01, 107, 0, 1],
+    [-122.16, 107, 0, 1],
+    [-122, 106.83, 1, 0],
+    [-122, 154.8, 1, 0],
+  ]) {
+    for (let j = 0; j < 20; j++) {
+      const u = x + dx * (j * 2 + 0.986),
+        v = z + dz * (j * 2 + 0.986)
+      const top = seaY + r(0.17, 0.37)
+      b('slate', u, top - 0.32, v, dx * 1.95 + 0.083, 0.64, dz * 1.95 + 0.083, r(0.25, 0.47))
+      if (j % 3 === 2) b('ink', u, seaY + 0.71, v, 0.085 + dx * 0.1, 1.28, 0.085 + dz * 0.1, 0.53)
+      for (let i = 0; i < 13; i++) {
+        const a = r(-1, 1),
+          q = r(0.014, 0.067)
+        k.part(
+          'mortar',
+          stone,
+          V(u + dx * a, top + r(-0.23, 0.03), v + dz * a),
+          V(q * 1.23, q * 0.67, q),
+          new T.Quaternion().setFromAxisAngle(up, a * 2),
+          r(0.47, 0.98),
+        )
+      }
+    }
+  }
+  // Working quay, outside the walkable edge.
+  for (let j = 0; j < 14; j++) {
+    const z = 109 + j * 2.84
+    k.post('bark', -80.7, z, -4.4, 1.46, 0.085)
+    k.beam('steel', V(-80.7, -3, z), V(-80.7, -3, z + 2.86), 0.036)
+    b('mortar', -81.1, -4.16, z, 2.08, 0.16, 2.84, 0.54)
+    if (j % 3 === 0)
+      for (let m = 0; m < 3; m++) {
+        const x = -80.8 + m * 0.82
+        b('copper', x, -3.87, z, 0.78, 0.44, 0.64, 0.76)
+        for (const s of [-1, 1]) b('bark', x, -3.735, z + s * 0.31, 0.83, 0.037, 0.057)
+      }
+  }
   k.finish()
   const fleet = fleetAt(root, paint)
+  const net = new Kit(paint, root),
+    awning = new Kit(paint, root)
+  for (const z of [109, 116, 131, 139]) {
+    const x = -79.8
+    for (const end of [z, z + 3.8]) k.post('cedar', x, end, -4.21, 2.61, 0.057)
+    for (let i = 0; i < 30; i++) {
+      const v = z + (3.8 * i) / 29,
+        a = V(x, -1.68, v),
+        b = V(x - 0.18, -3.14 + 0.16 * Math.sin(i * 0.24), v)
+      net.beam('leaf', a, b, 0.016)
+      if (i % 3 === 1) net.post('chalk', x, v, -1.73, 0.136, 0.066)
+      awning.block(i % 6 === 0 ? 'chalk' : 'copper', x - 0.84, -1.59, v, 2.26, 0.074, 0.136, 0.83, 0, 0, 0.24)
+      awning.block('ink', x - 1.91, -2.04, v, 0.058, 0.4, 0.131)
+    }
+    for (let j = 0; j < 12; j++)
+      net.beam(
+        'leaf',
+        V(x - 0.014 * j, -1.7 - j * 0.101, z),
+        V(x - 0.014 * j, -1.7 - j * 0.101, z + 3.8),
+        0.015,
+      )
+    k.beam('steel', V(x, -1.68, z), V(x, -1.68, z + 3.8), 0.031)
+  }
+  k.finish()
+  const netGroup = net.finish(),
+    shadeGroup = awning.finish()
+  const reed = new T.PlaneGeometry(0.034, 0.78, 1, 3)
+  reed.translate(0, 0.39, 0)
+  const reeds = new T.MeshStandardMaterial({ color: 0x827641, side: T.DoubleSide })
+  reeds.onBeforeCompile = (s) => {
+    s.uniforms.uTime = l.uTime
+    s.uniforms.uTints = l.uTints
+    s.vertexShader =
+      'uniform float uTime;uniform vec4 uTints;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+    float wn=instanceMatrix[3].z*1.71;
+    transformed.x+=position.y*position.y*(.26+.17*sin(wn-uTime*2.1)+.38*uTints.z);`,
+      )
+  }
+  const stalks = new T.InstancedMesh(reed, reeds, 328),
+    a = new T.Object3D()
+  for (let i = 0; i < 328; i++) {
+    const z = 109 + Math.floor(i / 20) * 2.46 + r(-0.52, 0.52)
+    a.position.set(-81.46 + r(-0.24, 0.28), -4.14, z)
+    a.rotation.set(r(-0.29, 0.35), r(0, pi), r(-0.39, 0.42))
+    a.scale.set(1, r(0.46, 1.32), 1)
+    a.updateMatrix()
+    stalks.setMatrixAt(i, a.matrix)
+  }
+  root.add(stalks)
+  root.traverse((o) => {
+    if (o instanceof T.Mesh) o.layers.enable(4)
+  })
   const flag = new T.PlaneGeometry(1.38, 1.88, 8, 8)
   const cloth = new T.MeshStandardMaterial({
     map: (paint('seaShop') as T.MeshStandardMaterial).map,
@@ -439,12 +512,25 @@ export function town(
   return (p: T.Vector3, tier: number, hour: number, on: boolean) => {
     root.visible = on
     if (!on) return
+    netGroup.visible = l.uTints.value.y > 0.03
+    shadeGroup.visible = l.uTints.value.x > 0.03
+    netGroup.scale.y = Math.max(0.01, l.uTints.value.y)
+    netGroup.position.y = -1.68 * (1 - netGroup.scale.y)
+    shadeGroup.scale.x = Math.max(0.01, l.uTints.value.x)
+    shadeGroup.position.x = -79.8 * (1 - shadeGroup.scale.x)
+    reeds.color
+      .setHex(0x56672b)
+      .lerp(new T.Color(0xb08a3e), l.uTints.value.z)
+      .lerp(new T.Color(0x776957), l.uTints.value.w)
     shutter.visible = !openShop(hour) && !(p.z < -3.3 && Math.abs(p.x + 30) < 4.79)
     fleet.forEach((o, j) => {
       o.visible = o.position.distanceToSquared(p) < (tier ? 155 : 91) ** 2
-      o.position.y = seaY - 0.047 + 0.034 * Math.sin(l.uTime.value * 1.41 + j)
-      o.rotation.z = 0.018 * Math.sin(j * 2.21 + 1.67 * l.uTime.value)
-      o.rotation.x = 0.008 * Math.cos(1.17 * l.uTime.value + 2 * j)
+      const tide = surge(l.uTime.value, j, l.uStorm.value.z)
+      o.position.y = seaY - 0.038 + tide.lift
+      o.position.z = j < 3 ? 111.6 + tide.drift : 149.4 - tide.drift
+      o.rotation.z = tide.heel
+      o.rotation.x = tide.trim
+      o.userData.tension = tide.strain
       if (o.visible) for (const line of o.userData.lines) line(o)
     })
   }

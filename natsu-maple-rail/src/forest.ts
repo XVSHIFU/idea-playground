@@ -68,13 +68,7 @@ export class Batch {
         const n = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(front, Math.sin(a))
         const p = path[j].clone().addScaledVector(n, w * groove[k % div])
         if (k && j) this.quad(this.len - div - 2, div + 1)
-        this.v(
-          p,
-          n,
-          (k / div) * Math.max(1, Math.round(r * 4.3)),
-          v,
-          V(cedar ? 2.6 : 1, 0.75 + q * 0.24, 0.92),
-        )
+        this.v(p, n, (k / div) * Math.max(1, Math.round(r * 4.3)), v, V(cedar ? 2.6 : 1, 0.75 + q * 0.24, 0.92))
       }
     }
   }
@@ -232,9 +226,7 @@ function tree(style: number, lod: number) {
       const path = [p]
       for (let k = 0; k < 4; k++) {
         a += rand(-0.51, 0.51)
-        p = p
-          .clone()
-          .addScaledVector(unit(a, reach + rand(-0.32, 0.32) + (k === 0 ? 0.46 : -0.11)), len * 0.25)
+        p = p.clone().addScaledVector(unit(a, reach + rand(-0.32, 0.32) + (k === 0 ? 0.46 : -0.11)), len * 0.25)
         path.push(p)
       }
       const value = (bush ? 0.53 + 0.37 * f : 0.59 + 0.56 * f) * rand(0.81, 1.22)
@@ -244,9 +236,7 @@ function tree(style: number, lod: number) {
           ang = a + (k % 2 ? 1 : -1) * rand(0.54, 1.29),
           long = len * rand(0.19, 0.5)
         const elbow = from.clone().addScaledVector(unit(ang, rand(-0.05, 0.73)), long * 0.64)
-        const tip = elbow
-          .clone()
-          .addScaledVector(unit(ang + rand(-0.63, 0.63), rand(-0.31, 0.42)), long * 0.59)
+        const tip = elbow.clone().addScaledVector(unit(ang + rand(-0.63, 0.63), rand(-0.31, 0.42)), long * 0.59)
         if (!lod) bark.trunk([from, elbow, tip], bush ? 0.006 : 0.013, 0.0033, 3)
         if (lod) {
           const scale = (bush ? 0.88 : low ? 1.24 : 2.06) * rand(0.83, 1.1)
@@ -358,8 +348,7 @@ export function ground(s: number, x: number) {
     const crest = (c: number, w: number) => Math.exp(-(((b - c) / w) ** 2))
     base +=
       crest(47 + 7 * Math.sin(3 * a), 9) * (9.2 + 3.68 * Math.sin(2 * a + 0.2) + 3 * Math.cos(4 * a - 0.73))
-    base +=
-      crest(84 + 8 * Math.sin(a * 3), 15) * (20.6 + 4.7 * Math.cos(2 * a) + 4.03 * Math.sin(5 * a + 0.26))
+    base += crest(84 + 8 * Math.sin(a * 3), 15) * (20.6 + 4.7 * Math.cos(2 * a) + 4.03 * Math.sin(5 * a + 0.26))
     base += crest(133 + 9 * Math.cos(2 * a), 23) * (31 + 6.5 * Math.cos(a - 0.26) + 4 * Math.sin(4 * a))
     base += fold * 2.12 + 0.41 * Math.sin(21 * a + x * 0.99)
   }
@@ -383,6 +372,8 @@ function summit(s: number, x: number) {
   return broad + flutes - 0.123 * (x + 178) ** 2
 }
 export function terrain(special = false, zone = 0) {
+  // Openings are index-only cuts in a shared vertex page.
+  const gaps: Record<number, number[]> = special ? { 6: [], 7: [] } : { 4: [] }
   const land = new Batch(),
     rail = new Batch()
   const cross = [0, 0.74, 1.19, 1.46, 1.77, 2, 2.3, 2.75]
@@ -486,6 +477,7 @@ export function terrain(special = false, zone = 0) {
     let s = (i * L) / 6 + 8,
       t = at(s),
       x = special || i % 3 ? 2.83 : -2.83
+    const gate = rail.indices.length
     if (!(zone === 4 && s > 46 && s < 97)) {
       const pole = V(0.28, 0.247, 0.184)
       rail.line(t.to(x, -0.64), t.to(x, 6.94), 0.148, 0.092, pole, 10)
@@ -512,6 +504,7 @@ export function terrain(special = false, zone = 0) {
           8,
         )
     }
+    if (!special && s > 46 && s < 97) gaps[4].push(gate, rail.indices.length)
     for (let k = 0; k < 12; k++) {
       const pt = (v: number, h: number) =>
         at(s + (v * L) / 6).to(0, h - (h > 5.5 ? 0.31 : 0.056) * Math.sin(v * Math.PI))
@@ -529,6 +522,9 @@ export function terrain(special = false, zone = 0) {
     const y = -0.222 - Math.max(0, Math.abs(x) - 1.15) * 0.45
     const center = t.to(x, y),
       tint = V(0.132, 0.129, 0.12).multiplyScalar(rand(0.51, 1.76))
+    if (special)
+      for (const id of [6, 7])
+        if (id * L + s >= 814 && id * L + s <= 846) gaps[id].push(rail.indices.length, rail.indices.length + 9)
     const n = rail.len
     rail.v(center.clone().addScaledVector(up, r * rand(0.41, 1.08)), up, x, s, tint)
     for (let j = 0; j < 4; j++) {
@@ -546,7 +542,9 @@ export function terrain(special = false, zone = 0) {
   }
   const terrain = land.build()
   terrain.computeVertexNormals()
-  return [terrain, rail.build()]
+  const line = rail.build()
+  line.userData.gaps = gaps
+  return [terrain, line]
 }
 function groveSkyline() {
   const tops = new Batch()
@@ -846,6 +844,25 @@ export function forest(scene: T.Scene, light: Light, low: boolean) {
   const panorama = [5, 6].map((id) => sculpt(land.clone(), id))
   const cut = [cutBed(panorama[1], 6), cutBed(land, 7), cutBed(land, 8)]
   const specialRails: Record<number, T.BufferGeometry> = {}
+  const prepareLine = (section: number) => {
+    if (specialRails[section]) return specialRails[section]
+    const ref = section === 4 ? rail : poleAway
+    const skip = ref.userData.gaps[section],
+      raw = ref.index!.array
+    const bed = new T.BufferGeometry()
+    for (const [name, a] of Object.entries(ref.attributes)) bed.setAttribute(name, a)
+    const strip = new Uint32Array(raw.length)
+    let w = 0,
+      start = 0
+    for (let j = 0; j < skip.length; j += 2) {
+      strip.set(raw.subarray(start, skip[j]), w)
+      w += skip[j] - start
+      start = skip[j + 1]
+    }
+    strip.set(raw.subarray(start), w)
+    bed.setIndex(new T.BufferAttribute(strip.subarray(0, w + raw.length - start), 1))
+    return (specialRails[section] = bed)
+  }
   const groveRoot = new T.Group()
   scene.add(groveRoot)
   const hill = grove(groveRoot, groveKit, low, surface)
@@ -961,7 +978,7 @@ export function forest(scene: T.Scene, light: Light, low: boolean) {
       const sec = (item.id + sector + sectors) % sectors
       item.land(branch && sec === 8 ? approach : cut[sec - 6] || panorama[sec - 5] || slope[sec - 1] || land)
       item.ridge(sec < 5 || sec > 8)
-      if (sec === 4 || sec === 6 || sec === 7) specialRails[sec] ??= terrain(sec !== 4, sec)[1]
+      if (sec === 4 || sec === 6 || sec === 7) prepareLine(sec)
       item.rail(specialRails[sec] ?? ([1, 2, 8].includes(sec) ? poleAway : rail))
     }
     for (let c of chunks) {

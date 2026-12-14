@@ -45,11 +45,15 @@ function turn(y: number, p: number) {
 }
 begin()
 const commute = []
-for (let n = 0; j.travel < loop + 334 && n < 120 * 380; n++) {
+for (let n = 0; j.travel < (process.env.TWO ? 2 * loop + 4 : loop + 334) && n < 120 * 600; n++) {
   const s = j.travel % loop,
     lap = j.travel >= loop ? 'return' : 'first'
   if (
-    n % 120 === 0 ||
+    (process.env.TWO
+      ? n % 240 === 0 ||
+        (n % 120 === 0 && (s < 91 || (s > 518 && s < 826))) ||
+        (s > 890 && s < 945 && n % 72 === 0)
+      : n % 120 === 0) ||
     (s > 196 &&
       s < 320 &&
       n % (j.docked ? 120 : j.phase === 'opening' || j.phase === 'closing' ? 20 : 48) === 0)
@@ -158,3 +162,37 @@ for (const key of ['spring', 'summer', 'fall', 'snow', 'fuji']) {
 }
 save('plates', plates)
 console.log({ entry, run, length: commute.length, shifts: change.length })
+if (process.env.TWO) {
+  begin()
+  j.startSea()
+  while (!j.docked && j.seconds < 200) tick()
+  if (!j.coastEnd) throw Error('missed terminus')
+  v.calendar.hour = 17.96
+  hits = []
+  foot(V(-82.13, -2.489, 88.6), Math.PI, -0.123)
+  const harbour = [],
+    a = j.seconds
+  let next = 0
+  const path = [
+    [-82, 104.8],
+    [-101.48, 104.83],
+  ]
+  for (let i = 0; i < fps * 37; i++) {
+    const t = j.seconds - a
+    const yaw = Math.PI - 1.566 * M.smoothstep(t, 8.2, 12.5) + 2.016 * M.smoothstep(t, 19.7, 25.94)
+    turn(yaw, -0.094 - 0.183 * M.smoothstep(t, 20.5, 26.13))
+    harbour.push(shot('汐見'))
+    if (next < 2) {
+      const [x, z] = path[next],
+        dx = x - j.eye.p.x,
+        dz = z - j.eye.p.z
+      const d = Math.hypot(dx, dz)
+      if (d < 0.116) next++
+      tick((-dx * Math.sin(yaw) - dz * Math.cos(yaw)) / d, (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / d)
+    } else tick()
+  }
+  console.log('汐見', j.eye.p, next)
+  if (next !== 2) throw Error('quay not reached')
+  save('port', harbour)
+  save('port-audio', hits)
+}

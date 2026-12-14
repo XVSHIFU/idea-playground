@@ -163,10 +163,10 @@ const showFilm = () => {
   if (lake) state.spatial = 0
   $('position').toggleAttribute('disabled', lake)
   $('notice').textContent = seaside
-    ? '观景视频 · 潮風線沿海至汐見 · 换乘和步行需 WebGL 2'
+    ? '10.0 观景视频 · 潮風線沿海至汐見 · 换乘和步行需 WebGL 2'
     : lake
-      ? '观景视频 · 青楓口至水鏡开门 · 步行需 WebGL 2'
-      : '观景视频 · 神社前 30 秒 · 步行与换季需 WebGL 2'
+      ? (guided ? '7.0 ' : '5.0 ') + '观景视频 · 青楓口至水鏡开门 · 步行需 WebGL 2'
+      : '4.10 观景视频 · 神社前 30 秒 · 步行与换季需 WebGL 2'
   $('notice').hidden = false
   epoch++
   cancelAnimationFrame(requested)
@@ -352,14 +352,7 @@ async function main() {
       dpr = renderer.getPixelRatio()
     const point = where(visit)
     const name =
-      journey.lineName +
-      '-' +
-      ['夏', '春', '秋', '冬'][visit.season] +
-      '-' +
-      q.mm +
-      'mm-' +
-      Date.now() +
-      '.png'
+      journey.lineName + '-' + ['夏', '春', '秋', '冬'][visit.season] + '-' + q.mm + 'mm-' + Date.now() + '.png'
     const [W, H] = pixels(q.ratio)
     try {
       renderer.setPixelRatio(1)

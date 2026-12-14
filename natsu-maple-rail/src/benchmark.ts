@@ -137,7 +137,7 @@ export async function measure(
       new Blob(
         [
           JSON.stringify(
-            { version: '13.0', adaptive, quality: 'medium', device: navigator.userAgent, summary, rows },
+            { version: '14.0', adaptive, quality: 'medium', device: navigator.userAgent, summary, rows },
             null,
             2,
           ),

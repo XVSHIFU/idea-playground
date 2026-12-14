@@ -15,8 +15,7 @@ function height(s: number, d: number) {
   const cut = Math.min(1, Math.max(0, (d - 2) / 7))
   const soil = 0.64 * Math.sin(s * 0.17 + d * 0.21) + 0.65 * Math.cos(s * 0.252 - d * 0.123)
   const base = -0.27 - Math.min(7.3, Math.max(0, d - 2) * 0.191)
-  const rise =
-    T.MathUtils.smoothstep(d, 60, 149) * (11.5 + 4.7 * Math.sin(d * 0.093 + s * 0.053) + soil * 1.36)
+  const rise = T.MathUtils.smoothstep(d, 60, 149) * (11.5 + 4.7 * Math.sin(d * 0.093 + s * 0.053) + soil * 1.36)
   const h = -6.72 + 0.61 * Math.cos(s * 0.115)
   return T.MathUtils.lerp(h, base + rise + cut * soil, T.MathUtils.smoothstep(Math.abs(d - road(s)), 4, 12))
 }
@@ -40,7 +39,7 @@ export function sculpt(g: T.BufferGeometry, id: number) {
 function range(light: Light, layer: number) {
   const fuji = layer === 0,
     n = fuji ? 392 : 250,
-    m = fuji ? 92 : 14
+    m = fuji ? 92 : 23
   const label = fuji ? '富士山' : '山脈' + layer
   const g = new T.PlaneGeometry(1, 1, n, m),
     a = g.attributes.position
@@ -77,16 +76,19 @@ function range(light: Light, layer: number) {
           scale = [0, 3190, 1590, 780][layer]
         const q = u * 13 + layer * 17,
           t = q + 0.24 * sin(u * 7 + layer * 2.4) + 0.22 * sin(v * 7 + 0.3 * q)
-        x = 460 + scale * (1.16 - 0.54 * v + 0.108 * sin(t * 0.47 + v))
+        x = 460 + scale * (1.16 - 0.54 * v + 0.182 * sin(t * 0.47 + v) + 0.083 * sin(q * 0.89 + layer))
         z = scale * u * 2.5
         y =
           scale *
           ((0.032 +
-            0.019 * cos(5 * u + layer * 4.4) +
+            0.033 * cos(5 * u + layer * 4.4) +
+            0.018 * sin(t * 0.48 + layer + 1.63 * v) -
+            0.019 * Math.exp(-(((u + 0.14 * layer - 0.34) / 0.09) ** 2)) +
             h * 0.018 +
             sin(t) * 0.016 +
             0.013 * cos(t * 2.4) +
-            0.005 * sin(t * 7.6) +
+            0.006 * sin(t * 7.6) +
+            0.0031 * sin(11 * t + layer + u * 13) +
             0.002 * cos(24 * t) +
             0.009 * sin(5 * t + v * 19) +
             0.032 * abs(u)) *
@@ -136,14 +138,17 @@ function range(light: Light, layer: number) {
  `
      : `
  vec3 c=mix(vec3(.068,.166,.185),vec3(.272,.447,.594),${((3 - layer) * 0.269).toFixed(3)}+.18*mist);
- c*=.761+.196*shade+.246*fleck;
+ float beds=smoothstep(.31,.68,.53*ice+.29*fleck+.23*mist+.091*sin(.015*wp.x-.021*wp.z));
+ float gully=smoothstep(.22,.64,abs(n.z)+.3*(fleck-.5));
+ c=mix(c,vec3(.121,.149,.171),gully*(.14+.19*beds));
+ c*=.674+.27*shade+.246*fleck+.106*beds;
  c+=vec3(.044,.078,.088)*(1.-smoothstep(0.,${[0, 272, 114, 67][layer]}.,wp.y));
  float shoulder=smoothstep(.29,.81,.51*mist+.56*fleck+.135*sin(.024*wp.z+.043*wp.x)+.12*n.z);
  float nearSlope=${(layer * 0.318).toFixed(3)};
  c+=.033*winter+.022*mist;
  c*=1.+nearSlope*vec3(.21,.24,.036)*uTints.y;
- c=mix(c,vec3(.34,.128,.049)*(.81+.29*shade),shoulder*nearSlope*uTints.z*.78);
- c=mix(c,vec3(.332,.441,.577),smoothstep(.69,.96,shoulder)*winter*.359);
+ c=mix(c,vec3(.34,.128,.049)*(.81+.29*shade),shoulder*nearSlope*uTints.z*.68*beds*(1.-.7*gully));
+ c=mix(c,vec3(.332,.441,.577),smoothstep(.43,.86,shoulder+.11*fleck)*winter*.43*(1.-.79*gully));
  c=mix(c,vec3(.12,.219,.284),winter*nearSlope*.28);
  `
  }
@@ -271,7 +276,7 @@ export function valley(scene: T.Scene, m: Maps, l: Light) {
         v * 0.81,
         v * w * 0.68,
         12 + ((i + k) % 4),
-        V(0.75, rand(0.6, 1.26), 1),
+        V(i % 7 < 3 ? -0.71 : 0.75, rand(0.48, 1.13), 1),
         z,
         false,
       )
@@ -293,14 +298,36 @@ export function valley(scene: T.Scene, m: Maps, l: Light) {
         i * 0.33 + k,
       )
   }
+  // Dark groves gathered in hollows, split around exposed rock.
+  const forestRng = rng(3071)
+  for (let j = 0; j < 68; j++) {
+    const a = forestRng(633, 798),
+      d = forestRng(72, 134)
+    for (let i = 0; i < 16; i++) {
+      const s = a + forestRng(-10, 10),
+        depth = d + forestRng(-6, 7)
+      const p = place(s, depth),
+        h = forestRng(2.1, 6.5)
+      for (let k = 0; k < 2; k++)
+        crowns.blade(
+          p.clone().add(V(0, h * 0.28, 0)),
+          V(0.07, 1, 0.06),
+          h * 1.32,
+          h * 0.85,
+          12 + ((j + k) % 4),
+          V(j % 3 ? -0.82 : 0.71, forestRng(0.46, 0.87), 1),
+          k * 1.67 + i * 0.312,
+          false,
+        )
+    }
+  }
   scope.add(new T.Mesh(crowns.build(), woodland(l, 'leaf')), new T.Mesh(trunks.build(), woodland(l, 'wood')))
   kit.finish(false)
   for (let s = 644; s <= 798; s += 2.77) {
     const a = at(s).to(-2.46, -0.01)
     kit.post('copper', a.x, a.z, a.y - 0.91, 1.61, 0.046)
     const b = at(s + 2.77).to(-2.46, -0.01)
-    for (let h of [0.34, 0.667])
-      kit.beam('steel', a.clone().add(V(0, h, 0)), b.clone().add(V(0, h, 0)), 0.016)
+    for (let h of [0.34, 0.667]) kit.beam('steel', a.clone().add(V(0, h, 0)), b.clone().add(V(0, h, 0)), 0.016)
   }
   kit.finish(false)
   return {

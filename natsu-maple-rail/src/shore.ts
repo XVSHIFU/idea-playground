@@ -18,6 +18,7 @@ import {
 import { Kit, bench, roof, palette, pi, type Paint } from './craft'
 import type { Light, Maps } from './light'
 import type { planting } from './forest'
+import { basin } from './basin'
 import { ocean } from './ocean'
 import type { Shade } from './shower'
 import { town } from './town'
@@ -173,7 +174,8 @@ export function shoreline(scene: T.Scene, m: Maps, l: Light, g: Seed, roofs: Sha
   const area = new T.Group()
   root.add(area)
   area.position.copy(harbour)
-  const sea = ocean(area, l)
+  const pool = basin(area, l),
+    sea = ocean(area, l, pool)
   // Headlands rising from the same sea, in world coordinates.
   for (const [x, z, w, h] of [
     [-182, 425, 156, 29],
@@ -382,7 +384,15 @@ export function shoreline(scene: T.Scene, m: Maps, l: Light, g: Seed, roofs: Sha
   }
   let port: ReturnType<typeof town> | undefined
   const max = Math.floor((length + 10) / 50)
-  return (eye: T.Vector3, s: number, tier: number, hour: number) => {
+  return (
+    eye: T.Vector3,
+    s: number,
+    tier: number,
+    hour: number,
+    renderer: T.WebGLRenderer,
+    view: T.PerspectiveCamera,
+    photo: boolean,
+  ) => {
     const p = local(eye)
     const near = eye.distanceToSquared(dock.p) < 220 ** 2
     root.visible = s >= 0 || near
@@ -411,6 +421,10 @@ export function shoreline(scene: T.Scene, m: Maps, l: Light, g: Seed, roofs: Sha
     sea.visible = s > 387
     if (s > length - 410 && !port)
       port = town(area, paint, l, (a, plants, close) => trees(a, g, plants, close), roofs)
-    if (port) port(p.sub(harbour), tier, hour, s > length - 362)
+    if (port) {
+      port(p.sub(harbour), tier, hour, s > length - 362)
+      if (s > length - 100) pool.update(scene, renderer, view, p, tier, photo)
+      else pool.uniforms.hasPier.value = 0
+    }
   }
 }

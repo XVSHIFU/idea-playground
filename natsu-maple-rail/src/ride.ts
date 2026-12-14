@@ -147,7 +147,8 @@ export async function ride(
   const seasonGarden = year(scene, l, surface)
   const lookOut = valley(scene, m, l)
   lookOut.far.traverse((o) => o.layers.enable(2))
-  let viewPort: ReturnType<typeof delta> | undefined
+  const inlet = delta(scene, renderer, m, l, groveKit)
+  let viewPort: ReturnType<typeof inlet.next>['value']
   const portals = crossings(scene, m, l)
   const location = station(site, m, l, surface)
   const cullStructures = architecture(site)
@@ -175,17 +176,7 @@ export async function ride(
   }
   // Warm only signs on our approach. Spread generating their mip chains over
   // separate travel frames, never on the portal, at rest or on a skipped stop.
-  const approach = [
-    'station',
-    'board',
-    'aomap',
-    'drinks',
-    'shrineSign',
-    'way',
-    'returnSign',
-    'eki',
-    'mizuNext',
-  ]
+  const approach = ['station', 'board', 'aomap', 'drinks', 'shrineSign', 'way', 'returnSign', 'eki', 'mizuNext']
   let prepared = 0
   const draw = (
     travel: number,
@@ -207,13 +198,7 @@ export async function ride(
       s = tide ? wrap(railS, L) : distance - sector * L,
       a = (s * tau) / L
     const { p, orientation, curv } = tide ? coast.coastPose(railS) : carPose(distance)
-    if (
-      !tide &&
-      velocity > 0 &&
-      prepared < approach.length &&
-      distance > 12 + 6 * prepared &&
-      distance < 196
-    ) {
+    if (!tide && velocity > 0 && prepared < approach.length && distance > 8 + 6 * prepared && distance < 196) {
       renderer.initTexture(m[approach[prepared++]])
     }
     const joint = wrap(s, L / 10)
@@ -369,7 +354,7 @@ export async function ride(
     }
     if (tide || eyeWorld.distanceToSquared(dock.p) < 229 ** 2)
       coastView ??= shoreline(scene, m, l, groveKit, rain.roofs)
-    coastView?.(eyeWorld, railS, level, air.hour)
+    coastView?.(eyeWorld, railS, level, air.hour, renderer, camera, !!moment.photo)
     cast(moment.route, eyeWorld, seconds, air.hour, air.rain, eye?.doors ?? 0, level, travel)
     rain.draw(eyeWorld, car)
     seasonGarden(eyeWorld, car, level, season, mix)
@@ -408,8 +393,14 @@ export async function ride(
     }
     // Keep the station CPU geometry for the return lap. WebGL allocates
     // buffers only for the pages the traveller actually sees.
-    if (!viewPort && eyeWorld.distanceToSquared(dock.p) < 306 ** 2)
-      viewPort = delta(scene, renderer, m, l, groveKit)
+    if (!viewPort) {
+      const range = eyeWorld.distanceToSquared(dock.p)
+      if (range < 391 ** 2) {
+        do {
+          viewPort = inlet.next().value
+        } while (!viewPort && range < 306 ** 2)
+      }
+    }
     viewPort?.(camera, eyeWorld, level, !!moment.photo, !!moment.reflectionOff, railS)
     expose(scene, camera, car, level, moment.photo)
   }

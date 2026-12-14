@@ -101,7 +101,7 @@ if (DETAIL)
 let reflects = 0
 const drawPass = renderer.render.bind(renderer)
 renderer.render = (s, c) => {
-  if (c.layers.mask === 4 || c.layers.mask === 12) reflects++
+  if (c.layers.mask === 4 || c.layers.mask === 12 || c.layers.mask === 16) reflects++
   drawPass(s, c)
 }
 const rows = JSON.parse(fs.readFileSync(D + '/' + SAMPLES + '.json'))

@@ -42,7 +42,7 @@ export function recorder(j: Journey, visit: Visit, canvas: HTMLCanvasElement, fi
       new Blob(
         [
           JSON.stringify({
-            version: '13.0',
+            version: '14.0',
             clock: 'requestAnimationFrame',
             fixed,
             dropped: total - rows.length,

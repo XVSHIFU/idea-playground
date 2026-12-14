@@ -103,8 +103,7 @@ export function fleetAt(root: T.Group, paint: Paint) {
     for (const s of [-1, 1]) {
       for (let j = 0; j < 4; j++) k.part(['ink', hull, 'mortar', 'ink'][j], strips[j][(s + 1) / 2], V(), g)
       const pt = (z: number, h: number) => profile(z, 0.94 * s, h)
-      for (let p of [-3.38, -2.26, 1.78, 2.44, 3.12, 3.77, 4.33])
-        k.beam('steel', pt(p, 0), pt(p, 0.346), 0.018)
+      for (let p of [-3.38, -2.26, 1.78, 2.44, 3.12, 3.77, 4.33]) k.beam('steel', pt(p, 0), pt(p, 0.346), 0.018)
       for (const [a, z] of [
         [-3.38, -2.26],
         [1.78, 2.44],
@@ -115,7 +114,7 @@ export function fleetAt(root: T.Group, paint: Paint) {
         k.beam('steel', pt(a, 0.346), pt(z, 0.346), 0.021)
       const fenderRot = new T.Quaternion().setFromAxisAngle(up, pi / 2)
       for (const p of [-2.71, -1.27, 1.43]) {
-        const f = profile(p, 1.053 * s, -0.353)
+        const f = profile(p, 1.029 * s, -0.353)
         k.part('ink', buoy, f, g, fenderRot)
         k.beam('bark', pt(p, 0.044), f.clone().add(V(0, 0.209, 0)), 0.016)
       }
@@ -156,7 +155,7 @@ export function fleetAt(root: T.Group, paint: Paint) {
           p.setXYZ(
             n,
             anchor.getX(n) + delta.x * a,
-            anchor.getY(n) + delta.y * a,
+            anchor.getY(n) + delta.y * a + Math.sin(a * pi) * boat.userData.tension * 1.38,
             anchor.getZ(n) + delta.z * a,
           )
         }

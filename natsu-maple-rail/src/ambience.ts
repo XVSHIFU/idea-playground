@@ -1,3 +1,4 @@
+import { surge } from './tide'
 import { coastPose, harbour, length, indoors } from './coast'
 import { noon, solar } from './almanac'
 import { lakeAt, outer, river, level, az } from './lakeside'
@@ -15,6 +16,9 @@ export class Ambience {
   railS = -1
   private bands: GainNode[] = []
   private cricket = 0
+  private cutoff: BiquadFilterNode
+  private strain = -10
+  private ripple = -1
   thunder(soft: boolean) {
     const t = this.a.currentTime
     this.puff(t, 72, 3.3, soft ? 0.081 : 0.31, this.feet)
@@ -41,6 +45,11 @@ export class Ambience {
       b.gain.value = 0
       b.connect(a.destination)
     }
+    this.env.disconnect()
+    this.cutoff = a.createBiquadFilter()
+    this.cutoff.type = 'lowpass'
+    this.cutoff.frequency.value = 1450
+    this.env.connect(this.cutoff).connect(a.destination)
     this.chime = this.space(chimePoint.clone().add(V(0, -0.29, 0)), this.env, 4.9)
     this.air = a.createBuffer(1, a.sampleRate * 4.5, a.sampleRate)
     const samples = this.air.getChannelData(0)
@@ -193,8 +202,7 @@ export class Ambience {
         for (const s of [2.06, 2.39]) this.puff(t + s, 1211, 0.122, 0.093, this.feet)
         break
       case 'seaArrive':
-        for (const [i, f] of [523, 659, 784, 587].entries())
-          this.tone(t + 0.26 * i, f, f, 0.97, 0.053, output)
+        for (const [i, f] of [523, 659, 784, 587].entries()) this.tone(t + 0.26 * i, f, f, 0.97, 0.053, output)
         break
       case 'sand':
       case 'gravel':
@@ -289,6 +297,7 @@ export class Ambience {
       [a.forwardZ, forward.z],
     ] as const)
       param.setTargetAtTime(value, t, 0.048)
+    this.cutoff.frequency.setTargetAtTime(out ? 15800 : 1180 + 12280 * e.doors, t, 0.165)
     const falloff = out ? 1 / (1 + Math.max(0, e.p.length() - 3) * 0.231) : 1
     this.env.gain.setTargetAtTime((out ? 1 : 0.205 + 0.63 * e.doors) * mix.env * vol, t, 0.178)
     this.feet.gain.setTargetAtTime(vol * mix.env, t, 0.078)
@@ -296,6 +305,35 @@ export class Ambience {
     for (const gain of this.streams) gain.gain.setTargetAtTime(b && e.p.z < 18 ? 0.51 : 1, t, 0.45)
     const air = this.airState,
       { day } = solar(air, this.season)
+    if (this.strain > time + 12 || this.ripple > time + 4) {
+      this.strain = -1
+      this.ripple = -1
+    }
+    if (b && shore && vol && e.p.z > 80 && time > this.strain) {
+      const i = MathUtils.clamp(Math.round((e.p.x + 116) / 8.92), 0, 2) + (e.p.z > 130 ? 3 : 0)
+      const sea = surge(time, i, air.rain)
+      if (sea.strain > 0.043) {
+        this.strain = time + this.random(4.71, 10.2)
+        const post = this.space(
+          toSite(outer(V(-116 + 8.92 * (i % 3), -5, i < 3 ? 108 : 154).add(harbour))),
+          this.env,
+          5,
+        )
+        this.puff(t, 286, 0.67, 0.134, post)
+        this.tone(t + 0.04, 186, 103, 0.43, 0.062, post)
+        this.tone(t + 0.135, 523, 286, 0.287, 0.029, post)
+        this.puff(t + 0.36, 130, 0.21, 0.18, post)
+      }
+    }
+    if (b && !shore && vol && time > this.ripple && e.p.z > 54 && e.p.x < -20) {
+      this.ripple = time + this.random(0.74, 2.9)
+      const n = this.random(),
+        x = -33 - 13 * n
+      const wood = this.space(toSite(outer(V(x, -7.37, 79 + 8.3 * n))), this.env, 7)
+      this.puff(t, 389, 0.51, 0.107, wood)
+      this.puff(t + 0.16, 1430, 0.41, 0.046 + 0.039 * windAt(p.x, p.z, time), wood)
+      this.tone(t + 0.054, 249, 133, 0.17, 0.046, wood)
+    }
     const shop = shore && out && indoors(e.p.x, e.p.z)
     const roof =
       out &&
@@ -325,8 +363,7 @@ export class Ambience {
     for (let i = 0; i < 3; i++) this.bands[i].gain.setTargetAtTime(bands[i] * gain, t, 0.27)
     if (day < 0.42 && time > this.cricket && this.season !== 3 && vol) {
       this.cricket = time + this.random(0.48, 2.9)
-      for (let k = 0; k < 4; k++)
-        this.tone(t + 0.073 * k, 3782, 3699, 0.062, 0.006 * (1 - air.rain), this.env)
+      for (let k = 0; k < 4; k++) this.tone(t + 0.073 * k, 3782, 3699, 0.062, 0.006 * (1 - air.rain), this.env)
     }
     for (const n of this.cicadas)
       n.gain.setTargetAtTime([1, 0.019, 0.067, 0][this.season] * day * (1 - air.rain), t, 0.346)
@@ -347,7 +384,7 @@ export class Ambience {
         this.tone(t, freq, freq - 0.618, len, level * (swing + 0.41), this.chime)
     }
     if (day > 0.48 && air.rain < 0.6 && this.season !== 3 && vol && time > this.next) {
-      this.next = time + this.random(5.42, 12.86) * (this.season === 1 ? 0.83 : 1.09)
+      this.next = time + this.random(9.42, 23.86) * (this.season === 1 ? 0.83 : 1.09)
       const place = this.space(
         section(this.random(0, 89))
           .side(this.random(-12, 12))

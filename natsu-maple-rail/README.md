@@ -1,4 +1,8 @@
-# 驶向夏天的列车 · 13.0 同一扇窗的四季
+# 驶向夏天的列车 · 14.0 山海之间的光
+
+[14.0 画面和验收](LIGHT-14.md) · [四季对照](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html#light) · [实测与限制](PERFORMANCE.md)
+
+## 13.0 同一扇窗的四季
 
 [GitHub Pages 乘车入口](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/) · [旅行指南](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html) · [回到小创意游乐场](https://xvshifu.github.io/idea-playground/)
 

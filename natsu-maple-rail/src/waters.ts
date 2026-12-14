@@ -100,10 +100,10 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
     float wakes=exp(-1.1*max(.0,abs(abs(.555*(site.x+33.)+.832*(site.z-79.))-1.01)))*smoothstep(-49.,-47.,site.x)*(1.-smoothstep(-34.,-32.,site.x));
     float rough=1.21*uStorm.z+.081*uDrip.x+.052+.67*wind*(.62+.43*gustEdge)+.234*ws.x+.165*wakes;
     #ifdef RUNNING
-    coord=vec2(site.x+t*(.88-.39*ws.y)+.49*ed.y,ed.y*4.);
+    coord=vec2(site.x+t*.81+ws.y*.294*sin(t*1.8+2.5*site.x)+.49*ed.y,ed.y*4.);
     float side=sign(dFdy(ws.x)*dFdx(site.x)-dFdx(ws.x)*dFdy(site.x));
     float curl=(.23*ws.y+.48*ws.x)*side;
-    coord.y+=curl*(.58+.21*sin(6.2*site.x+t*2.4));
+    coord.y+=curl*(.71+.24*sin(6.2*site.x+t*2.4))+.24*ws.y*cos(3.12*site.x+1.8*t);
     drift=normalize(vec2(-1.,curl)); rough=.53+.54*ws.z+.27*wind+.12*ws.x;
     #endif
     vec2 fine=texture2D(uStrata,coord*vec2(.201,.509)-drift*t*.12).rb-.5;
@@ -134,7 +134,7 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
     #ifdef RUNNING
     float turbulence=.8*ws.x+.74*ws.z+.15*ws.y;
     float foam=smoothstep(.56,1.07,turbulence+noise.x*1.54+fine.y*1.18)*smoothstep(.05,.71,turbulence);
-    float trace=smoothstep(.16,.57,noise.y+fine.x);
+    float trace=smoothstep(.16,.57,noise.y+fine.x)*smoothstep(.09,.55,turbulence);
     vec3 c=mix(deep,sky,.09+.75*fres);
     c=mix(c,vec3(.94,1.09,1.18)*uDay.z,foam*.77+.18*trace);
     float alpha=clamp(.297+.37*fres+.29*foam+.14*trace+.18*smoothstep(.41,2.,b),.24,.97);
@@ -142,13 +142,15 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
     #else
     vec4 h=projection*vec4(world,1.);
     vec2 st=h.xy/max(.001,h.w)*.5+.5;
-    vec2 disturb=slope*vec2(.112,.28)*(.14+.86*smoothstep(.0,.21,eye.y));
+    vec2 disturb=slope*vec2(.098,.231)*smoothstep(.02,1.21,b)*(.14+.86*smoothstep(.0,.21,eye.y));
     vec2 mask=smoothstep(vec2(.0),vec2(.04),.5-abs(st-.5));
     vec3 refl=texture2D(mirror,clamp(st+disturb,.001,.999)).rgb;
     refl*=1.-.145*winter-.036*uTints.z;sky=mix(sky,refl,hasMirror*mask.x*mask.y*step(.00001,h.w));
     float clear=smoothstep(-.9,4.5,b);
     deep=mix(vec3(.079,.291,.223)*uDay.z,deep,smoothstep(.22,3.86,b+noise.x));
-    vec3 c=mix(deep,sky,clamp(.12+fres*.83,.09,.953));
+    vec3 c=mix(deep,sky,clamp(.10+fres*.79,.09,.93));
+    c*=1.-.237*ws.x-.23*exp(-.92*b);
+    c*=1.-.089*rough;
     c+=vec3(.112,.137,.098)*uDay.z*exp(-.87*b)*smoothstep(.13,.52,noise.x+.49*fine.y);
     if(uDay.w>.01&&uTier>.5){
        // Broken streaks use the bearings of the hamlets on the far rim.
@@ -300,8 +302,8 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
       res === policy &&
       dt >= 0 &&
       dt < (force ? 0.1 : large ? 0.126 : tier ? 0.34 : 0.72) &&
-      aim.dot(lastDir) > (large ? 0.999 : 0.995) &&
-      origin.distanceToSquared(eye) < 2.56
+      aim.dot(lastDir) > (large ? 0.99945 : 0.997) &&
+      origin.distanceToSquared(eye) < (tier ? 0.64 : 1.44)
     ) {
       uniforms.hasMirror.value = 1
       return

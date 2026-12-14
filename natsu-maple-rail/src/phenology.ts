@@ -115,6 +115,7 @@ function specimen(seed: number, golden = false, landmark = false) {
     random = rng(seed),
     limb = new Batch(),
     flower = new Batch()
+  const coarse = new Batch()
   const tips: T.Vector3[] = []
   const colour = V(0.92, 0.669, 0.7)
   const stem = [
@@ -124,6 +125,7 @@ function specimen(seed: number, golden = false, landmark = false) {
     V(-0.31, 2.29, 0.214),
     V(-0.35, 3.14, 0.134),
   ]
+  if (landmark) coarse.trunk(stem, 0.212, 0.057, 6, false)
   limb.trunk(stem, landmark ? 0.212 : 0.159, 0.057, 11, false)
   for (let i = 0; i < 11; i++) {
     const th = i * 2.4,
@@ -135,6 +137,7 @@ function specimen(seed: number, golden = false, landmark = false) {
       .clone()
       .addScaledVector(v, size * 0.44)
       .add(V(0.19, random(0.64, 1.06), 0.039))
+    if (landmark) coarse.line(base, shoulder, 0.085, 0.052, colour, 5)
     limb.line(base, shoulder, 0.086, 0.053, colour, 7)
     for (let j = -1; j <= 1; j++) {
       let p = shoulder
@@ -145,6 +148,7 @@ function specimen(seed: number, golden = false, landmark = false) {
           .addScaledVector(dir, size * 0.167)
           .addScaledVector(side, random(-0.19, 0.19))
         end.y += random(0.13, 0.379) - n * (spring ? 0.095 : 0.067)
+        if (landmark && j === 0 && n < 3) coarse.line(p, end, 0.043 - 0.008 * n, 0.034 - 0.008 * n, colour, 4)
         limb.line(p, end, 0.045 - 0.008 * n, 0.038 - 0.008 * n, colour, 5)
         for (let q = 0; q < 3; q++) {
           const sprig = end
@@ -175,13 +179,16 @@ function specimen(seed: number, golden = false, landmark = false) {
       }
     }
   }
-  if (landmark) arch(limb, flower, tips)
-  return { trunk: limb.build(), crown: flower.build(), tips }
+  if (landmark) {
+    arch(limb, flower, tips)
+    arch(coarse, new Batch(), [], true)
+  }
+  return { trunk: limb.build(), crown: flower.build(), tips, proxy: landmark ? coarse.build() : null }
 }
 
 // The old cherry behind the south fence, anchored in station coordinates.
 // The low fork runs outside the sign. Its last spur turns under the canopy edge.
-function arch(wood: Batch, flowers: Batch, tips: T.Vector3[]) {
+function arch(wood: Batch, flowers: Batch, tips: T.Vector3[], coarse = false) {
   const rand = rng(43403),
     bark = V(0.89, 0.865, 0.67)
   const path = [
@@ -198,7 +205,7 @@ function arch(wood: Batch, flowers: Batch, tips: T.Vector3[]) {
     V(2.02, 2.43, -4.8),
   ]
   tips.length = 0
-  wood.trunk(path, 0.125, 0.016, 11)
+  wood.trunk(path, 0.125, 0.016, coarse ? 6 : 11)
   // Broken runner and fine branches, all attached to physical forks.
   wood.trunk([path[3], V(1.25, 2.96, -1.29), V(1.165, 3.09, -1.35)], 0.062, 0.031, 8)
   for (let j = 1; j < path.length; j++) {
@@ -217,7 +224,7 @@ function arch(wood: Batch, flowers: Batch, tips: T.Vector3[]) {
       const anchor = b.clone().lerp(end, h / 14)
       const tip = anchor.clone().add(V(rand(-0.238, 0.25), rand(-0.272, 0.31), rand(-0.337, 0.31)))
       if (j > 6) tip.x = T.MathUtils.clamp(tip.x, 2.055, 2.419)
-      wood.line(anchor, tip, 0.006, 0.002, bark, 4)
+      if (!coarse) wood.line(anchor, tip, 0.006, 0.002, bark, 4)
       for (let i = 0; i < 2; i++) {
         let a = flowers.uv.length
         flowers.blade(
@@ -362,8 +369,12 @@ export function year(scene: T.Scene, l: Light, surface: Surface) {
       g = specimens[index]
     const a = new T.Mesh(g.trunk, wood),
       b = new T.Mesh(g.crown, crown)
-    if (index === 3) a.castShadow = true
     group.add(a, b)
+    if (g.proxy) {
+      const mask = new T.Mesh(g.proxy, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))
+      mask.castShadow = true
+      group.add(mask)
+    }
     group.position.copy(p)
     group.rotation.y = angle
     if (index !== 3) group.scale.set(k, k * r(0.861, 1.17), k)
@@ -502,6 +513,11 @@ export function year(scene: T.Scene, l: Light, surface: Surface) {
     for (const { group, base } of trees) {
       group.visible = p.distanceToSquared(base) < range[mode] ** 2
       group.children[1].visible = l.uTints.value.w < 0.993
+      const mask = group.children[2]
+      if (mask) {
+        group.children[0].castShadow = mode === 2
+        mask.visible = mode !== 2
+      }
     }
     scatter(p)
     fall(p, car, mode)

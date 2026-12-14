@@ -226,7 +226,10 @@ export async function cabin(
  float plush=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.6);
  vec3 velvet=vec3(.015,.041,.094)*(.65+plush*2.89)*(.66+texel.b*1.63+texel.g*.85);
  reflectedLight.indirectDiffuse+=velvet*(.175+.54*length(reflectedLight.directDiffuse))*(.47+.53*uFill);
- reflectedLight.directSpecular*=.72+texel.g*2.1;
+ float pile=abs(dot(normalize(localEye-lP),normalize(vec3(.21,.14,.963))));
+ float brushed=smoothstep(.17,.85,pile+.38*(texel.b-.49));
+ reflectedLight.directSpecular*=(.58+texel.g*2.1)*(.74+.65*brushed);
+ reflectedLight.indirectDiffuse+=velvet*(.012+.17*brushed)*(.54+.47*dapples)*uFill;
  `
      : ''
  }
@@ -251,7 +254,7 @@ export async function cabin(
  vec3 mirror=textureCube(uRefs,normalize(probeDir),${floor ? '4.6' : '1.84'}).rgb;
  float grazing=pow(1.-abs(dot(ro,normalize(localN))),3.);
  reflectedLight.indirectSpecular*=${floor ? '.55' : '.56+.41*diffuseColor.r'};
- reflectedLight.indirectSpecular+=mirror*${floor ? '(.136+.392*grazing)' : '(.34+.34*grazing)'}*(.85+texel.g*.51)*uFill;
+ reflectedLight.indirectSpecular+=mirror*${floor ? '(.136+.392*grazing)' : '(.338+.439*grazing)'}*(.85+texel.g*.51)*uFill;
  `
      : ''
  }
@@ -417,8 +420,8 @@ export async function cabin(
  vec3 c=reflected*(1.19+.69*dim)+vec3(.021,.039,.029)+dust*.31+.026*edge;
  float tunnel=${boreAt('pos.z')};
  tunnel=max(tunnel,.46*uDay.w);
- c=mix(c,reflected*.64+vec3(.009,.014,.017),tunnel);
- gl_FragColor=vec4(c,clamp(.018+.123*f+.044*dim+.031*dust+.078*edge+(.51+.075*f)*tunnel,.022,.711));
+ c=mix(c,reflected*.85+vec3(.009,.014,.017),tunnel);
+ gl_FragColor=vec4(c,clamp(.018+.123*f+.044*dim+.031*dust+.078*edge+(.596+.075*f)*tunnel,.022,.711));
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`,
