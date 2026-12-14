@@ -45,7 +45,7 @@ export function ocean(parent: T.Group, l: Light) {
  q.z=min(q.z,q.w*.999997);
  gl_Position=q;
  }`,
-    fragmentShader: `uniform sampler2D uStrata,uMoss;uniform vec3 uSun;uniform float uTime,uBeam,uTier,uSeason;
+    fragmentShader: `uniform sampler2D uStrata,uMoss;uniform vec3 uSun;uniform float uTime,uBeam,uTier,uSeason;uniform vec4 uTints;
  varying vec3 wp,port;varying vec2 beach; varying float bay;
  ${aerial}
  ${gustGLSL}
@@ -68,7 +68,9 @@ export function ocean(parent: T.Group, l: Light) {
  vec3 sky=mix(vec3(.157,.327,.569),vec3(.568,.731,.864),rim)*uDay.z+vec3(1.56,.38,.097)*uDay.y*pow(max(.0,dot(r,uSun)),11.);
  float depth=smoothstep(-1.,42.,-beach.x+3.*swell.y);
  vec3 sea=mix(vec3(.037,.348,.301),vec3(.009,.097,.169),depth);
- sea=mix(sea,vec3(.018,.131,.159),.47*bay);
+ sea=mix(sea,vec3(.018,.105,.139),.61*bay);
+ sea*=1.+uTints.y*vec3(.33,.13,.093)-uTints.z*vec3(.046,.17,.096);
+ sea=mix(sea,vec3(.052,.113,.162)*(.72+.31*(1.-bay)),.78*uTints.w);
  float shade=texture2D(uStrata,p*.002+vec2(.0014,-.00077)*t).g;
  vec3 c=sea*(.81+.44*shade+.338*waves*(1.-bay)+.45*wind)*uDay.z;
  c=mix(c,sky,.075+.49*rim);
@@ -92,9 +94,15 @@ export function ocean(parent: T.Group, l: Light) {
    float b=length(vec2(hull.x,hull.y*.31))-(i<.5?1.25:i<1.5?1.1:1.37);
    float chop=sin(22.*b+swell.y*4.-2.45*t);
    c*=.98-.47*(1.-smoothstep(-.13,.94,b));
+   vec2 stern=hull+uTints.z*vec2(.95,-1.36);
+   c*=1.-.35*uTints.z*(1.-smoothstep(.96,1.8,length(stern*vec2(1.,.242))));
    c+=vec3(.2,.214,.219)*(.47+.44*chop)*uDay.z*(1.-smoothstep(.0,.95,b))*smoothstep(.06,.37,b+fine.y);
    c+=vec3(.56,.63,.71)*exp(-11.*abs(b+.055*chop))*smoothstep(.38,.78,lace)*uDay.z;
  }
+ // Spray on the inner faces of the breakwater, suppressed in the lee.
+ float breaker=abs(port.x+141.+.46*swell.x+.24*ripple.y);
+ float spray=exp(-breaker*1.49)*smoothstep(90.,116.,port.z)*(1.-smoothstep(147.,165.,port.z));
+ c+=vec3(.38,.43,.46)*smoothstep(.27,.86,lace+.11*sin(.73*port.z-2.3*t))*spray*uDay.z;
  float lamp=0.;
  for(int j=0;j<4;j++){
  vec2 pole=vec2(-122.8,108.+float(j)*15.);

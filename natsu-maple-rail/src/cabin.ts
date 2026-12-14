@@ -184,7 +184,7 @@ export async function cabin(
           '#include <roughnessmap_fragment>',
           `
  #include <roughnessmap_fragment>
- roughnessFactor=clamp(roughnessFactor+nap*.10+texel.g*${isMetal ? '.49' : floor ? '.41' : '.22'},.113,1.);`,
+ roughnessFactor=clamp(roughnessFactor+nap*.125+texel.g*${isMetal ? '.49' : floor ? '.41' : '.22'},.113,1.);`,
         )
         .replace(
           '#include <normal_fragment_maps>',
@@ -213,7 +213,7 @@ export async function cabin(
  #include <aomap_fragment>
  reflectedLight.indirectDiffuse+=uTints.w*diffuseColor.rgb*vec3(.136,.079,.035);
  float sideBounce=pow(max(0.,(abs(lP.x)-.42)/.88),2.)*smoothstep(.03,.97,lP.y)*(1.-smoothstep(1.45,2.19,lP.y));
- reflectedLight.indirectDiffuse+=diffuseColor.rgb*sideBounce*vec3(.022,.044,.047)*uFill;
+ reflectedLight.indirectDiffuse+=diffuseColor.rgb*sideBounce*(vec3(.02,.039,.042)+uTints.y*vec3(.023,.011,.01)+uTints.z*vec3(.045,.014,.002)+uTints.w*vec3(.019,.025,.038))*uFill;
  reflectedLight.directDiffuse*=${isPile ? '1.333' : '1.04'};
  // Very soft sky and floor bounce through the windows.
  float reach=smoothstep(.12,1.03,abs(lP.x))*(1.-smoothstep(1.76,2.38,lP.y));
@@ -224,7 +224,7 @@ export async function cabin(
    isPile
      ? `
  float plush=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.6);
- vec3 velvet=vec3(.015,.041,.094)*(.65+plush*2.61)*(.66+texel.b*1.63+texel.g*.85);
+ vec3 velvet=vec3(.015,.041,.094)*(.65+plush*2.89)*(.66+texel.b*1.63+texel.g*.85);
  reflectedLight.indirectDiffuse+=velvet*(.175+.54*length(reflectedLight.directDiffuse))*(.47+.53*uFill);
  reflectedLight.directSpecular*=.72+texel.g*2.1;
  `
@@ -241,7 +241,7 @@ export async function cabin(
  vec3 planeHit=lP+rr*((sign(rr.x)*1.291-lP.x)/(rr.x+.00001));
  float glow=smoothstep(.48,1.32,planeHit.y)*(1.-smoothstep(1.65,2.44,planeHit.y));
  glow*=1.-smoothstep(4.3,7.7,abs(planeHit.z));
- reflectedLight.indirectSpecular+=vec3(.028,.034,.03)*glow*(.4+pow(1.-abs(ro.y),3.))*uFill*(.58+.27*texel.g+.42*texel.r);
+ reflectedLight.indirectSpecular+=vec3(.032,.037,.036)*glow*(.4+pow(1.-abs(ro.y),3.))*uFill*(.58+.27*texel.g+.42*texel.r);
  `
      : ''
  }
@@ -260,7 +260,7 @@ export async function cabin(
  reflectedLight.directSpecular*=1.-bore;
  reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,diffuseColor.rgb*vec3(.068,.091,.095)*(.77+.28*lP.y)+reflectedLight.indirectDiffuse*.18,bore);
  reflectedLight.indirectSpecular*=1.-.69*bore;
- reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.214,.174,.127)*uDay.w*(.641+.34*max(0.,lP.y));
+ reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.271,.194,.118)*uDay.w*(.641+.34*max(0.,lP.y));
  totalEmissiveRadiance*=1.+.65*uDay.w;
  `,
         )

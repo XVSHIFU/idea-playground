@@ -129,15 +129,22 @@ function range(light: Light, layer: number) {
  float cap=smoothstep(edge-.03,edge+.013,slope+.126*(ice-.53)+.15*(fleck-.5)+.226*(n.y-.837)+.17*(.44-shade));
  vec3 snow=mix(vec3(.153,.246,.417),vec3(.993,1.08,1.14),shade*shade)*(.92+fleck*.18);
  vec3 c=mix(rock,snow,cap);
- c=mix(c,vec3(.385,.572,.761), .065+.47*(1.-smoothstep(.055,.66,slope)));
+ c=mix(c,vec3(.385,.572,.761), .049+.39*(1.-smoothstep(.055,.66,slope)));
  float fog=smoothstep(.36,.69,mist)*(1.-smoothstep(.036,.139,abs(slope-.396-.073*sin(wp.z*.0011)-.076*(ice-.5))));
- c=mix(c,vec3(.98,1.135,1.39),fog*.345);
+ c=mix(c,vec3(.98,1.135,1.39),fog*(.23+.27*uStorm.x));
+ c=mix(c,uMist,.88*smoothstep(.62,1.,uStorm.y+.27*uStorm.x));
  `
      : `
  vec3 c=mix(vec3(.068,.166,.185),vec3(.272,.447,.594),${((3 - layer) * 0.269).toFixed(3)}+.18*mist);
  c*=.761+.196*shade+.246*fleck;
  c+=vec3(.044,.078,.088)*(1.-smoothstep(0.,${[0, 272, 114, 67][layer]}.,wp.y));
- c+=.056*winter+.037*mist;
+ float shoulder=smoothstep(.29,.81,.51*mist+.56*fleck+.135*sin(.024*wp.z+.043*wp.x)+.12*n.z);
+ float nearSlope=${(layer * 0.318).toFixed(3)};
+ c+=.033*winter+.022*mist;
+ c*=1.+nearSlope*vec3(.21,.24,.036)*uTints.y;
+ c=mix(c,vec3(.34,.128,.049)*(.81+.29*shade),shoulder*nearSlope*uTints.z*.78);
+ c=mix(c,vec3(.332,.441,.577),smoothstep(.69,.96,shoulder)*winter*.359);
+ c=mix(c,vec3(.12,.219,.284),winter*nearSlope*.28);
  `
  }
  float summit=smoothstep(.019,.145,normalize(wp-cameraPosition).y);

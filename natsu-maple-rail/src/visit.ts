@@ -18,7 +18,13 @@ export class Visit {
   season = 0
   prepareSeason = (target: number) => {}
   queued?: { season: number; calendar: Calendar; exit: number; ready: boolean }
-  private blend?: { start: number; length: number; from: number; air: ReturnType<Calendar['frame']> }
+  private blend?: {
+    start: number
+    length: number
+    from: number
+    weights?: number[]
+    air: ReturnType<Calendar['frame']>
+  }
   get canWait() {
     return !this.j.branch && this.j.mode === 'ride' && this.j.travel % loop < 519 && !this.j.outside
   }
@@ -27,9 +33,13 @@ export class Visit {
     this.blend = undefined
     this.prepareSeason(-1)
   }
+  cancelQueued() {
+    this.queued = undefined
+    this.prepareSeason(-1)
+  }
   setWeather(season: number, a: Calendar, defer = false) {
     const prior = this.frame()
-    this.clearForecast()
+    this.cancelQueued()
     if (defer && this.canWait && this.season !== season) {
       this.queued = { season, calendar: a, exit: this.j.travel - (this.j.travel % loop) + 576, ready: false }
       try {
@@ -42,7 +52,20 @@ export class Visit {
       return true
     }
     this.prepareSeason(season)
+    // A second choice can land halfway through a previous fade. Flatten
+    // the four visible shares; never build a chain of past forecasts.
+    const interrupted = prior.blend
+    const weights =
+      interrupted &&
+      [0, 1, 2, 3].map((i) =>
+        M.lerp(
+          interrupted.weights?.[i] ?? Number(interrupted.from === i),
+          Number(this.season === i),
+          interrupted.mix,
+        ),
+      )
     this.blend = {
+      weights,
       start: this.j.seconds,
       length: this.j.velocity > 0.5 ? 3.6 : 2.45,
       from: this.season,
@@ -216,7 +239,7 @@ export class Visit {
       for (const key of ['cover', 'fog', 'rain', 'snow', 'glass', 'wet'] as const)
         air[key] = M.lerp(b.air[key], air[key], mix)
     return {
-      blend: b ? { from: b.from, mix, air: b.air } : undefined,
+      blend: b ? { from: b.from, mix, weights: b.weights, air: b.air } : undefined,
       route: {
         s: this.j.branch ? this.j.bDistance : -1,
         dir: this.j.dir,

@@ -2,6 +2,8 @@ import { aerial } from './almanac'
 import { gustGLSL, deckGLSL } from './weather'
 import { stop, heading } from './frame'
 import * as T from 'three'
+import { outer } from './lakeside'
+import { harbour } from './coast'
 import { radius, L } from './track'
 export type Maps = Record<string, T.Texture>
 export const lighting = (m: Maps) => ({
@@ -32,6 +34,7 @@ export const lighting = (m: Maps) => ({
   uRefs: { value: null as T.CubeTexture | null },
 })
 export type Light = ReturnType<typeof lighting>
+const portOrigin = outer(harbour)
 // The common annular light atlas is four strips with 16-texel gutters.
 // A second, denser projection covers receivers along the station walk.
 export const canopyGLSL = `
@@ -41,6 +44,9 @@ uniform vec3 uSun;
 ${gustGLSL}
 ${deckGLSL}
 ${aerial}
+float seaAir(vec3 p){
+ return 1.-smoothstep(195.,560.,length(p.xz-vec2(${portOrigin.x},${portOrigin.z})));
+}
 vec2 field(vec3 p){
  vec2 q=vec2(${radius}-p.x,-p.z);
  return vec2(${radius}-length(q),atan(q.y,q.x)*${(L * 6) / Math.PI});
@@ -64,7 +70,7 @@ float leafLight(vec3 w){
  float base=mix(a,1.,smoothstep(.41,.53,abs(crossway-.5)));
  if(w.x>413.&&abs(w.z)<97.)base=mix(base,.968,1.-smoothstep(64.,94.,abs(w.z)));
  if(w.x>310.&&w.z>83.)base=mix(base,.90,.84*smoothstep(83.,116.,w.z));
- base+=uTints.w*.54*(1.-base);
+ base+=(uTints.w*.62+uTints.z*.15+uTints.y*.096)*(1.-base);
  if(x.y<125.||x.y>312.)return base;
  vec3 o=w-vec3(${stop.p.x},${stop.p.y},${stop.p.z});
  vec2 local=mat2(${Math.cos(heading)},${Math.sin(heading)},${-Math.sin(heading)},${Math.cos(heading)})*(o.xz-wind);
@@ -74,7 +80,14 @@ float leafLight(vec3 w){
  through=mix(through,b.b,smoothstep(3.8,6.9,o.y));
  float f=smoothstep(125.,144.,x.y)*(1.-smoothstep(288.,312.,x.y))*(1.-smoothstep(24.,38.,abs(x.x)));
  float leaf=mix(.044+.058*base+.931*through,base,smoothstep(6.,13.,o.y));
- return mix(base,clamp(leaf,.0,1.),f*(1.-.69*uTints.w));
+ float shade=mix(base,clamp(leaf,.0,1.),f*(1.-.69*uTints.w-.16*uTints.z));
+ // Broken light under the branch outside the station roof.
+ if(abs(x.y-270.)<19.){
+   float branch=1.-smoothstep(.32,2.71,length((local-vec2(-3.16,9.25))*vec2(.91,.62)));
+   float freckles=smoothstep(.39,.55,texture2D(uCanopy,local*.15+wind*.77).g);
+   shade*=1.-branch*(.23+.57*freckles)*dot(uTints,vec4(1.,.67,.51,.12));
+ }
+ return shade;
 }`
 
 export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'rock' | 'ridge') {
@@ -135,7 +148,8 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
     ${
       leaf
         ? `vTint.b+=3.*fract(phase*.732);
-    if(uTints.w>.001+.998*fract(phase*13.6)&&color.r>=0.&&length(instanceMatrix[1].xyz)>.09){gl_Position=vec4(2.,2.,2.,1.);return;}`
+    float rank=fract(phase*13.6);
+    if(uTints.w+.147*uTints.z>.013+.987*rank && color.r>=0. &&length(instanceMatrix[1].xyz)>.09){gl_Position=vec4(2.,2.,2.,1.);return;}`
         : ''
     }
     float bush=1.-smoothstep(.33,.75,length(instanceMatrix[1].xyz)*length(position)*.35);
@@ -279,16 +293,21 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
  #ifndef RAIL_ECO
  col+=vec3(.076,.104,.064)*pow(abs(dot(n,normalize(look+uSun))),18.)*sun;
  #endif
- if(!fir)col*=1.+uTints.y*vec3(.49,.135,-.056);
+ if(!fir){
+   col*=1.+uTints.y*vec3(.56,.208,-.036);
+   col+=uTints.x*rim*vec3(.137,.199,.024)*(.18+.88*lit);
+   col*=vec3(.97,.993,1.04)+vec3(.065,.051,.019)*trans;
+ }
  if(!fir&&uTints.z>0.){
-   float seed=family+.15*(green-.5)+.16*(hue-.44);
-   vec3 autumn=mix(vec3(.497,.03,.006),vec3(.976,.193,.013),smoothstep(.23,.59,seed));
-   autumn=mix(autumn,vec3(1.15,.731,.055),smoothstep(.59,.93,seed));
-   col=mix(col,autumn*(.115+.91*lit)*(.6+.41*dapple)*pow(relief,1.33)*vTint.g,smoothstep(.03,.19,seed)*smoothstep(0.,1.,uTints.z*1.51-.51*family));
+   float toe=smoothstep(.25,.96,fract(4.*vUv.y));
+   float seed=clamp(.61*family+.33*green+.087*(hue-.44)+.153*incidence+.17*toe+.058*sin(vP.x*.163+vP.z*.044)+.082*smoothstep(.5,9.,vP.y)-.13,.0,1.);
+   vec3 autumn=mix(vec3(.374,.019,.005),vec3(.926,.149,.014),smoothstep(.23,.59,seed));
+   autumn=mix(autumn,vec3(1.15,.731,.055),smoothstep(.73,.99,seed));
+   col=mix(col,autumn*(.115+.91*lit)*(.6+.41*dapple)*pow(relief,1.33)*vTint.g,smoothstep(.014,.22,seed)*smoothstep(.0,1.,uTints.z*1.46-.36*family+.17*(toe-1.)));
  }
  if(uTints.w>.0){
    col*=1.-uTints.w*vec3(.32,.21,.236);
-   col=mix(col,vec3(.477,.598,.681)*(.6+lit)*relief,uTints.w*smoothstep(.55,.825,.38*n.y+.49*tex.g+green*.49));
+   col=mix(col,vec3(.477,.598,.681)*(.6+lit)*relief,uTints.w*(1.-.88*seaAir(vP))*smoothstep(.52,.91,.49*n.y+.44*tex.g+green*.43));
  }
  col=mix(col,vec3(.039,.022,.009)*(.51+sun*1.79),branch);
  `
@@ -296,6 +315,11 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
        ? `
  float light=(.59+.71*green)*vTint.g*pow(tex.g*1.85,1.47);
  col=mix(vec3(.016,.084,.053),vec3(.113,.292,.103),smoothstep(.17,.87,green))*light;
+ float fold=.19*sin(.076*vP.z+.031*vP.x)+.11*cos(.175*vP.x+.086*vP.z)+green+.073*n.y;
+ float cedar=smoothstep(.19,.48,fold);
+ col+=uTints.y*vec3(.062,.082,.006)*light*cedar;
+ col=mix(col,mix(vec3(.26,.034,.007),vec3(.747,.296,.022),smoothstep(.32,.79,fold))*light,cedar*.91*uTints.z);
+ col=mix(col,mix(vec3(.027,.062,.07),vec3(.5,.614,.74),smoothstep(.4,.83,fold))*light,uTints.w*(.88-.55*seaAir(vP)));
  `
        : kind === 'wood'
          ? `
@@ -364,8 +388,9 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
  ${
    ridge || kind === 'land'
      ? `
- if(uTints.z>.0) col=mix(col,col.grb*vec3(1.13,1.64,.6),smoothstep(.384,.61,green)*.81*uTints.z);
- if(uTints.w>.0)col=mix(col*(1.-vec3(.32,.24,.075)*uTints.w),vec3(.494,.64,.783)*(.54+.435*sunlight+.17*green),uTints.w*smoothstep(.28,.95,green+n.y*.58));
+ col*=1.+uTints.y*vec3(.163,.128,-.036);
+ if(uTints.z>.0) col=mix(col,col.grb*vec3(1.32,1.53,.65),smoothstep(.222,.61,green)*.84*uTints.z);
+ if(uTints.w>.0)col=mix(col*(1.-vec3(.32,.24,.075)*uTints.w),vec3(.494,.64,.783)*(.54+.435*sunlight+.17*green),uTints.w*(1.-.91*seaAir(vP))*smoothstep(.36,.99,green+n.y*.58));
  col*=mix(1.,.42+.64*sunlight,smoothstep(16.,37.,vD));
  `
      : ''
@@ -373,11 +398,11 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
  ${
    kind === 'rock' || kind === 'wood' || kind === 'rail'
      ? `
- if(uTints.w>.0)col=mix(col,vec3(.53,.67,.81)*(.51+.65*sunlight),uTints.w*smoothstep(.72,1.11,n.y+.31*green));`
+ if(uTints.w>.0)col=mix(col,vec3(.62,.756,.873)*(.39+.89*sun*diff),uTints.w*(1.-.79*seaAir(vP))*smoothstep(.58,1.02,n.y+.37*green));`
      : ''
  }
  vec3 air=vec3(.204,.414,.526)+back*.163;
- col=mix(col,air,(vP.x>416.?.35:.605)*fog);if(uTints.w>.0)col=mix(col,vec3(.53,.63,.745),uTints.w*.51*smoothstep(12.,119.,vD));
+ col=mix(col,air,(vP.x>416.?.35:.605)*fog);if(uTints.w>.0)col=mix(col,vec3(.53,.63,.745),uTints.w*.196*(1.-.64*seaAir(vP))*smoothstep(18.,133.,vD));
  if(fog>.99&&vD>138.)col=mix(col,vec3(.278,.536,.763),(vP.x>416.?.213:.522)*smoothstep(138.,181.,vD));
  ${
    ridge
@@ -385,7 +410,7 @@ export function woodland(l: Light, kind: 'leaf' | 'wood' | 'land' | 'rail' | 'ro
  if(vTint.r>1.5){
    float t=1.-smoothstep(183.,194.,length(vP.xz-cameraPosition.xz));
    if(t<=.01)discard;
-   col=mix(col,vec3(.171,.373,.405)*(.92+.33*light),.49*t);
+   col=mix(col,vec3(.171,.373,.405)*(.92+.33*light),(.41-.29*uTints.z)*t);
  }
  `
      : ''

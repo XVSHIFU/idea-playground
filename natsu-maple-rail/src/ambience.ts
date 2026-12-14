@@ -216,7 +216,9 @@ export class Ambience {
       case 'stone':
       case 'earth': {
         const soil = id === 'earth'
-        if (this.season === 2 && soil) this.puff(t, 4210, 0.298, 0.11, this.feet)
+        if (this.season === 2 && (soil || (id === 'stone' && this.random(0, 1) > 0.55)))
+          this.puff(t, 4210, (soil ? 0.298 : 0.137) * (1 - 0.76 * this.airState.wet), 0.11, this.feet)
+        if (this.season === 3 && id !== 'car') this.puff(t, 1584, 0.162, 0.12, this.feet)
         this.tone(t, this.random(98, 147), 53, 0.185, 0.056, this.feet)
         this.puff(t, soil ? 1367 : id === 'car' ? 356 : 712, soil ? 0.342 : 0.219, 0.138, this.feet)
         this.puff(t + 0.034, soil ? 2128 : 3261, 0.093, soil ? 0.064 : 0.022, this.feet)
@@ -327,7 +329,7 @@ export class Ambience {
         this.tone(t + 0.073 * k, 3782, 3699, 0.062, 0.006 * (1 - air.rain), this.env)
     }
     for (const n of this.cicadas)
-      n.gain.setTargetAtTime([1, 0.047, 0.21, 0][this.season] * day * (1 - air.rain), t, 0.346)
+      n.gain.setTargetAtTime([1, 0.019, 0.067, 0][this.season] * day * (1 - air.rain), t, 0.346)
     for (const { p, gain } of this.rustle) {
       const wind = windAt(p.x, p.z, time + 0.108 * p.y)
       gain.gain.setTargetAtTime((0.188 + 1.826 * wind) * [1, 0.82, 1.31, 0.56][this.season], t, 0.142)
@@ -345,7 +347,7 @@ export class Ambience {
         this.tone(t, freq, freq - 0.618, len, level * (swing + 0.41), this.chime)
     }
     if (day > 0.48 && air.rain < 0.6 && this.season !== 3 && vol && time > this.next) {
-      this.next = time + this.random(5.42, 12.86) * (this.season === 1 ? 0.53 : 1)
+      this.next = time + this.random(5.42, 12.86) * (this.season === 1 ? 0.83 : 1.09)
       const place = this.space(
         section(this.random(0, 89))
           .side(this.random(-12, 12))

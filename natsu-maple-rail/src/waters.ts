@@ -84,7 +84,7 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
       vertexShader: `attribute vec3 wake;varying vec3 world,ws,site; varying vec2 ed;
    void main(){ed=uv;site=position;ws=wake;world=(modelMatrix*vec4(position,1.)).xyz;
    gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
-      fragmentShader: `uniform vec4 uStorm,uDay,uDrip;uniform vec3 uMist;uniform float uTier;uniform float uTime,uSeason,uBeam,hasMirror; uniform sampler2D uStrata,uMoss,mirror; uniform vec3 uSun; uniform mat4 projection;
+      fragmentShader: `uniform vec4 uStorm,uDay,uDrip,uTints;uniform vec3 uMist;uniform float uTier;uniform float uTime,uSeason,uBeam,hasMirror; uniform sampler2D uStrata,uMoss,mirror; uniform vec3 uSun; uniform mat4 projection;
    varying vec3 world,ws,site; varying vec2 ed;
    ${gustGLSL}
    void main(){
@@ -96,7 +96,9 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
     float b=max(ed.x,.0);
     vec2 drift=vec2(-.81,.42);
     vec2 coord=world.xz;
-    float rough=1.21*uStorm.z+.19*uDrip.x+.039+.83*wind+.267*ws.x;
+    float gustEdge=gust(coord*.72+vec2(37.,1.),t-.39);
+    float wakes=exp(-1.1*max(.0,abs(abs(.555*(site.x+33.)+.832*(site.z-79.))-1.01)))*smoothstep(-49.,-47.,site.x)*(1.-smoothstep(-34.,-32.,site.x));
+    float rough=1.21*uStorm.z+.081*uDrip.x+.052+.67*wind*(.62+.43*gustEdge)+.234*ws.x+.165*wakes;
     #ifdef RUNNING
     coord=vec2(site.x+t*(.88-.39*ws.y)+.49*ed.y,ed.y*4.);
     float side=sign(dFdy(ws.x)*dFdx(site.x)-dFdx(ws.x)*dFdy(site.x));
@@ -125,8 +127,9 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
     vec3 deep=mix(vec3(.026,.206,.169),vec3(.013,.092,.112),smoothstep(.32,8.,b));
     deep*=.62+.64*uBeam+.32*clouds;
     vec3 sky=mix(vec3(.33,.528,.661),vec3(.056,.21,.46),smoothstep(.01,.79,ray.y));
-    float winter=step(2.5,uSeason);
-    sky+=.115*winter;
+    float winter=uTints.w;
+    sky+=vec3(.022,.048,.058)*winter;
+    deep*=1.-winter*vec3(.24,.46,.25)-uTints.z*vec3(.03,.22,.26);
     deep*=uDay.z;sky*=uDay.z;sky+=vec3(.67,.22,.079)*uDay.y;
     #ifdef RUNNING
     float turbulence=.8*ws.x+.74*ws.z+.15*ws.y;
@@ -139,10 +142,10 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
     #else
     vec4 h=projection*vec4(world,1.);
     vec2 st=h.xy/max(.001,h.w)*.5+.5;
-    vec2 disturb=slope*vec2(.134,.319)*(.17+.83*smoothstep(.0,.21,eye.y));
+    vec2 disturb=slope*vec2(.112,.28)*(.14+.86*smoothstep(.0,.21,eye.y));
     vec2 mask=smoothstep(vec2(.0),vec2(.04),.5-abs(st-.5));
     vec3 refl=texture2D(mirror,clamp(st+disturb,.001,.999)).rgb;
-    sky=mix(sky,refl,hasMirror*mask.x*mask.y*step(.00001,h.w));
+    refl*=1.-.145*winter-.036*uTints.z;sky=mix(sky,refl,hasMirror*mask.x*mask.y*step(.00001,h.w));
     float clear=smoothstep(-.9,4.5,b);
     deep=mix(vec3(.079,.291,.223)*uDay.z,deep,smoothstep(.22,3.86,b+noise.x));
     vec3 c=mix(deep,sky,clamp(.12+fres*.83,.09,.953));
@@ -251,19 +254,25 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
     off = false,
   ) => {
     const t = l.uTime.value,
-      mode = l.uSeason.value
+      mode = Math.round(12 * l.uTints.value.y + 41 * l.uTints.value.z + 73 * l.uTints.value.w)
     const dir = cam.getWorldDirection(V())
     const eyeRange = eye.distanceTo(home)
-    flakes.visible = (mode === 1 || mode === 2) && pos.distanceToSquared(V(-6, -4, 70)) < 92 ** 2
+    flakes.visible =
+      l.uTints.value.y + l.uTints.value.z > 0.04 && pos.distanceToSquared(V(-6, -4, 70)) < 92 ** 2
     if (flakes.visible) {
-      flakes.material.color.setHex(mode === 1 ? 0xffcfdd : 0xce5513)
+      flakes.material.color.setHex(0xce5513).lerp(new T.Color(0xffcfdd), l.uTints.value.y)
       seeds.forEach(([s, u, v], i) => {
-        const x = 51 - ((s * 93 + t * 0.91) % 93),
+        const x = 5 - ((s * 50 + t * 0.813) % 50),
           swirl = t * 0.95 + s * 618
         const z = river(x) + width(x) * u + Math.sin(swirl) * 0.31
-        item.position.set(x + 0.44 * Math.sin(swirl), level(x) + 0.024, z)
+        const mouth = s > 0.8
+        item.position.set(
+          mouth ? -38 - s * 14 + 1.74 * Math.cos(swirl * 0.21) : x + 0.44 * Math.sin(swirl),
+          mouth ? water + 0.029 : level(x) + 0.024,
+          mouth ? 64 + 24 * u + 0.82 * Math.sin(swirl * 0.31) : z,
+        )
         item.rotation.set(-1.57 + 0.13 * Math.sin(swirl), 0, swirl)
-        item.scale.set(v, v * 0.57, v)
+        item.scale.set(v, v * 0.57, v).multiplyScalar(l.uTints.value.z + 0.668 * l.uTints.value.y)
         item.updateMatrix()
         flakes.setMatrixAt(i, item.matrix)
       })
@@ -291,7 +300,7 @@ export function waters(scene: T.Scene, parent: T.Group, renderer: T.WebGLRendere
       res === policy &&
       dt >= 0 &&
       dt < (force ? 0.1 : large ? 0.126 : tier ? 0.34 : 0.72) &&
-      aim.dot(lastDir) > (large ? 0.997 : 0.979) &&
+      aim.dot(lastDir) > (large ? 0.999 : 0.995) &&
       origin.distanceToSquared(eye) < 2.56
     ) {
       uniforms.hasMirror.value = 1

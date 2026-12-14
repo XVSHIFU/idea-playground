@@ -137,14 +137,14 @@ export async function measure(
       new Blob(
         [
           JSON.stringify(
-            { version: '12.0', adaptive, quality: 'medium', device: navigator.userAgent, summary, rows },
+            { version: '13.0', adaptive, quality: 'medium', device: navigator.userAgent, summary, rows },
             null,
             2,
           ),
         ],
         { type: 'application/json' },
       ),
-      'natsu-12.json',
+      'natsu-13.json',
     )
   const link = document.createElement('a')
   link.href = './'

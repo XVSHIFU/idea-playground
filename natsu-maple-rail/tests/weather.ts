@@ -73,3 +73,30 @@ console.log('July · world clock, cloud edge & gusts', {
   restSeconds: rest / 60,
   bench: [60, 73, 94].map((t) => daylight(bellWorld, t)),
 })
+
+import { Calendar } from '../src/almanac'
+import { Visit } from '../src/visit'
+// Interrupt a fade, queue another change and cancel it. The first two
+// layers must keep their current weight rather than snap to one endpoint.
+{
+  const car = new Journey()
+  const trip = new Visit(car)
+  trip.setWeather(1, new Calendar())
+  car.tick(1.8)
+  const partial = trip.frame().blend!.mix
+  assert(partial > 0 && partial < 1)
+  trip.setWeather(2, new Calendar())
+  const origin = trip.frame().blend!.weights!
+  same(origin[0], 1 - partial)
+  same(origin[1], partial)
+  trip.setWeather(3, new Calendar(), true)
+  assert(trip.queued)
+  trip.cancelQueued()
+  assert(!trip.queued)
+  assert.deepEqual(trip.frame().blend!.weights, origin)
+  car.tick(4)
+  trip.step(4)
+  assert.equal(trip.frame().blend, undefined)
+  assert.equal(trip.season, 2)
+  assert(car.travel > 35)
+}

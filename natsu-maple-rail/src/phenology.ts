@@ -10,20 +10,20 @@ import { Batch, ground } from './forest'
 // A spray measures 25 to 70 cm. Each five-lobed flower and fan leaf
 // is generated in local coordinates; the sprays fold around a twig.
 function spray(spring: boolean) {
-  const n = 256,
+  const n = 384,
     data = new Uint8Array(4 * n * n),
     rnd = rng(982331)
-  for (let k = 0; k < 88; k++) {
+  for (let k = 0; k < 110; k++) {
     const a = rnd(0, tau),
-      radius = rnd(0, 111),
+      radius = Math.sqrt(rnd()) * 163,
       rotation = rnd(0, tau),
-      s = rnd(7, 17)
-    const x = 128 + radius * Math.cos(a) * 0.892,
-      y = 128 + radius * Math.sin(a)
+      s = rnd(9, 22)
+    const x = 192 + radius * Math.cos(a) * 0.892,
+      y = 192 + radius * Math.sin(a)
     const brightness = rnd(0.59, 1.1),
       green = spring && rnd() < 0.114
-    for (let j = -18; j <= 18; j++)
-      for (let i = -18; i <= 18; i++) {
+    for (let j = -25; j <= 25; j++)
+      for (let i = -25; i <= 25; i++) {
         const phi = Math.atan2(j, i) + rotation,
           d = Math.hypot(j, i) / s
         if (spring && !green) {
@@ -32,8 +32,8 @@ function spray(spring: boolean) {
         const p = 4 * (Math.round(x + i) + n * Math.round(y + j))
         const light = brightness * (0.7 + d * 0.34) * (1 + 0.11 * Math.cos((green || !spring ? 48 : 5) * phi))
         data[p] = Math.min(255, light * (green ? 105 : spring ? 252 : 248))
-        data[p + 1] = Math.min(255, light * (green ? 147 : spring ? (d < 0.32 ? 98 : 212) : 185))
-        data[p + 2] = Math.min(255, light * (green ? 28 : spring ? (d < 0.32 ? 121 : 224) : 13))
+        data[p + 1] = Math.min(255, light * (green ? 147 : spring ? (d < 0.24 ? 109 : 211 + 28 * d) : 185))
+        data[p + 2] = Math.min(255, light * (green ? 28 : spring ? (d < 0.24 ? 134 : 219 + 19 * d) : 13))
         data[p + 3] = 255
       }
   }
@@ -44,42 +44,78 @@ function spray(spring: boolean) {
   t.needsUpdate = true
   return t
 }
-function blossom(spring: boolean, light: Light) {
-  const petals = spray(spring)
-  const material = new T.ShaderMaterial({
-    uniforms: { ...light, petals: { value: petals } },
-    side: T.DoubleSide,
+import { gustGLSL, windAt } from './weather'
+import { heading } from './frame'
+import { outer, bankY } from './lakeside'
+import { harbour, landY } from './coast'
+// Every twig keeps its own UV, seed and attachment in all four seasons.
+// The two small atlases + the maple texture remain resident. No allocations
+// of geometry or materials at the crossover, including in the lake pass.
+function buds(l: Light) {
+  return new T.ShaderMaterial({
+    uniforms: { ...l, flowers: { value: spray(true) }, fans: { value: spray(false) } },
     vertexColors: true,
+    side: T.DoubleSide,
     vertexShader: `
- uniform float uTime;
- varying vec2 st; varying float lum;
- void main(){
-   vec4 p=modelMatrix*vec4(position,1.);
-   float a=uTime+dot(p.xz,vec2(.19,-.24));
-   p.xz+=vec2(-.034,.014)*(.53+.41*sin(a*.59))*sin(a*2.+position.y);
-   st=uv;
-   lum=color.g*(.88+.165*normal.y+.054*cos(7.*a));
-   gl_Position=projectionMatrix*viewMatrix*p;
- }`,
+    uniform float uTime,uTier; uniform vec4 uTints;
+    varying vec3 tint,w,n; varying vec2 st;
+    ${gustGLSL}
+    void main(){
+     st=uv;tint=color;
+     vec3 p=(modelMatrix*vec4(position,1.)).xyz;
+     n=normalize(mat3(modelMatrix)*normal);
+     float g=gust(p.xz,uTime);
+     float a=uTime+dot(p.xz,vec2(.19,-.24));
+     float bend=(.009+.033*g)*sin(2.*a+position.y)+.013*g*sin(5.2*a+12.*uv.y);
+     p.xz+=vec2(-1.,.46)*bend;
+     n.y+=bend*3.8;
+     w=p;
+     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+    }`,
     fragmentShader: `
- uniform sampler2D petals;
- uniform float uBeam;
- varying vec2 st; varying float lum;
- void main(){
-   vec4 c=texture2D(petals,st,-.63);
-   if(c.a<.321)discard;
-   vec3 albedo=pow(c.rgb,vec3(1.48));
-   gl_FragColor=vec4(albedo*lum*(.461+.655*uBeam)+vec3(.035,.039,.046),1.);
-   #include <tonemapping_fragment>
-   #include <colorspace_fragment>
- }`,
+    uniform sampler2D flowers,fans,uLeaves;
+    uniform vec4 uTints,uDay,uStorm;uniform vec3 uMist,uSun;uniform float uBeam,uTime;
+    varying vec3 tint,w,n; varying vec2 st;
+    void main(){
+     float seed=tint.r, twig=tint.b;
+     float close=distance(cameraPosition,w);
+     float slow=smoothstep(.09,.72,seed);
+     float spring=uTints.y,fall=uTints.z;
+     // The petiole stays visible longer than the outside of the blade.
+     float turn=clamp(fall*(.84+.43*seed-.24*st.y),0.,1.);
+     vec4 leaf=texture2D(uLeaves,vec2(.751,.251)+st*.248,-.4);
+     vec4 petal=texture2D(flowers,st,-.4);
+     vec4 fan=texture2D(fans,st,-.44);
+     bool gingko=twig>.65;
+     float blossom=spring*(gingko?.0:smoothstep(.06,.27,seed));
+     float a=mix(leaf.a,petal.a,blossom);
+     if(gingko)a=mix(a,fan.a,fall);
+     float fade=1.-smoothstep(.35*seed,.6+.389*seed,uTints.w);
+     fade*=1.-fall*smoothstep(.62,.96,seed);
+     if(a*fade<.35)discard;
+     float light=clamp(.4+.09*(w.y-2.)+.22*n.y+.13*sin(dot(w,vec3(1.8,1.7,2.3))),0.,1.);
+     float rim=.19+.81*abs(dot(normalize(n),uSun));
+     float direct=uBeam*light*rim;
+     vec3 leafColor=mix(vec3(.035,.16,.042),vec3(.28,.57,.052),light*.58+.37*seed)*(.56+.91*leaf.g);
+     vec3 warm=mix(vec3(.47,.036,.008),vec3(.89,.188,.019),seed);
+     if(gingko)warm=mix(vec3(.87,.39,.014),vec3(1.08,.73,.089),fan.g);
+     vec3 green=mix(leafColor,warm,turn)*(.19+.20*light+1.16*direct);
+     vec3 pink=pow(max(vec3(.01),petal.rgb),vec3(1.7))*(.42+.46*light+.48*direct);
+     vec3 c=mix(green,pink,blossom)*tint.g;
+     c*=max(.027,uDay.z)*mix(vec3(.69,.81,1.21),vec3(1.),uDay.x);
+     c=mix(c,uMist,min(.83,(1.-exp(-close*(.016*uStorm.y+.0028)))*.84));
+     gl_FragColor=vec4(c,1.);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+    }`,
   })
-  return { petals, material }
 }
-function specimen(spring: boolean, seed: number) {
-  const random = rng(seed),
+function specimen(seed: number, golden = false, landmark = false) {
+  const spring = !golden,
+    random = rng(seed),
     limb = new Batch(),
     flower = new Batch()
+  const tips: T.Vector3[] = []
   const colour = V(0.92, 0.669, 0.7)
   const stem = [
     V(0, -0.19, 0),
@@ -88,7 +124,7 @@ function specimen(spring: boolean, seed: number) {
     V(-0.31, 2.29, 0.214),
     V(-0.35, 3.14, 0.134),
   ]
-  limb.trunk(stem, 0.159, 0.057, 11, false)
+  limb.trunk(stem, landmark ? 0.212 : 0.159, 0.057, 11, false)
   for (let i = 0; i < 11; i++) {
     const th = i * 2.4,
       base = stem[i < 3 ? 2 : i < 7 ? 3 : 4]
@@ -117,6 +153,7 @@ function specimen(spring: boolean, seed: number) {
             .addScaledVector(v, random(-0.135, 0.244))
           sprig.y += random(-0.31, 0.423)
           limb.line(end, sprig, 0.012, 0.0032, colour, 3)
+          if (tips.length < 28 && random() < 0.13) tips.push(sprig)
           for (let r = 0; r < 2; r++) {
             const size = random(0.26, 0.551)
             // Per-spray UVs span the entire generated atlas.
@@ -127,7 +164,7 @@ function specimen(spring: boolean, seed: number) {
               size,
               size * 1.12,
               12,
-              V(1, random(0.43, 1.26), 1),
+              V(random(), random(0.54, 1.15), golden ? 1 : 0),
               random(0, tau),
               true,
             )
@@ -138,237 +175,337 @@ function specimen(spring: boolean, seed: number) {
       }
     }
   }
-  return [limb.build(), flower.build()]
+  if (landmark) arch(limb, flower, tips)
+  return { trunk: limb.build(), crown: flower.build(), tips }
 }
-function snowfall(group: T.Group, l: Light, season: number) {
-  const n = [15, 220, 103, 665][season]
-  const geo = new T.InstancedBufferGeometry()
-  const orig = new T.PlaneGeometry(1, 0.734)
-  geo.index = orig.index
-  geo.attributes = { ...orig.attributes }
-  const r = rng(37565),
-    seeds = new Float32Array(n * 4)
-  for (let k = 0; k < seeds.length; k++) seeds[k] = r()
-  geo.setAttribute('drift', new T.InstancedBufferAttribute(seeds, 4))
-  geo.instanceCount = n
-  const world = new T.Matrix4()
+
+// The old cherry behind the south fence, anchored in station coordinates.
+// The low fork runs outside the sign. Its last spur turns under the canopy edge.
+function arch(wood: Batch, flowers: Batch, tips: T.Vector3[]) {
+  const rand = rng(43403),
+    bark = V(0.89, 0.865, 0.67)
+  const path = [
+    V(-0.31, 2.29, 0.214),
+    V(0.27, 2.48, -0.52),
+    V(0.5, 2.51, -1.13),
+    V(0.96, 2.67, -1.49),
+    V(1.61, 2.8, -1.85),
+    V(1.86, 2.84, -2.13),
+    V(2.1, 2.9, -2.71),
+    V(2.19, 2.86, -3.35),
+    V(2.12, 2.74, -3.82),
+    V(2.18, 2.66, -4.46),
+    V(2.02, 2.43, -4.8),
+  ]
+  tips.length = 0
+  wood.trunk(path, 0.125, 0.016, 11)
+  // Broken runner and fine branches, all attached to physical forks.
+  wood.trunk([path[3], V(1.25, 2.96, -1.29), V(1.165, 3.09, -1.35)], 0.062, 0.031, 8)
+  for (let j = 1; j < path.length; j++) {
+    const p = path[j],
+      v = V(j < 5 ? rand(-0.92, 0.61) : rand(-0.3, 0.28), j % 2 ? 0.25 : 0.54, rand(-0.61, -0.17))
+    const b = p.clone().addScaledVector(v, 0.57)
+    const end = p.clone().add(v)
+    end.y += rand(-0.22, 0.36)
+    if (j > 6) {
+      end.x = Math.max(2.08, end.x)
+      b.x = Math.max(2.09, b.x)
+      end.y -= 0.29
+    }
+    wood.trunk([p, b, end], 0.041, 0.006, 6)
+    for (let h = 0; h < 15; h++) {
+      const anchor = b.clone().lerp(end, h / 14)
+      const tip = anchor.clone().add(V(rand(-0.238, 0.25), rand(-0.272, 0.31), rand(-0.337, 0.31)))
+      if (j > 6) tip.x = T.MathUtils.clamp(tip.x, 2.055, 2.419)
+      wood.line(anchor, tip, 0.006, 0.002, bark, 4)
+      for (let i = 0; i < 2; i++) {
+        let a = flowers.uv.length
+        flowers.blade(
+          tip,
+          V(rand(-0.45, 0.46), rand(-0.94, 0.79), rand(-0.92, 0.92)).normalize(),
+          rand(0.19, 0.33),
+          rand(0.218, 0.368),
+          12,
+          V(rand(0.13, 0.99), rand(0.59, 1.12), 0.5),
+          rand(0, tau),
+        )
+        while (a < flowers.uv.length) flowers.uv[a++] *= 4
+      }
+      if (j > 6 && tip.y < 2.94) tips.push(tip)
+      if (j > 4 && h % 2 === 0) {
+        const bud = tip.clone().add(V(0.032, -0.021, -0.016))
+        wood.line(tip, bud, 0.0027, 0.0018, bark, 3)
+        wood.line(bud, bud.clone().add(V(0.009, -0.012, 0)), 0.008, 0.003, V(1.91, 1.31, 0.4), 5)
+      }
+    }
+  }
+}
+const marker = V(-4.528, platform(13.81) - 0.09, 13.81)
+// A single indexed ground layer per walk. Scales are animated on the GPU,
+// so a cold buffer upload never falls in the middle of a season change.
+function litter(scene: T.Scene, l: Light) {
+  const geo = new T.IcosahedronGeometry(1, 0)
   const mat = new T.ShaderMaterial({
-    side: T.DoubleSide,
-    uniforms: { ...l, inverseCar: { value: world } },
+    uniforms: l,
     vertexShader: `
- attribute vec4 drift;
- uniform float uTime,uSeason;
- uniform mat4 inverseCar;
- varying vec2 v;varying float shade;
- void main(){
-   float seed=drift.w*42.;
-   float clock=uTime*(.76+drift.y*.35);
-   vec3 seedP=drift.xyz*vec3(24.,11.,24.);
-   seedP+=vec3(-.422,-.623,.227)*clock+vec3(.52*sin(1.38*clock+seed),.178*cos(2.*clock),.321*cos(clock+seed));
-   vec3 p=mod(seedP-cameraPosition+vec3(12.,3.,12.),vec3(24.,11.,24.))+cameraPosition-vec3(12.,3.,12.);
-   vec3 car=(inverseCar*vec4(p,1.)).xyz;
-   if(abs(car.x)<1.68 && abs(car.z)<7.97 && car.y<3.1){gl_Position=vec4(2.,2.,2.,1.);return;}
-   float f=clock*3.5+seed,c=cos(f),s=sin(f);
-   float dist=distance(p,cameraPosition);
-   float width=(uSeason==1.?.039:uSeason==3.?.022:.076)*(.42+.72*drift.x);
-   width*=smoothstep(.34,1.4,dist)*(1.-smoothstep(8.,12.,dist))*smoothstep(.1,2.,p.y);
-   vec4 q=viewMatrix*vec4(p,1.);
-   q.xy+=width*mat2(c,s,-s,c)*vec2(position.x,position.y*(.7+.3*sin(.79*f)));
-   gl_Position=projectionMatrix*q;v=uv*2.-1.;shade=.681+.31*c;
- }`,
-    fragmentShader: `
- varying vec2 v;varying float shade;uniform float uSeason;
- void main(){
-  if(dot(v,v)>.91)discard;
-  vec3 c=uSeason==1.?vec3(1.37,.821,.92):uSeason==3.?vec3(1.41):uSeason==2.?vec3(.781,.15,.006):vec3(.42,.55,.09);
-  gl_FragColor=vec4(c*shade,1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
- }`,
+   uniform vec4 uTints,uDrip;uniform float uTime;
+   varying vec3 col;
+   ${gustGLSL}
+   void main(){
+    vec3 p=instanceMatrix[3].xyz;
+    float k=instanceMatrix[0].w;
+    float seed=instanceMatrix[1].w;
+    float cold=k>1.5?uTints.w:0.;
+    float warmth=k<1.5?uTints.z:0.;
+    float flower=k<.5?uTints.y:0.;
+    float strength=cold+warmth+flower;
+    vec3 v=position;
+    if(k<1.5){
+      v.xz*=.022*flower+.054*warmth;
+      v.y*=.0035;
+      float gusty=gust(p.xz,uTime);
+      p.y+=pow(max(0.,gusty-.48),3.)*.49*max(0.,sin(3.31*uTime+seed*47.))*(1.-uDrip.x)*smoothstep(.7,.99,seed)*warmth;
+    }else v*=vec3(.139,.034,.096);
+    vec3 w=p+mat3(instanceMatrix)*v*smoothstep(.04,.91,strength);
+    col=(cold*vec3(.72,.823,.92)+flower*vec3(.93,.601,.633)+warmth*mix(vec3(.39,.018,.004),vec3(.843,.282,.013),seed*seed))*(.76+.22*normal.y);
+    gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
+   }`,
+    fragmentShader: `uniform vec4 uDay,uDrip;uniform float uBeam; varying vec3 col;
+    void main(){
+     gl_FragColor=vec4(col*(.56+.39*uBeam)*max(.034,uDay.z)*(1.-.46*uDrip.x),1.);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+    }`,
   })
-  const m = new T.Mesh(geo, mat)
-  m.frustumCulled = false
-  group.add(m)
-  return world
-}
-import { outer, bankY } from './lakeside'
-export function year(scene: T.Scene, l: Light, surface: Surface) {
-  // Prepare only replacement species, in a detached group. A forest, a light
-  // atlas and a shadow pass remain shared by every time of year.
-  function nursery(season: number) {
-    const trees: T.Group[] = [],
-      sky = new T.Group()
-    let petal: T.Texture | undefined
-    const transform = season === 3 ? new T.Matrix4() : snowfall(sky, l, season)
-    const bundle = {
-      season,
-      trees,
-      sky,
-      transform,
-      dispose() {
-        scene.remove(sky)
-        const pool = new Set<T.Material | T.BufferGeometry>()
-        sky.traverse((o) => {
-          if (o instanceof T.Mesh) {
-            pool.add(o.geometry)
-            pool.add(o.material)
-            if (o instanceof T.InstancedMesh) o.dispose()
-          }
-        })
-        pool.forEach((o) => o.dispose())
-        petal?.dispose()
-        petal = undefined
-      },
-    }
-    const r = rng(79212)
-    if (season === 1 || season === 2) {
-      const spring = season === 1
-      const { petals, material } = blossom(spring, l)
-      petal = petals
-      const wood = woodland(l, 'wood')
-      const specimens = [specimen(spring, 39243), specimen(spring, 86853)]
-      const plant = (p: T.Vector3, k: number) => {
-        const group = new T.Group(),
-          g = specimens[Number(r() > 0.52)]
-        group.add(new T.Mesh(g[0], wood), new T.Mesh(g[1], material))
-        if (p.x > 305) group.children.forEach((o) => o.layers.enable(2))
-        group.position.copy(p)
-        group.rotation.y = r(0, tau)
-        group.scale.set(k, k * r(0.861, 1.17), k)
-        sky.add(group)
-        trees.push(group)
-      }
-      for (const s of [
-        8, 22, 42, 53, 70, 89, 94, 117, 329, 349, 372, 376, 423, 448, 474, 488, 498, 510, 592, 632, 1006,
-        1017, 1026, 1034, 1040, 1044, 1050, 1057, 1063, 1070, 1076, 1083, 1224, 1238, 1245, 1260, 1327, 1356,
-        1368,
-      ]) {
-        const x = (s % 3 ? -1 : 1) * r(4.93, 6.48)
-        plant(at(s).to(x, ground(s % L, x) - 0.22), r(0.814, 1.05))
-      }
-      for (const [x, z, k] of [
-        [-8.7, -6, 0.945],
-        [-10.8, 54.7, 0.89],
-        [-30.1, 53.35, 1.1],
-        [-14.6, 85.42, 0.89],
-        [-30.4, 87, 1.2],
-        [-36.1, 37.1, 0.86],
-        [-36.63, 54.28, 0.663],
-      ])
-        plant(outer(V(x, bankY(x, z) - 0.14, z)), k)
-      const local = (p: T.Vector3, k: number) => {
-        p.y = (surface(p.x, p.z) ?? p.y) - 0.128
-        plant(toWorld(p), k)
-      }
-      for (let z of [-11.9, -5.6, 2.44, 9.8]) local(V(4.46, 0, z), 1.14)
-      for (const z of [-13.74, 13.81]) local(V(-4.528, 0, z), 1.19)
-      for (let s of [6, 14, 26.4, 34, 40, 48, 54, 63, 72, 81])
-        local(section(s).side(s % 4 === 0 ? 2.54 : -2.59), r(0.894, 1.13))
-      for (let i of [0, 1, 3, 4]) local(sh((i % 2 ? 1 : -1) * 4.34, i * 2.43 + 1.29), r(0.837, 1.036))
-      local(sh(7.4, run + 1.79), 1.16)
-      local(sh(-7.62, run + 6), 1.14)
-    }
-    if (season === 0) return bundle
-    // Scatter where wind deposits material, along the sides of the paving.
-    const snow = season === 3,
-      pet = season === 1
-    const geo = new T.IcosahedronGeometry(1, 0)
-    const mat = new T.MeshStandardMaterial({ roughness: 0.837, envMapIntensity: 0.43 })
-    const transforms: T.Matrix4[] = [],
-      tints: T.Color[] = []
-    const piece = (p: T.Vector3, big = 1) => {
-      let w = (snow ? 0.12 : pet ? 0.021 : 0.049) * big * r(0.65, 1.38)
-      transforms.push(
-        new T.Matrix4().compose(
-          p,
-          new T.Quaternion().setFromAxisAngle(up, r(0, tau)),
-          V(w, snow ? 0.033 : 0.004, w * 0.61),
-        ),
+  const r = rng(712391),
+    batches: T.InstancedMesh[] = []
+  function page(fill: (put: (p: T.Vector3, k?: number, w?: number) => void) => void) {
+    const transforms: T.Matrix4[] = []
+    fill((p, k = 0, big = 1) => {
+      const w = big * r(0.62, 1.28)
+      const m = new T.Matrix4().compose(
+        p,
+        new T.Quaternion().setFromAxisAngle(up, r(0, tau)),
+        V(w, 1, w * 0.64),
       )
-      tints.push(
-        new T.Color(
-          snow ? 0xe5f2fa : pet ? 0xffcedd : [0xd39a23, 0xa94213, 0x9f2c10, 0x835323][Math.floor(r(0, 4))],
-        ).multiplyScalar(snow ? 1.16 : r(0.54, 1.18)),
-      )
+      m.elements[3] = k
+      m.elements[7] = r()
+      transforms.push(m)
+    })
+    const layer = new T.InstancedMesh(geo, mat, transforms.length)
+    transforms.forEach((m, i) => layer.setMatrixAt(i, m))
+    layer.computeBoundingSphere()
+    scene.add(layer)
+    batches.push(layer)
+  }
+  page((put) => {
+    for (const z of [-4.8, 7.2]) {
+      for (let i = 0; i < 53; i++) {
+        const along = z + r(-1, 1)
+        put(toWorld(V(-5.24 + r(-0.168, 0.17), platform(along) + 0.465, along)))
+        put(toWorld(V(r(-5.72, -5.55), platform(along) + 0.016, along)))
+        if (i % 3 === 0) put(toWorld(V(-5.47, platform(along) + 0.875, along)), 0, 0.687)
+      }
     }
+    for (let i = 0; i < 210; i++) {
+      const z = r(-12.1, 12.1)
+      put(toWorld(V(r(-2.77, -2.28), platform(z) + 0.012, z)), i % 4 ? 0 : 2)
+    }
+    for (let i = 0; i < 37; i++) {
+      const z = r(9.68, 11.84)
+      put(toWorld(V(-5.317, platform(z) + 2.102, z)), 2, 0.48)
+    }
+  })
+  page((put) => {
     for (let j = 0; j < 32; j++)
-      for (let i = 0; i < (snow ? 27 : 23); i++) {
-        const x = (i % 2 ? 1 : -1) * (1.628 - (snow ? 0.56 : 1.51) * r() ** 2)
-        piece(
-          toWorld(sh(x, tread * (j + r(0.07, 0.93)), (j + 1) * rise + (snow ? -0.006 : 0.008))),
-          snow ? 1.51 : 1,
+      for (let i = 0; i < 31; i++) {
+        const snow = i < 13
+        const x = (i % 2 ? 1 : -1) * (1.59 - (snow ? 0.49 : 1.3) * r() ** 2.65)
+        put(
+          toWorld(sh(x, tread * (j + r(0.21, 0.956)), (j + 1) * rise + (snow ? -0.008 : 0.011))),
+          snow ? 2 : 0,
+          snow ? 1.24 : 1,
         )
       }
-    for (let i = 0; i < 1176; i++) {
-      const a = section(r(0, 87)),
-        p = a.side((i % 2 ? 1 : -1) * r(snow ? 1.07 : 0.662, 1.26))
-      p.y += snow ? 0.009 : 0.017
-      piece(toWorld(p))
-    }
-    if (!snow)
-      for (const z of [-4.8, 7.2])
-        for (let i = 0; i < 24; i++) {
-          const pos = z + r(-1, 1)
-          piece(toWorld(V(-5.21 + r(-0.15, 0.15), platform(pos) + 0.467, pos)), 0.76)
-          piece(toWorld(V(r(-4.53, -2.14), platform(pos) + 0.011, pos)))
-          piece(
-            toWorld(
-              section(45 + r(-0.86, 0.86))
-                .side(-1.37 + r(-0.12, 0.12))
-                .setY(park.y + 0.466),
-            ),
-          )
-        }
-    if (!snow) for (let n = 0; n < 342; n++) piece(at(r(0, 115)).to(-1.1, -0.204))
-    const layer = new T.InstancedMesh(geo, mat, transforms.length)
-    transforms.forEach((a, i) => {
-      layer.setMatrixAt(i, a)
-      layer.setColorAt(i, tints[i])
-    })
-    layer.computeBoundingSphere()
-    sky.add(layer)
-    layer.userData.litter = true
-    return bundle
-  }
-  let current: ReturnType<typeof nursery> | undefined
-  let waiting: typeof current
-  function prepare(next: number) {
-    if (waiting?.season === next) return
-    waiting?.dispose()
-    waiting = next < 0 || current?.season === next ? undefined : nursery(next)
-  }
-  function update(p: T.Vector3, car: T.Group, mode: number, next: number, mix: number) {
-    if (!current) {
-      current = nursery(l.uSeason.value)
-      scene.add(current.sky)
-    }
-    if (current.season !== next) {
-      prepare(next)
-      if (waiting && !waiting.sky.parent) scene.add(waiting.sky)
-    } else if (waiting?.sky.parent) {
-      prepare(-1)
-    }
-    if (waiting && mix >= 1 && waiting.season === next) {
-      current.dispose()
-      current = waiting
-      waiting = undefined
-    }
-    const distance = [41 ** 2, 62 ** 2, 82 ** 2][mode]
-    for (const pack of [current, waiting]) {
-      if (!pack?.sky.parent) continue
-      pack.transform.copy(car.matrixWorld).invert()
-      const entering = pack === waiting
-      for (const tree of pack.trees) {
-        const x = tree.position
-        const edge = 0.13 + 0.74 * (0.5 + 0.5 * Math.sin(x.x * 0.47 + x.z * 0.13))
-        tree.visible =
-          x.distanceToSquared(p) < distance &&
-          ((pack.season === next && mix === 1) || entering === mix > edge)
+  })
+  for (let j = 0; j < 3; j++)
+    page((put) => {
+      for (let i = 0; i < 372; i++) {
+        let p = section(j * 28 + r(1, 28)).side((i % 2 ? 1 : -1) * r(0.71, 1.23))
+        put(toWorld(p.add(V(0, 0.017))), i % 4 === 0 ? 2 : 0)
       }
-      for (const mesh of pack.sky.children)
-        if (!(mesh instanceof T.Group))
-          mesh.visible = pack.season === l.uSeason.value && (!mesh.userData.litter || (p.x < 151 && p.z < 15))
+    })
+  page((put) => {
+    for (let i = 0; i < 110; i++) {
+      const p = V(-48, -6.68, 89).lerp(V(-33, -6.68, 79), r())
+      p.addScaledVector(V(0.555, 0, 0.832), (i % 2 ? 1 : -1) * r(0.76, 1.01))
+      put(outer(p), i % 4 ? 2 : 0, 0.83)
     }
+  })
+  return (p: T.Vector3) => {
+    for (const b of batches)
+      b.visible =
+        l.uTints.value.x < 0.999 && p.distanceTo(b.boundingSphere!.center) < 28 + b.boundingSphere!.radius
   }
-  return Object.assign(update, { prepare })
+}
+
+// A limited number of leaves originate on the actual twig skeleton.
+// Winter precipitation is drawn only by shower.ts.
+export function year(scene: T.Scene, l: Light, surface: Surface) {
+  const r = rng(79212),
+    crown = buds(l),
+    wood = woodland(l, 'wood')
+  const specimens = [specimen(39243), specimen(86853), specimen(81041, true), specimen(47098, false, true)]
+  const trees: { group: T.Group; tips: T.Vector3[]; index: number; base: T.Vector3 }[] = []
+  const plant = (p: T.Vector3, k: number, index = r() > 0.52 ? 1 : 0, angle = r(0, tau)) => {
+    const group = new T.Group(),
+      g = specimens[index]
+    const a = new T.Mesh(g.trunk, wood),
+      b = new T.Mesh(g.crown, crown)
+    if (index === 3) a.castShadow = true
+    group.add(a, b)
+    group.position.copy(p)
+    group.rotation.y = angle
+    if (index !== 3) group.scale.set(k, k * r(0.861, 1.17), k)
+    if (p.x > 305) group.children.forEach((o) => o.layers.enable(2))
+    group.updateMatrix()
+    group.matrixAutoUpdate = false
+    scene.add(group)
+    trees.push({ group, index, base: p, tips: g.tips.map((q) => q.clone().applyMatrix4(group.matrix)) })
+  }
+  for (const s of [
+    8, 22, 42, 53, 70, 89, 94, 117, 329, 349, 372, 376, 423, 448, 474, 488, 498, 510, 592, 632, 1006, 1017,
+    1026, 1034, 1040, 1044, 1050, 1057, 1063, 1070, 1076, 1083, 1224, 1238, 1245, 1260, 1327, 1356, 1368,
+  ]) {
+    const x = (s % 3 ? -1 : 1) * r(4.93, 6.48)
+    plant(at(s).to(x, ground(s % L, x) - 0.22), r(0.814, 1.05))
+  }
+  for (const [x, z, k] of [
+    [-8.7, -6, 0.945],
+    [-10.8, 54.7, 0.89],
+    [-30.1, 53.35, 1.1],
+    [-14.6, 85.42, 0.89],
+    [-30.4, 87, 1.2],
+    [-36.1, 37.1, 0.86],
+    [-36.63, 54.28, 0.663],
+  ])
+    plant(outer(V(x, bankY(x, z) - 0.14, z)), k, x === -8.7 ? 2 : r() > 0.55 ? 1 : 0)
+  const local = (p: T.Vector3, k: number) => {
+    p.y = (surface(p.x, p.z) ?? p.y) - 0.128
+    plant(toWorld(p), k)
+  }
+
+  for (let z of [-11.9, -5.6, 2.44, 9.8]) local(V(4.46, 0, z), 1.07)
+  local(V(-4.528, 0, -13.74), 1.16)
+  const pivot = marker.clone()
+  pivot.y = Math.min(pivot.y, (surface(pivot.x, pivot.z) ?? pivot.y) - 0.11)
+  // A buttress joins the crown to the actual bank if it falls below platform grade.
+  const base = toWorld(marker)
+  const butt = new Batch()
+  butt.trunk(
+    [toWorld(pivot.clone().add(V(0.15, -0.42, 0.04))), base.clone().add(V(0.014, 0.25, 0))],
+    0.291,
+    0.175,
+    11,
+  )
+  for (let i = 0; i < 5; i++)
+    butt.line(
+      base.clone().add(V(0, 0.29)),
+      toWorld(pivot.clone().add(V(0.51 * Math.cos(i * 1.27), -0.31, 0.53 * Math.sin(i * 1.27)))),
+      0.105,
+      0.026,
+      V(0.96, 0.83, 0.88),
+    )
+  const trunk = new T.Mesh(butt.build(), wood)
+  scene.add(trunk)
+  plant(base, 1, 3, heading)
+  for (let s of [6, 14, 26.4, 34, 40, 48, 54, 63, 72, 81])
+    local(section(s).side(s % 4 === 0 ? 2.54 : -2.78), r(0.856, 1.078))
+  for (let i of [0, 1, 3, 4]) local(sh((i % 2 ? 1 : -1) * 4.74, i * 2.43 + 1.29), r(0.81, 0.95))
+  local(sh(7.4, run + 1.79), 1.16)
+  local(sh(-7.62, run + 6), 1.14)
+  for (const [x, z, k] of [
+    [-17, 6, 2],
+    [-39, -8, 1],
+    [-48, 14, 0],
+    [-55, 33, 2],
+    [-75, 67, 1],
+    [-80.4, 111.1, 0],
+    [-79.3, 119.4, 2],
+    [-80.8, 132, 1],
+  ])
+    plant(outer(harbour.clone().add(V(x, landY(x, z) - 0.23, z))), r(0.72, 0.89), k)
+  const scatter = litter(scene, l)
+  const leaf = new T.InstancedMesh(
+    new T.CircleGeometry(1, 7),
+    new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 0.69, envMapIntensity: 0.37 }),
+    92,
+  )
+  leaf.frustumCulled = false
+  scene.add(leaf)
+  const blossom = new T.Color(0xffdbde),
+    dummy = new T.Object3D(),
+    colour = new T.Color(),
+    localPoint = V()
+  function fall(p: T.Vector3, car: T.Group, mode: number) {
+    const f = l.uTints.value,
+      t = l.uTime.value
+    leaf.visible =
+      f.y + f.z > 0.02 && !(l.uTravel.value > 527 && l.uTravel.value < 577 && p.distanceTo(car.position) < 9)
+    if (!leaf.visible) return
+    const inv = car.matrixWorld.clone().invert()
+    let n = 0
+    for (const tree of trees) {
+      if (!tree.group.visible || tree.base.distanceToSquared(p) > 18 * 18) continue
+      const home = tree.index === 3
+      if (tree.index === 2 && f.z < 0.1) continue
+      for (let i = 0; i < Math.min(tree.tips.length, home ? (mode ? 19 : 11) : mode ? 9 : 4) && n < 92; i++) {
+        const origin = tree.tips[i]
+        const seed = origin.z * 0.21 + origin.x * 0.19 + i * 1.637
+        const period = 6.44 + 2.11 * Math.sin(seed)
+        const u = (t / period + seed) % 1
+        const phase = u < 0 ? u + 1 : u
+        const gust = windAt(origin.x, origin.z, t - phase * period - 0.25)
+        if (gust < 0.16 && i % 5 !== 0) continue
+        const toSeat = home && i % 3 === 0
+        const end = toSeat
+          ? toWorld(V(-5.47, platform(7.2) + 0.877, 7.2 + Math.cos(seed) * 0.9))
+          : origin.clone().setY(tree.base.y + 0.16)
+        const q = dummy.position.copy(origin).lerp(end, phase)
+        const lift = Math.sin(phase * Math.PI)
+        if (toSeat) q.y -= 0.34 * lift
+        else q.addScaledVector(V(-1, 0, 0.46), phase * (0.48 + 0.85 * gust + 0.34 * Math.sin(seed)))
+        q.x += 0.32 * lift * Math.sin(t * 2.42 + seed)
+        q.z += 0.23 * lift * Math.cos(t * 2.17 + seed)
+        localPoint.copy(q).applyMatrix4(inv)
+        if (Math.abs(localPoint.x) < 1.67 && Math.abs(localPoint.z) < 8.14 && localPoint.y < 3.28) continue
+        const w =
+          (0.019 * f.y + 0.054 * f.z) *
+          (0.8 + 0.32 * Math.cos(seed)) *
+          T.MathUtils.smoothstep(phase, 0.001, 0.08) *
+          (1 - T.MathUtils.smoothstep(phase, 0.88, 1))
+        dummy.scale.set(w * 0.69, w, w)
+        dummy.rotation.set(1.48 + lift * Math.sin(3 * t + seed), lift * Math.sin(t * 2.63 + seed), t + seed)
+        dummy.updateMatrix()
+        leaf.setMatrixAt(n, dummy.matrix)
+        leaf.setColorAt(n++, colour.setHex(i % 2 ? 0xa43b13 : 0xd97b16).lerp(blossom, f.y))
+      }
+    }
+    leaf.count = n
+    leaf.visible = n > 0
+    leaf.instanceMatrix.needsUpdate = true
+    if (leaf.instanceColor) leaf.instanceColor.needsUpdate = true
+  }
+  const range = [36, 53, 71]
+  function update(p: T.Vector3, car: T.Group, mode: number, _next: number, _mix: number) {
+    trunk.visible = p.distanceToSquared(base) < range[mode] ** 2
+    for (const { group, base } of trees) {
+      group.visible = p.distanceToSquared(base) < range[mode] ** 2
+      group.children[1].visible = l.uTints.value.w < 0.993
+    }
+    scatter(p)
+    fall(p, car, mode)
+  }
+  // Both atlases, each distinct branch and the deposit pages are built once.
+  return Object.assign(update, { prepare: (_season: number) => {} })
 }

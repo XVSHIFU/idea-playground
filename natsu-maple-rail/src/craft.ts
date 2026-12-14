@@ -183,7 +183,7 @@ export function palette(m: Maps, l: Light) {
             `
       #include <color_fragment>
       ${sign ? '' : 'diffuseColor.rgb*=1.92;'}
-      float opening=leafLight(vSite); opening=mix(opening,opening*(.63+.37*opening),.78);
+      float coastWear=seaAir(vSite);float opening=leafLight(vSite); opening=mix(opening,opening*(.63+.37*opening),.78);
       vec2 ground=vSite.xz-uSun.xz*vSite.y/max(.097,uSun.y);
       float wind=gust(ground+uSun.xz*8.,uTime+.72);
       vec2 motion=wind*vec2(.068,-.033)*(.54+.46*sin(uTime*2.21+ground.x*.27));
@@ -191,7 +191,7 @@ export function palette(m: Maps, l: Light) {
       float breaks=texture2D(uMoss,(ground+motion)*.056).r;
       float grain=texture2D(uMoss,vSite.xz*.601+vSite.y*.43).r;
       float scratch=texture2D(uMoss,vSite.xz*vec2(4.5,.64)+vSite.y*.47).b;
-      ${wood ? `diffuseColor.rgb*=.841+.287*grain+.305*max(0.,scratch-.46);` : ''}
+      ${wood ? `diffuseColor.rgb*=.841+.287*grain+.305*max(0.,scratch-.46);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.346,.297,.235),.27*coastWear*smoothstep(.29,.72,grain+.21*scratch));` : ''}
       ${name === 'vermilion' ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.062,.033),.66*smoothstep(.517,.806,grain+scratch*.27));` : ''}
       ${
         name === 'stone' || name === 'slate' || name === 'mortar'
@@ -209,9 +209,9 @@ export function palette(m: Maps, l: Light) {
       if(uTints.w>0.){
         float roof=${name === 'roof' ? '1.' : '0.'};
         float pocket=grain*.55+.22*scratch+.22*opening+.11*breaks;
-        float cover=smoothstep(.51-.33*roof,.673-.18*roof,pocket)*smoothstep(.32,.84,upFace);
+        float cover=(1.-.86*coastWear)*smoothstep(.467-.31*roof,.65-.19*roof,pocket)*smoothstep(.45,.87,upFace);
         vec2 local=mat2(${Math.cos(heading)},${Math.sin(heading)},${-Math.sin(heading)},${Math.cos(heading)})*(vSite.xz-vec2(${toWorld(V()).x},${toWorld(V()).z}));
-        if(local.x< -2.7&&local.x> -12.&&abs(local.y-1.)<9.8&&vSite.y<4.)cover=0.;
+        if(local.x< -2.66&&local.x> -11.6&&abs(local.y-.2)<9.88&&vSite.y<3.02)cover=0.;
         ${name === 'stone' || name === 'slate' || name === 'mortar' ? `cover*=.12+.88*smoothstep(.47,1.29,edge+.23*grain);` : ''}
         diffuseColor.rgb=mix(diffuseColor.rgb*(1.-vec3(.296,.215,.12)*uTints.w),vec3(.81,.922,1.05)*(.92+.25*grain),cover*uTints.w);
       }`
@@ -228,6 +228,16 @@ export function palette(m: Maps, l: Light) {
           : ''
       }
       float soak=pow(max(.0001,uDrip.x),${wood ? '.65' : name === 'steel' || name === 'copper' ? '2.2' : '1.'})*${sign ? '0.' : wood ? '.84' : '.94'};
+       ${
+         name === 'stone' || name === 'slate' || name === 'mortar'
+           ? `
+      float border=smoothstep(.33,1.5,edge+.31*(grain-.46));
+      soak=max(uStorm.z*.75,soak*mix(pow(soak,1.7),1.17-.21*opening,border));
+      soak=clamp(soak+.19*uTints.w*(1.-border),0.,1.);
+      `
+           : ''
+       }
+      ${name === 'steel' || name === 'copper' ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.135,.068),coastWear*.57*smoothstep(.631,.88,grain+.19*scratch));` : ''}
       diffuseColor.rgb*=1.-soak*.414;
       float patchy=smoothstep(.422,.698,screenLeaf+.64*(breaks-.5));
       // Preserve broad pools of shade and narrow sunflecks beneath the boughs.
@@ -236,6 +246,10 @@ export function palette(m: Maps, l: Light) {
       float underCrown=1.-smoothstep(9.,24.,length(delta));
       float shade=smoothstep(.31,.656,breaks+.27*(screenLeaf-.5));
       lit*=mix(1.,.163+.847*shade,underCrown);
+      vec2 shrineWalk=vSite.xz-vec2(${toWorld(sh(0, 6)).x},${toWorld(sh(0, 6)).z});
+      float groveShade=1.-smoothstep(7.,13.7,length(shrineWalk));
+      lit*=1.-groveShade*(.56-.53*smoothstep(.48,.76,screenLeaf+.22*(breaks-.5)))*(.99-.62*uTints.w);
+      lit*=1.+uTints.z*.118*smoothstep(.34,.71,screenLeaf);
 
       `,
           )
@@ -249,10 +263,10 @@ export function palette(m: Maps, l: Light) {
             '#include <aomap_fragment>',
             `
       #include <aomap_fragment>
-      reflectedLight.directDiffuse*=lit*${name === 'paper' ? '.355' : '.81'};
+      reflectedLight.directDiffuse*=lit*${name === 'paper' ? '.263' : '.81'};
       reflectedLight.directSpecular*=lit*.69;
       reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.044,.059,.065);
-      ${name === 'paper' ? 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.071+.107*lit*uBeam);' : ''}
+      ${name === 'paper' ? 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*(.048+.079*lit*uBeam);' : ''}
       reflectedLight.indirectDiffuse*=mix(.461,.97,lit*uBeam)*vec3(.963,1.,1.032);
       float mist=smoothstep(22.,122.,length(vViewPosition));
       `,

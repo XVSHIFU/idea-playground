@@ -173,6 +173,20 @@ export async function ride(
       t.needsUpdate = true
     }
   }
+  // Warm only signs on our approach. Spread generating their mip chains over
+  // separate travel frames, never on the portal, at rest or on a skipped stop.
+  const approach = [
+    'station',
+    'board',
+    'aomap',
+    'drinks',
+    'shrineSign',
+    'way',
+    'returnSign',
+    'eki',
+    'mizuNext',
+  ]
+  let prepared = 0
   const draw = (
     travel: number,
     seconds: number,
@@ -193,6 +207,15 @@ export async function ride(
       s = tide ? wrap(railS, L) : distance - sector * L,
       a = (s * tau) / L
     const { p, orientation, curv } = tide ? coast.coastPose(railS) : carPose(distance)
+    if (
+      !tide &&
+      velocity > 0 &&
+      prepared < approach.length &&
+      distance > 12 + 6 * prepared &&
+      distance < 196
+    ) {
+      renderer.initTexture(m[approach[prepared++]])
+    }
     const joint = wrap(s, L / 10)
     const bump = 0.00086 * Math.sin(5.12 * joint) * Math.exp(-joint * 1.62)
     const shake = eye ? Math.min(1, eye.shake / 0.8) : 1
@@ -264,13 +287,23 @@ export async function ride(
       from = transition?.from ?? season,
       mix = transition?.mix ?? 1
     const prev = seasons[from]
-    const weight = (i: number) => Number(from === i) * (1 - mix) + Number(season === i) * mix
+    const weight = (i: number) =>
+      (transition?.weights?.[i] ?? Number(from === i)) * (1 - mix) + Number(season === i) * mix
     l.uTints.value.set(weight(0), weight(1), weight(2), weight(3))
     l.uSeason.value = mix < 0.5 ? from : season
     const air = moment.air ?? noon
     const sky = solar(air, season)
     if (transition) {
       const before = solar(transition.air, from)
+      const partial = transition.weights
+      if (partial) {
+        const sources = partial.map((_, i) => solar(transition.air, i))
+        before.sun.set(0, 0, 0)
+        sources.forEach((s, i) => before.sun.addScaledVector(s.sun, partial[i]))
+        before.sun.normalize()
+        for (const field of ['day', 'dusk', 'power', 'night', 'lamp', 'visibility'] as const)
+          before[field] = sources.reduce((v, s, i) => v + s[field] * partial[i], 0)
+      }
       for (const field of ['day', 'dusk', 'power', 'night', 'lamp', 'visibility'] as const)
         sky[field] = T.MathUtils.lerp(before[field], sky[field], mix)
       sky.sun.lerp(before.sun, 1 - mix).normalize()
@@ -353,18 +386,22 @@ export async function ride(
     trim(level, camera)
     // On foot the train is stationary. Redraw the shadow tile at metre
     // boundaries instead of quantising the viewer's eye or its highlights.
+    // A parked observer otherwise keeps the shadow of the old sun even
+    // after the blend has finished. Only invalidate the cached tile in
+    // thirds of the transition, with a final update at the exact endpoint.
+    const lightKey = transition ? season + 'b' + Math.floor(mix * 3) : season
     if (out) {
       const tile = [2, 1.5, 1][level]
       const anchor = target.clone().divideScalar(tile).round().multiplyScalar(tile)
       sun.target.position.copy(anchor)
       sun.position.copy(anchor).addScaledVector(l.uSun.value, 36)
-      const key = anchor.toArray().join(',') + '_' + level + '_' + season + '_' + Math.floor(air.hour * 30)
+      const key = anchor.toArray().join(',') + '_' + level + '_' + lightKey + '_' + Math.floor(air.hour * 30)
       sun.shadow.autoUpdate = false
       sun.shadow.needsUpdate = key !== sun.userData.anchor
       sun.userData.anchor = key
     } else {
       const parked = velocity === 0 && eye?.doors === 1
-      const key = 'doors_' + level + '_' + season + '_' + Math.floor(air.hour * 30)
+      const key = 'doors_' + level + '_' + lightKey + '_' + Math.floor(air.hour * 30)
       sun.shadow.autoUpdate = !parked
       sun.shadow.needsUpdate = parked && sun.userData.anchor !== key
       sun.userData.anchor = parked ? key : ''

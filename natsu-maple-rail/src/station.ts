@@ -147,8 +147,11 @@ export function station(parent: T.Group, m: Maps, l: Light, surface: Surface) {
     animateBell(p, l.uTime.value)
     root.visible = p.distanceTo(stop.p) < 87
     if (root.visible)
-      for (const b of blooms)
-        b.visible = l.uSeason.value === 0 && b.getWorldPosition(V()).distanceToSquared(p) < 34 ** 2
+      for (const b of blooms) {
+        const bud = T.MathUtils.smoothstep(l.uTints.value.x, 0.02, 0.89)
+        b.visible = bud > 0.002 && b.getWorldPosition(V()).distanceToSquared(p) < 34 ** 2
+        if (b.visible) b.scale.setScalar(bud)
+      }
     shrine(p)
     path(p)
   }

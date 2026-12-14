@@ -214,7 +214,14 @@ export function shoreline(scene: T.Scene, m: Maps, l: Light, g: Seed, roofs: Sha
     const pass = ss(e, 3, 22 + a * 6) * (3.9 + ridge * 0.59 + 13 * a + 12 * v)
     const far = ss(e, 35, 100) * (19 + 18 * a + 2.41 * ridge + 9 * Math.cos(s * 0.054))
     const field = ss(s, 64, 149) * (1 - ss(s, 291, 358))
-    const surf = -1.59 + shoulder * (pass * (1 - field) + far) + field * ss(e, 4, 43) * 0.77
+    // Blend the first cutting into the surveyed lakeside. The old end of the
+    // 123 m cross-section was a free vertical strip above the river mouth.
+    const shelf = ss(s, -10, 86 + 0.26 * e)
+    const surf =
+      -1.59 +
+      shoulder * (pass * (1 - field) + far) * shelf +
+      field * ss(e, 4, 43) * 0.77 -
+      9.2 * (1 - shelf) * ss(e, 18, 94)
     if (x < 0) {
       const direct = rail(s).point(x, 0)
       const strand = beachX(direct.z - harbour.z) + harbour.x

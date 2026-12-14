@@ -1,3 +1,4 @@
+import { recorder } from './timing'
 import { loadActor, type Wardrobe } from './company'
 import { printOne } from './prints'
 import { previewBook } from './review'
@@ -21,6 +22,10 @@ if (mode === 'lake') {
 }
 if (mode === 'coast') journey.startSea()
 journey.mode = mode === 'preview' ? 'preview' : 'ride'
+const selected = ['summer', 'spring', 'autumn', 'winter'].indexOf(parameters.get('season') || '')
+if (selected >= 0) visit.season = selected
+const recording = parameters.get('record') === '1'
+const fixed = recording && parameters.get('fixed') === '1'
 const levels = ['low', 'medium', 'high']
 let savedQuality = ''
 try {
@@ -35,6 +40,7 @@ state.quality =
       : matchMedia('(pointer:coarse)').matches || navigator.hardwareConcurrency <= 4
         ? 0
         : 1
+if (fixed) state.quality = 1
 const lite = state.quality === 0
 let velocity = kmh,
   travel = 0,
@@ -314,6 +320,7 @@ async function main() {
   if (id !== epoch) return
   let budget = new FrameBudget(state.quality),
     lastFrame = 0
+  const sample = recording ? recorder(journey, visit, canvas, fixed) : null
   let exporting = false
   function render(aspect: number) {
     draw(
@@ -383,6 +390,7 @@ async function main() {
     requested = requestAnimationFrame(tick)
     const dt = advance(now)
     let changed = false
+    sample?.(state.play && !frozen() && !document.hidden ? now : 0, state.quality)
     if (level !== state.quality) {
       level = state.quality
       assets.resizeMaps(level)
@@ -392,8 +400,13 @@ async function main() {
       w = 0
     }
     const ratio = visit.photo?.ratio
-    const tw = ratio ? Math.floor(Math.min(innerWidth, Math.max(90, innerHeight - 92) * ratio)) : innerWidth
-    const th = ratio ? Math.round(tw / ratio) : innerHeight
+    const tw =
+      fixed && !ratio
+        ? 960
+        : ratio
+          ? Math.floor(Math.min(innerWidth, Math.max(90, innerHeight - 92) * ratio))
+          : innerWidth
+    const th = fixed && !ratio ? 540 : ratio ? Math.round(tw / ratio) : innerHeight
     if (w !== tw || h !== th) {
       w = tw
       h = th
@@ -402,7 +415,7 @@ async function main() {
       canvas.style.left = ratio ? Math.floor((innerWidth - w) * 0.5) + 'px' : '0'
       canvas.style.top = ratio ? Math.max(0, Math.floor((innerHeight - 88 - h) * 0.5)) + 'px' : '0'
       changed = true
-      renderer.setPixelRatio(budget.ratio(w, h, devicePixelRatio))
+      renderer.setPixelRatio(fixed ? 1 : budget.ratio(w, h, devicePixelRatio))
       renderer.setSize(w, h, false)
     }
     if (seat !== state.view) {
@@ -429,7 +442,7 @@ async function main() {
     revealScene()
     revision = state.version
     if (state.play && !frozen() && !document.hidden) {
-      if (lastFrame && !changed && budget.sample(now - lastFrame)) w = 0
+      if (!fixed && lastFrame && !changed && budget.sample(now - lastFrame)) w = 0
       lastFrame = now
     }
   }

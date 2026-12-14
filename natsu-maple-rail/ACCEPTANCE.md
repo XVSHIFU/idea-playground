@@ -1,3 +1,9 @@
+# 13.0 同一扇窗的四季
+
+从[对照页](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html#seasons)分别进四季，保持晴天 15:00。在青楓口站台转身检查长椅、横枝和站牌。开门中换季时检查门缝和视线，坐下后预约出洞换季再取消。沿石阶上行，切阵雨，停雨后检查踏面和阴面。到水鏡时从木桥回望铁桥，再到栈桥看山影。潮風線去返各一次，在汐見港近看船尾、岸墙和住宅。
+
+[已执行的验证与边界](SEASONS-13.md)和[对照数据](PERFORMANCE.md)分别列出。以下旧版记录保留当时的条件。
+
 # 12.0 光影与人间　·　这趟车怎么验收
 
 先看[后排对照](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html#passage)，再看[完整行程](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?guest=1)或[从青楓口开始](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/?mode=lake&guest=1)。独立浏览器上下文、内存进度和回放数据用于拍摄与检查，没有读写实际玩家的个人相册或存档。

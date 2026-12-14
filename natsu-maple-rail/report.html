@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>直到海边　｜　乘车手记</title>
+    <title>同一扇窗的四季　｜　乘车手记</title>
     <link rel="icon" href="./public/aoba.svg" />
     <style>
       * {
@@ -280,13 +280,18 @@
       #passage button[aria-pressed=true]{border-color:var(--rust);color:var(--ink)}
       #passage video{aspect-ratio:16/9;background:#142a2a}
       @media(prefers-reduced-motion:reduce){.carStudy img{transition:none}}
+      #seasons figure img{height:auto;aspect-ratio:auto}
+      #seasons figure{margin:1.4rem auto}
+      #seasons details{margin:1.4rem 0}
+      #seasons summary{cursor:pointer;color:var(--ink)}
+      #seasons .tools{flex-wrap:wrap;gap:.75em}
     </style>
   </head>
   <body>
     <header>
       <strong>驶向夏天的列车</strong>
       <nav>
-        <a href="#passage">12.0 试映</a><a href="#map">乘车与换乘</a><a href="#hours">沿途摄影</a><a href="#film">试乘影片</a
+        <a href="#seasons">同一扇窗</a><a href="#passage">12.0 试映</a><a href="#map">乘车与换乘</a><a href="#hours">沿途摄影</a><a href="#film">试乘影片</a
         ><a href="#record">源码与记录</a>
       </nav>
     </header>
@@ -294,8 +299,8 @@
       <div class="hero">
         <img src="./public/album/sea16.webp" alt="暮色中通向大海的汐見商店街" />
         <div class="intro">
-          <small>青楓線　／　潮風線　　　旅の手帖　12.0</small>
-          <h1>直到海边</h1>
+          <small>青楓線　／　潮風線　　　旅の手帖　13.0</small>
+          <h1>同一扇窗的四季</h1>
           <p>
             沿着青楓线穿过林荫和石砌隧道，在水鏡駅换乘。左窗的山坡渐渐退开，过了最后一片屋顶，海就在眼前。
           </p>
@@ -308,6 +313,27 @@
           >存档和相册</a
         >。
       </p>
+      <section id="seasons">
+        <small>13.0　／　同じ窓から</small>
+        <h2>记住站台的那根横枝</h2>
+        <p>往青楓口的长椅看。春天，白花从雨棚后探出头。等到冬天，枝上只剩下一道雪。四趟车都从晴天下午三点出发。</p>
+        <nav class="tools" aria-label="选择出发的季节">
+          <a href="./?season=spring">春　花落青楓口</a><a href="./?season=summer">夏　树影与石阶</a>
+          <a href="./?season=autumn">秋　桥下看山</a><a href="./?season=winter">冬　雪后的山谷</a>
+        </nav>
+        <figure>
+          <a href="./public/print/year13.webp"><img width="2520" height="1779" src="./public/print/year13.webp" alt="从左到右为春夏秋冬，由上到下是后排车厢、青楓口、神社、水鏡栈桥和汐見渔港"/></a>
+          <figcaption>春　／　夏　／　秋　／　冬　　点图可放大。每行固定机位、焦距和曝光。原图为 1920 × 1080，三维场景高画质离线渲染。</figcaption>
+        </figure>
+        <details>
+          <summary>两次旅行的同一个位置　　12.0 与 13.0</summary>
+          <figure>
+            <a href="./public/print/before13.webp"><img loading="lazy" src="./public/print/before13.webp" alt="左列为 12.0，右列为 13.0。春天的站台、夏日神社、秋天的水鏡和冬天的汐見"/></a>
+            <figcaption>左列 12.0，右列 13.0。春看站台，夏看神社，秋看水鏡，冬看汐見。</figcaption>
+          </figure>
+        </details>
+        <p class="foot">四季体验需要 WebGL 2。兼容影片只播放录好的路段，不能换季或下车。<a href="./?record=1">记录本次游玩帧间隔</a>，按 Alt + L 导出到本机。也可<a href="./?measure=1">重跑原短测</a>。</p>
+      </section>
       <section id="passage">
         <small>12.0　／　光と人</small>
         <h2>光影与人间</h2>
@@ -455,7 +481,7 @@
         <small>06　／　记录</small>
         <h2>源码与运行记录</h2>
         <nav class="tools">
-          <a href="./?mode=lake&amp;guide=1">12.0 乘车手记</a><a href="./?mode=paper">10.1 手记试样</a><a href="https://github.com/XVSHIFU/idea-playground/tree/main/natsu-maple-rail">11.1 源码</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/10.0.zip">恢复 10.0</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/7.0.zip">恢复 7.0</a
+          <a href="./?mode=lake&amp;guide=1">13.0 乘车手记</a><a href="./?mode=paper">10.1 手记试样</a><a href="https://github.com/XVSHIFU/idea-playground/tree/main/natsu-maple-rail">11.1 源码</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/10.0.zip">恢复 10.0</a><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/7.0.zip">恢复 7.0</a
           ><a href="https://natsu-maple-rail-7az4.xushifu716.chatgpt.site/versions/5.0.zip">恢复 5.0</a>
         </nav>
         <p>

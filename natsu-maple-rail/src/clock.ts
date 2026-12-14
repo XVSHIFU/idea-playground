@@ -44,7 +44,7 @@ export function draft(v: Visit) {
     input('queuedSky').hidden = input('cancelSky').hidden = !v.queued
     if (v.queued) input('queuedSky').textContent = '已预约在下一座隧道换至' + seasons[v.queued.season].label
     input('cancelSky').onclick = () => {
-      v.clearForecast()
+      v.cancelQueued()
       show()
     }
     input('bolt').checked = a.lightning

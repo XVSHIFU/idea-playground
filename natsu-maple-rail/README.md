@@ -1,6 +1,10 @@
-# 驶向夏天的列车 · 12.0 光影与人间
+# 驶向夏天的列车 · 13.0 同一扇窗的四季
 
 [GitHub Pages 乘车入口](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/) · [旅行指南](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html) · [回到小创意游乐场](https://xvshifu.github.io/idea-playground/)
+
+[四季同机位与上版对照](https://xvshifu.github.io/idea-playground/projects/natsu-maple-rail/report.html#seasons) · [13.0 说明与素材](SEASONS-13.md) · [帧耗时](PERFORMANCE.md)
+
+默认是夏日空车。网址加 `?season=spring`、`?season=summer`、`?season=autumn` 或 `?season=winter` 直接选季节。需要薄雾、阵雨或飘雪请打开乘车手记里的时令与天气。按 P 取景、Ctrl 或 Command 配合 Enter 导出。游玩帧间隔用 `?record=1` 开启，Alt + L 下载本机记录。
 
 ## 此版本从 GitHub 发布
 
