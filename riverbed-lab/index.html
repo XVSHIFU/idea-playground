@@ -1,0 +1,165 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>河床实验室 · 芦湾观测站</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee7d6;color:#263e36;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}main{width:min(1350px,calc(100% - 42px));margin:25px auto 18px}header{display:flex;align-items:end;justify-content:space-between;gap:10px;border-top:4px solid #284635;padding:10px 0 14px}h1{font:900 clamp(37px,6vw,68px)/1.08 Georgia,"Noto Serif CJK SC","Songti SC","SimSun",serif;letter-spacing:.08em;margin:6px 0}p{margin:0}.eyebrow,small,kbd{font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.1em;color:#4b6557}.seal{border:1px solid #798771;background:#e2dfc9;text-align:center;flex:none;padding:9px 13px;color:#315849}.seal b{display:block;letter-spacing:.14em}.lede{color:#496153}.layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(256px,1fr);gap:12px}.map{background:#243c36;border:1px solid #48604d;padding:7px;margin:0}.maphead,.mapfoot{display:flex;justify-content:space-between;align-items:center;color:#e9dfbd;padding:3px 5px 7px;gap:5px;font-size:12px}.mapfoot{padding:7px 5px 2px}.mapfoot span:first-child{color:#b0ceba}canvas{display:block;width:100%;height:auto;aspect-ratio:106/62;touch-action:none;background:#a9a77f;cursor:crosshair}.rail{display:grid;gap:9px;align-content:start}.paper{background:#f6efdc;border:1px solid #b7b69d;padding:10px 12px}.paper h2{font-size:18px;line-height:1.2;margin:4px 0 7px}.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.tools button{text-align:center;min-height:45px}.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}button{min-height:34px;cursor:pointer;padding:5px 8px;touch-action:manipulation;background:#e5e5cf;color:#274337;border:1px solid #adb69c;border-radius:0;font:700 12px/1.25 system-ui,sans-serif}button:hover{border-color:#2f6955}button:focus-visible,input:focus-visible{outline:3px solid #bd692b;outline-offset:2px}button[aria-pressed="true"]{background:#274e45;color:#f8efdb;border-color:#274e45}button[aria-pressed="true"] kbd{color:#d3e3cf}kbd{display:block;font-size:10px}.wide{width:100%;background:#f2dfa9;border-color:#ba9b63;margin-top:7px}.size{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px}input{min-width:0;flex:1;accent-color:#28584e}.stat{display:grid;grid-template-columns:1fr auto;gap:3px;font-size:12px}.stat b{font-family:ui-monospace,monospace}.track{height:7px;background:#d4c7aa;grid-column:1/-1;margin:2px 0 5px;overflow:hidden}.track i{display:block;height:100%;background:#348371;width:0}.base i{background:#8b7450}.fine{font-size:11px;color:#4b6457}.key{display:flex;gap:8px;font-size:11px;flex-wrap:wrap;color:#4b6457;margin-top:7px}.key i{display:inline-block;width:9px;height:9px;margin-right:3px}.ink{color:#263e36;font-weight:750}footer{color:#516558;font-size:11px;margin-top:8px}
+@media(max-width:840px){.layout{grid-template-columns:1fr}.rail{grid-template-columns:1fr 1fr}.rail>div:last-child{grid-column:1/-1}}
+@media(max-width:530px){main{width:calc(100% - 18px);margin:11px auto}header{align-items:start}.lede{font-size:12px}.seal{padding:5px 6px}.seal small{display:none}.map{padding:4px}.maphead,.mapfoot{font-size:10px}.rail{grid-template-columns:1fr}.rail>div:last-child{grid-column:auto}button{min-height:42px}.paper{padding:9px}}
+</style>
+<main>
+<header><div><div class="eyebrow">野外水文簿　/　芦湾观测站</div><h1>河床实验室</h1><p class="lede">在两道河弯之间挖一条近路，看看水和泥沙会怎么走。</p></div><div class="seal"><b>芦湾 · 01</b><small>RIVER FIELD LAB</small></div></header>
+<div class="layout">
+<figure class="map"><div class="maphead"><span>西岸泉眼　↘</span><span>北 ↑　/　东岸出口 →</span></div>
+<canvas id="map" width="1060" height="620" aria-label="芦湾实验地图。选择工具后拖动画布，改变河床或加入水。也可用下方对照槽按钮体验。"></canvas>
+<figcaption class="mapfoot"><span id="hint">挖土：沿河弯上方拖动，挖通两端。</span><span id="time">00.0 s</span></figcaption></figure>
+<aside class="rail"><div class="paper"><small>01 / FIELD TOOLS</small><h2>现场工具</h2><div class="tools"><button id="dig"><kbd>1</kbd>挖土</button><button id="pile"><kbd>2</kbd>堆土</button><button id="water"><kbd>3</kbd>放水</button></div>
+<label class="size">笔刷 <input id="size" type="range" min="2" max="6" value="3.5" step=".5"><output id="radius">3.5</output></label>
+<div class="actions"><button id="pause">暂停</button><button id="source">泉眼：开</button><button id="reset">重开</button></div>
+<button class="wide" id="trench">重开并挖一条对照槽</button><p id="event" class="fine" role="status">示范只挖土，不预先向槽里放水。</p></div>
+<div class="paper"><small>02 / TRANSECT N·01</small><h2>同一断面，水往哪走？</h2>
+<div class="stat"><span>当前 · 北侧旁路</span><b id="share">—</b><div class="track"><i id="bar"></i></div></div>
+<div class="stat base"><span>原样对照 · 北侧</span><b id="control">—</b><div class="track"><i id="basebar"></i></div></div>
+<p class="fine">比较白色断面线上北侧的净东向流量占比。对照不挖、不堆，只用同样的泉眼开关。</p>
+<p class="fine" style="margin-top:6px">旧河床测点 <span class="ink" id="old">—</span>　悬沙 <span class="ink" id="sed">—</span></p></div>
+<div class="paper"><small>03 / MAP PLATE</small><div class="actions"><button id="live">河景</button><button id="morph">自然冲淤</button><button id="guide">引导线</button></div>
+<div class="key" id="key"></div></div></aside></div>
+<footer>二维格点模型。水沿水面高差流动，泥沙随水移动；水流较弱的地方可能沉积。旧河床读数是白线南侧测点的床高变化（模型单位）。</footer>
+</main>
+<script>
+"use strict";
+function River(){
+ const W=106,H=62,N=W*H,B=new Float64Array(N),base=new Float64Array(N),rock=new Float64Array(N),edit=new Float64Array(N),U=new Float64Array(N),M=new Float64Array(N),speed=new Float64Array(N),dx=new Float64Array(N),dy=new Float64Array(N),dU=new Float64Array(N),dM=new Float64Array(N);
+ const main=[[0,29],[16,28],[25,29],[34,40],[47,48],[61,47],[74,40],[84,30],[93,28],[105,28]],route=[[24,29],[34,27],[44,23],[58,22],[69,24],[79,27],[90,28]];
+ const cutX=55,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const dist=(x,y,pts)=>{let best=1e4;for(let k=1;k<pts.length;k++){let [a,b]=pts[k-1],[c,d]=pts[k],u=c-a,v=d-b,t=clamp(((x-a)*u+(y-b)*v)/(u*u+v*v),0,1);best=Math.min(best,Math.hypot(x-a-t*u,y-b-t*v))}return best};
+ const slope=x=>4-.028*x;
+ let tick=0,feed=true,winA=0,winB=0,flowA=0,flowB=0,addW=0,outW=0,outS=0,addS=0,takenS=0,initS=0;
+ function reset(){
+  U.fill(0);M.fill(0);edit.fill(0);speed.fill(0);dx.fill(0);dy.fill(0);tick=0;feed=true;winA=winB=flowA=flowB=addW=outW=outS=addS=takenS=initS=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const i=x+y*W,d=dist(x,y,main),hill=.54+.32*Math.sin(.102*x+.29*y)+.23*Math.cos(.19*x-.12*y)+.50*Math.exp(-((x-55)**2/410+(y-25)**2/92)),side=1-Math.exp(-Math.max(d-2.2,0)*.22);
+   B[i]=base[i]=slope(x)+.024*Math.min(d,3)+side*(1.34+hill)+.010*Math.sin(x*2.1-y*1.7);
+   rock[i]=slope(x)-1.55;initS+=B[i]-rock[i];U[i]=.47*Math.max(0,1-d/3.15);addW+=U[i]
+  }
+ }
+ function source(x,y,v){U[x+y*W]+=v;addW+=v}
+ function bed(i,d){let old=B[i];B[i]=clamp(old+d,rock[i],base[i]+4);let n=B[i]-old;edit[i]+=n;if(n>0)addS+=n;else takenS-=n}
+ function brush(x,y,tool,r=2.7,p=1){
+  for(let j=Math.max(0,Math.floor(y-r));j<=Math.min(H-1,Math.ceil(y+r));j++)for(let k=Math.max(0,Math.floor(x-r));k<=Math.min(W-1,Math.ceil(x+r));k++){
+   let f=Math.max(0,1-Math.hypot(k-x,j-y)/r);if(!f)continue;
+   if(tool==='water')source(k,j,f*.19*p);else bed(k+j*W,(tool==='dig'?-.32:.32)*f*p)
+  }
+ }
+ function trench(){
+  for(let y=0;y<H;y++)for(let x=20;x<=93;x++){
+   let i=x+y*W,d=dist(x,y,route);
+   if(d<3.65)bed(i,Math.min(0,slope(x)-.79*Math.min(1,(x-23)/12,(94-x)/18)+.09*d+Math.max(d-2.25,0)*.85-B[i]))
+  }
+ }
+ function step(){
+  if(feed){source(3,28,.032);source(3,29,.052);source(4,29,.034)}
+  dU.fill(0);dM.fill(0);dx.fill(0);dy.fill(0);speed.fill(0);let fa=0,fb=0;
+  for(let i=0;i<N;i++){
+   let u=U[i];if(u<1e-10)continue;
+   let x=i%W,y=(i-x)/W,head=B[i]+u;
+   let a=x?Math.max(0,head-B[i-1]-U[i-1]):0,b=x<W-1?Math.max(0,head-B[i+1]-U[i+1]):Math.max(0,head-.55);
+   let c=y?Math.max(0,head-B[i-W]-U[i-W]):0,d=y<H-1?Math.max(0,head-B[i+W]-U[i+W]):0;
+   let sum=a+b+c+d;if(sum<1e-10)continue;
+   let s=Math.min(.23,u*.55/sum),f=s*sum,carried=M[i]*f/u;
+   dx[i]=(b-a)*s;dy[i]=(d-c)*s;speed[i]=f;dU[i]-=f;dM[i]-=carried;
+   if(a){dU[i-1]+=a*s;dM[i-1]+=carried*a/sum}
+   if(b&&x<W-1){dU[i+1]+=b*s;dM[i+1]+=carried*b/sum}
+   if(c){dU[i-W]+=c*s;dM[i-W]+=carried*c/sum}
+   if(d){dU[i+W]+=d*s;dM[i+W]+=carried*d/sum}
+   if(b&&x===W-1){outW+=b*s;outS+=carried*b/sum}
+   let v=x===cutX?b*s:x===cutX+1?-a*s:0;if(y<35)fa+=v;else fb+=v
+  }
+  winA+=fa;winB+=fb;flowA+=(fa-flowA)*.028;flowB+=(fb-flowB)*.028;tick++;
+  for(let i=0;i<N;i++){
+   let u=U[i]=Math.max(0,U[i]+dU[i]),s=M[i]=Math.max(0,M[i]+dM[i]),f=speed[i],cap=.45*f+1.42*f*Math.min(1.25,f/(u+.02));
+   if(s>cap){let q=Math.min(s,(s-cap)*(u>.006?.070:.38));B[i]+=q;M[i]-=q}
+   else{let q=Math.min(B[i]-rock[i],(cap-s)*.15);B[i]-=q;M[i]+=q}
+  }
+ }
+ function stats(){
+  let wu=0,ss=0,sed=0,old=0,newBed=0;
+  for(let i=0;i<N;i++){wu+=U[i];ss+=B[i]-rock[i]+M[i];sed+=M[i]}
+  for(let y=46;y<=49;y++)old+=B[cutX+y*W]-base[cutX+y*W];old/=4;
+  for(let y=21;y<=23;y++)newBed+=B[cutX+y*W]-base[cutX+y*W];newBed/=3;
+  return {tick,feed,flowA,flowB,winA,winB,old,newBed,wu,sed,outW,outS,addW,addS,takenS,waterError:wu+outW-addW,solidError:ss+outS+takenS-initS-addS}
+ }
+ reset();return {W,H,B,base,rock,edit,U,M,speed,dx,dy,main,route,cutX,slope,reset,brush,trench,step,stats,feed:on=>feed=on}
+}
+if(typeof window!=='undefined'){
+const $=id=>document.getElementById(id),r=River(),reference=River(),c=$('map'),g=c.getContext('2d'),W=r.W,H=r.H,S=10,hz=56;
+const layer=document.createElement('canvas');layer.width=W;layer.height=H;const ctx=layer.getContext('2d'),im=ctx.createImageData(W,H);
+const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),mix=(a,b,t)=>a+(b-a)*t,rand=i=>((Math.sin(i*187.319+57.73)*43583.547)%1+1)%1;
+const trees=Array.from({length:180},(_,k)=>[2+rand(k*3)*102,2+rand(k*3+1)*58,rand(k*3+2)]);
+let mode='dig',rsize=3.5,paused=false,feed=true,overlay=false,guide=false,hover=null,drag=null,prev=0,acc=0,paint=0,t=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function seg(x,y,u,v){g.moveTo(x*S,y*S);g.lineTo(u*S,v*S)}
+function scene(){
+ const {B,base,edit,U,M}=r,A=im.data;let time=reduced?0:t;
+ for(let i=0;i<B.length;i++){
+  let x=i%W,y=(i-x)/W,z=B[i],u=U[i],z1=x>0?B[i-1]:z,z2=y>0?B[i-W]:z;
+  let e=clamp((z-r.slope(x)+.3)/2.8),shade=clamp((z-z1)*35+(z-z2)*29,-28,32)+(rand(i+532)-.5)*6;
+  let a=113+e*76+shade,b=136+e*45+shade,d=102+e*22+shade;
+  if(z<base[i]-.12){let q=clamp((base[i]-z)/1.1)*.48;a=mix(a,154,q);b=mix(b,108,q);d=mix(d,75,q)}
+  if(u>.008){const q=clamp(u*5.7),deep=clamp(u*.9),mud=clamp(M[i]/(u+.01)*2.8);a=mix(a,mix(58-31*deep,172,mud),q);b=mix(b,mix(150-58*deep,132,mud),q);d=mix(d,mix(145-46*deep,76,mud),q)}
+  if(overlay){const dif=z-base[i]-edit[i],q=clamp(Math.abs(dif)*26);a=mix(a,dif>0?245:172,q);b=mix(b,dif>0?179:58,q);d=mix(d,dif>0?69:76,q)}
+  A[i*4]=a;A[i*4+1]=b;A[i*4+2]=d;A[i*4+3]=255
+ }
+ ctx.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.drawImage(layer,0,0,c.width,c.height);
+ g.beginPath();
+ for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){
+  let i=x+y*W;if(U[i]>.08)continue;
+  let v=[B[i],B[i+1],B[i+1+W],B[i+W]],min=Math.min(...v),max=Math.max(...v);
+  for(let z=Math.ceil(min/.36)*.36;z<max;z+=.36){
+   let pts=[];const xy=[[x+.5,y+.5],[x+1.5,y+.5],[x+1.5,y+1.5],[x+.5,y+1.5]];
+   for(let a=0;a<4;a++){let b=(a+1)%4;if((v[a]<z)!==(v[b]<z)){let f=(z-v[a])/(v[b]-v[a]);pts.push([mix(xy[a][0],xy[b][0],f),mix(xy[a][1],xy[b][1],f)])}}
+   for(let k=1;k<pts.length;k+=2)seg(...pts[k-1],...pts[k])
+  }
+ }
+ g.lineWidth=.85;g.strokeStyle=overlay?'#292e252b':'#49472a49';g.stroke();
+ if(!overlay)for(let [x,y,s] of trees){let i=(x|0)+(y|0)*W;if(U[i]>.03||B[i]<base[i]-.19||B[i]<r.slope(x)+1.1)continue;
+  const a=x*S,b=y*S,k=4+s*7;g.fillStyle='#434f363d';g.beginPath();g.ellipse(a+3,b+2,k,.37*k,0,0,7);g.fill();
+  g.fillStyle=s<.6?'#516750':'#687752';g.beginPath();g.moveTo(a,b-k*1.65);g.lineTo(a-k*.64,b+1);g.lineTo(a+k*.65,b);g.fill();
+  g.strokeStyle='#94a27c';g.lineWidth=1;g.beginPath();g.moveTo(a,b-k*1.48);g.lineTo(a-k*.5,b-.5);g.stroke()
+ }
+ if(!overlay){g.beginPath();for(let i=5;i<U.length;i+=2){if(U[i]<.026||r.speed[i]<.002)continue;let x=i%W+.22+.57*rand(i+8),y=(i-i%W)/W+.18+.63*rand(i),phase=(time*1.6+rand(i*7))%1;if(phase>.62)continue;let d=Math.max(.009,r.speed[i]),vx=r.dx[i]/d,vy=r.dy[i]/d;seg(x+vx*phase*.8,y+vy*phase*.8,x+vx*(phase+.4),y+vy*(phase+.4))}
+  g.lineWidth=1.35;g.strokeStyle='#e9f5c78a';g.stroke()
+ }
+ g.save();g.setLineDash([5,7]);g.beginPath();seg(56,9,56,56);g.strokeStyle='#f7ebc6d4';g.lineWidth=1.6;g.stroke();
+ if(guide){g.setLineDash([9,8]);g.beginPath();r.route.forEach(([x,y],i)=>g[i?'lineTo':'moveTo']((x+.5)*S,(y+.5)*S));g.strokeStyle='#fff1af';g.lineWidth=2.3;g.stroke()}g.restore();
+ function chip(s,x,y){g.font='700 15px system-ui';const w=g.measureText(s).width;g.fillStyle='#263f35e8';g.fillRect(x,y-18,w+14,24);g.fillStyle='#fff1ce';g.fillText(s,x+7,y)}
+ chip('G1 · 通量断面',566,86);chip('旧河床测点',566,532);chip('芦湾泉眼',20,230);
+ if(feed){g.strokeStyle='#f9e3a0';g.lineWidth=1.6;g.beginPath();g.arc(35,291,7+(time*12)%8,0,7);g.stroke()}
+ if(hover){g.beginPath();g.arc(hover[0]*S,hover[1]*S,rsize*S,0,7);g.strokeStyle=mode==='dig'?'#fff3d9':mode==='pile'?'#ffdb8c':'#c3ffef';g.lineWidth=2;g.stroke()}
+}
+const mark=(id,s)=>$(id).setAttribute('aria-pressed',s?'true':'false');
+function instrument(){
+ let a=r.stats(),b=reference.stats();$('time').textContent=(a.tick/hz).toFixed(1)+' s'+(paused?' · 暂停':'');
+ function bar(s,val,el){let n=Math.max(0,s.flowA),d=n+Math.max(0,s.flowB),q=d>.0002?n/d:null;$(val).textContent=q===null?'—':Math.round(q*100)+'%';$(el).style.width=(q||0)*100+'%'}
+ bar(a,'share','bar');bar(b,'control','basebar');$('old').textContent=(a.old>=0?'+':'−')+Math.abs(a.old).toFixed(3);$('sed').textContent=a.sed.toFixed(2);
+}
+function select(k){mode=k;for(let m of ['dig','pile','water'])mark(m,k===m);$('hint').textContent={dig:'挖土：沿河弯上方拖动，挖通两端。',pile:'堆土：在水里画一道坝，看水从哪里绕。',water:'放水：在地图拖动，加入一股水。'}[k]}
+function chooseMap(m){overlay=m;mark('morph',m);mark('live',!m);$('key').innerHTML=m?'<span><i style="background:#ac3a4c"></i>侵蚀</span><span><i style="background:#f5b345"></i>沉积</span><span>不计笔刷直接搬走或堆上的土</span>':'<span><i style="background:#388a85"></i>流水</span><span><i style="background:#bd975e"></i>悬沙</span><span><i style="background:#bdba8b"></i>高地</span>';scene()}
+function restart(cut){
+ r.reset();reference.reset();if(cut)r.trench();paused=false;feed=true;acc=0;t=0;guide=!!cut;mark('guide',guide);$('pause').textContent='暂停';$('source').textContent='泉眼：开';
+ $('event').textContent=cut?'两组从同一地形重开。实验组只挖槽，约 10 秒后看断面读数。':'已重开。恢复原河道与初始流水。';scene();instrument()
+}
+function pos(e){const b=c.getBoundingClientRect();return [clamp((e.clientX-b.left)*W/b.width,0,W),clamp((e.clientY-b.top)*H/b.height,0,H)]}
+function stamp(p){r.brush(p[0]-.5,p[1]-.5,mode,rsize);scene()}
+c.addEventListener('pointerdown',e=>{if(drag||e.button!==0)return;e.preventDefault();c.setPointerCapture(e.pointerId);hover=pos(e);drag={id:e.pointerId,last:hover};stamp(hover)});
+c.addEventListener('pointermove',e=>{hover=pos(e);if(!drag||drag.id!==e.pointerId){scene();return}let [x,y]=drag.last,[u,v]=hover,n=Math.floor(Math.hypot(u-x,v-y)/.64);if(!n)return;for(let j=1;j<=n;j++){let f=j/n;r.brush(mix(x,u,f)-.5,mix(y,v,f)-.5,mode,rsize)}drag.last=hover;scene()});
+for(const k of ['pointercancel','lostpointercapture','pointerup'])c.addEventListener(k,e=>{if(drag?.id===e.pointerId)drag=null;if(e.pointerType!=='mouse')hover=null;scene()});
+c.addEventListener('pointerleave',()=>{if(!drag){hover=null;scene()}});
+for(const k of ['dig','pile','water'])$(k).onclick=()=>select(k);
+$('size').oninput=e=>{rsize=Number(e.target.value);$('radius').textContent=rsize.toFixed(1);scene()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'继续':'暂停';instrument()};
+$('source').onclick=()=>{feed=!feed;r.feed(feed);reference.feed(feed);$('source').textContent='泉眼：'+(feed?'开':'关');$('event').textContent=feed?'两组泉眼同时打开。':'泉眼已关，已经流入的水仍会继续下行。';if(paused)scene()};
+$('reset').onclick=()=>restart(false);$('trench').onclick=()=>restart(true);$('live').onclick=()=>chooseMap(false);$('morph').onclick=()=>chooseMap(true);$('guide').onclick=()=>{guide=!guide;mark('guide',guide);scene()};
+addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='INPUT'||(e.code==='Space'&&e.target.tagName==='BUTTON'))return;const k={Digit1:'dig',Digit2:'pile',Digit3:'water',Space:'pause',KeyR:'reset'}[e.code];if(k){e.preventDefault();$(k).click()}});
+function loop(ms){let dt=prev?Math.min(.12,(ms-prev)/1000):0;prev=ms;if(!paused){acc+=dt*hz;while(acc>=1){r.step();reference.step();acc--;t+=1/hz}if(ms-paint>40){paint=ms;scene();instrument()}}requestAnimationFrame(loop)}
+select('dig');chooseMap(false);mark('guide',false);instrument();requestAnimationFrame(loop);
+window.lab={river:r,reference,restart};
+}
+</script></html>

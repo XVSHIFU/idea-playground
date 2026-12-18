@@ -568,5 +568,17 @@
     "origin": "http://127.0.0.1:43001/idea-playground/projects/natsu-maple-rail/index.html",
     "captured": "2026-12-14T10:35:22.466Z",
     "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "weijing-sandbox.png",
+    "origin": "http://127.0.0.1:35673/idea-playground/projects/weijing-sandbox/index.html",
+    "captured": "2026-12-18T12:27:32.126Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "riverbed-lab.png",
+    "origin": "http://127.0.0.1:35673/idea-playground/projects/riverbed-lab/index.html",
+    "captured": "2026-12-18T12:27:34.204Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
   }
 ]

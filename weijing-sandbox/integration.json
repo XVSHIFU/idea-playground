@@ -1,0 +1,20 @@
+{
+  "id": "weijing-sandbox",
+  "name": "微境 · 万物沙盒",
+  "category": "互动实验",
+  "description": "从沙、水、种子和热量开始，在像素画布上造一个会自行变化的小世界。",
+  "hint": "切到空白画布，画一道墙、放水，再擦开缺口。",
+  "label": "粒子 · 生态",
+  "color": "#ded0e4",
+  "directory": "../weijing-sandbox",
+  "port": 4375,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "微境 · 万物沙盒",
+  "enabled": true
+}

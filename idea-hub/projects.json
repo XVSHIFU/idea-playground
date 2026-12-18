@@ -2290,5 +2290,45 @@
       "public/album",
       "public/film"
     ]
+  },
+  {
+    "id": "weijing-sandbox",
+    "name": "微境 · 万物沙盒",
+    "category": "互动实验",
+    "description": "从沙、水、种子和热量开始，在像素画布上造一个会自行变化的小世界。",
+    "hint": "切到空白画布，画一道墙、放水，再擦开缺口。",
+    "label": "粒子 · 生态",
+    "color": "#ded0e4",
+    "directory": "../weijing-sandbox",
+    "port": 4375,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "微境 · 万物沙盒",
+    "enabled": true
+  },
+  {
+    "id": "riverbed-lab",
+    "name": "河床实验室 · 芦湾观测站",
+    "category": "互动实验",
+    "description": "挖沟、堆沙、放水，在并排对照中观察水流、侵蚀和泥沙沉积。",
+    "hint": "重开并挖一条对照槽，观察同一股泉水如何改道。",
+    "label": "水流 · 地貌",
+    "color": "#d8e9e3",
+    "directory": "../riverbed-lab",
+    "port": 4376,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "河床实验室 · 芦湾观测站",
+    "enabled": true
   }
 ]
