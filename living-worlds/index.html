@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071923">
+  <title>万物生长 · 十卷微缩世界</title>
+  <meta name="description" content="从一滴江南的雨，到一座会旅行的岛。十部实时三维作品，逐卷观看生长，或走进每个世界自由探索。">
+  <link rel="icon" href="./art/mark.svg">
+  <link rel="preload" href="./art/ink.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./visit.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.5c0-1.3 1.3-2 2.4-1.35l13 7.55c1.1.58 1.1 2.05 0 2.62l-13 7.55C6.3 21.5 5 20.8 5 19.5Z"/></symbol>
+    <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="m16.6 7.4-2.7 6.5-6.5 2.7 2.7-6.5Z"/><circle cx="12" cy="12" r=".6"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7.5 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16.5 3 12 6v14"/></symbol>
+    <symbol id="dice" viewBox="0 0 24 24"><g transform="rotate(-17 12 12)"><rect x="3.7" y="3.7" width="16.6" height="16.6" rx="3.5"/><path stroke-width="2.9" d="M8 8h.01M12 12h.01M16 16h.01"/></g></symbol>
+    <symbol id="shine" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 12q10-1 11-12 1 11 11 12-10 1-11 12Q11 13 1 12Z"/></symbol>
+  </svg>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="horizon" aria-hidden="true">
+        <div class="painting"><img id="poster" src="./art/10.webp" alt="" fetchpriority="high"></div>
+        <svg class="currents" viewBox="0 0 760 196" preserveAspectRatio="none"></svg>
+        <div class="motes"></div>
+      </div>
+      <header class="wrap">
+        <a class="brand" href="#top"><img src="./art/mark.svg" alt="" width="37" height="37">小创意游乐场</a>
+        <nav aria-label="专题导航">
+          <a href="#collection"><svg><use href="#book"/></svg>十卷图录</a>
+          <button id="how"><svg><use href="#compass"/></svg>观赏指南</button>
+          <a class="source" aria-label="GitHub 源码" title="GitHub 源码" href="https://github.com/XVSHIFU/idea-playground/tree/main/living-worlds" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.79-.26.79-.56v-2.17c-3.24.7-3.92-1.37-3.92-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.72 1.27 3.39.98.1-.75.4-1.27.74-1.56-2.58-.29-5.3-1.29-5.3-5.75 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.48.11-3.08 0 0 .98-.32 3.2 1.19q2.87-.78 5.81 0c2.22-1.51 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08a4.5 4.5 0 0 1 1.2 3.13c0 4.47-2.73 5.45-5.32 5.74.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+          </a>
+        </nav>
+      </header>
+      <div class="intro wrap">
+        <div class="kicker"><i></i>三维互动作品集<i></i></div>
+        <div class="heading"><h1 id="title">万物生长</h1><span class="seal">十卷</span></div>
+        <p>从一滴江南的雨，到一座会旅行的岛。</p>
+        <div class="actions">
+          <a class="start" href="./worlds/01-jiangnan.html?play=1&amp;tour=1"><svg><use href="#play"/></svg>十卷连播<span>10:44</span></a>
+          <a class="random" href="./worlds/10-island.html"><svg><use href="#dice"/></svg>随机探索</a>
+        </div>
+      </div>
+      <a id="enter-cover" href="./worlds/10-island.html" tabindex="-1" aria-hidden="true" title="自由探索《会旅行的岛》"></a>
+      <div class="wrap foot">
+        <a href="#collection" class="scroll"><span></span>向下浏览</a>
+        <div class="slider" role="group" aria-label="切换封面">
+          <a id="scene" aria-live="polite" href="./worlds/10-island.html"><small>卷十</small><strong>会旅行的岛</strong><svg><use href="#arrow"/></svg></a>
+          <button aria-label="上一张封面" data-step="-1"><svg><use href="#arrow"/></svg></button>
+          <button aria-label="下一张封面" data-step="1"><svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap shelf" id="collection" aria-labelledby="catalog-title">
+      <div class="shelf-top">
+        <h2 id="catalog-title">十卷图录</h2>
+        <div class="rule"><svg><use href="#shine"/></svg></div>
+        <div class="layout" role="group" aria-label="图录布局">
+          <button aria-pressed="true" aria-label="画廊视图" title="画廊视图" data-layout="gallery"><svg><use href="#grid"/></svg></button>
+          <button aria-pressed="false" aria-label="列表视图" title="列表视图" data-layout="compact"><svg><use href="#list"/></svg></button>
+        </div>
+      </div>
+      <div id="works" class="gallery"></div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span><img src="./art/mark.svg" alt="" width="27" height="27">万物生长 · 互动作品集</span>
+    <a href="#top">回到顶部 <svg><use href="#arrow"/></svg></a>
+  </footer>
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog"><button aria-label="关闭指南">×</button></form>
+    <div class="kicker"><i></i>万物生长</div>
+    <h2 id="guide-title">观赏指南</h2>
+    <h3>观看生长</h3>
+    <p>点击画面，从第一步看起。拖动进度条或选择阶段，能回看一根树枝、一座屋顶是怎么长出来的。</p>
+    <h3>自由探索</h3>
+    <p>直接进入建成后的世界。拖动旋转，滚轮或双指缩放。打开「取景」，试试坐船、追火车，或潜入海底。</p>
+    <h3>十卷连播</h3>
+    <p>从江南一路看到海岛。中途点左侧「连播」可以暂停、换卷或退出连播。点「目录」可随时返回专题。</p>
+    <p class="note">作品采用实时三维渲染，请使用支持 WebGL 2 的浏览器。</p>
+  </dialog>
+</body>
+</html>

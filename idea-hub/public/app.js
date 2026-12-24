@@ -5,13 +5,18 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
 
 const featured = [
-  'songjian-tinglan', 'one-more-fish', 'cloudline', 'nightwatch',
+  'living-worlds', 'songjian-tinglan', 'one-more-fish', 'cloudline', 'nightwatch',
   'roundland', 'aphelion', 'pelican-bicycle', 'windflower-meadow',
   'paws-pigment', 'swordlife', 'desert-oasis', 'shiokaze-line',
   'mini-world', 'particle-sea', 'yunagi-coast', 'link-creatures'
 ];
+const worldTitles = [
+  '一滴江南-烟雨春汀', '鲸落万物生', '发条之城', '树上人间-从一颗种子开始', '山有千层',
+  '开往春天的列车', '纸上长安', '雨滴地下城', '星尘造物', '会旅行的岛'
+].join(' ');
 // Center the scene, keeping the original project screenshots intact.
 const framing = {
+  'living-worlds': [1.13, 30, 22],
   'songjian-tinglan': [1.29, 50, 43], 'one-more-fish': [1.6, 100, 56],
   cloudline: [1.59, 100, 53], nightwatch: [1.61, 98, 48],
   roundland: [1.59, 76, 39], aphelion: [2.2, 56, 46],
@@ -138,9 +143,12 @@ function projectCard(p) {
 
 function render() {
   if (!loaded) return;
-  const query = search.value.trim().toLowerCase();
+  const query = search.value.trim().replace(/^《(.+)》$/, '$1').toLowerCase();
   const source = inView();
-  const matches = source.filter(p => [p.name, p.description, p.label, p.category].join(' ').toLowerCase().includes(query));
+  const matches = source.filter(p => {
+    const text = [p.name, p.description, p.label, p.category].join(' ').toLowerCase();
+    return text.includes(query) || (p.id === 'living-worlds' && worldTitles.includes(query));
+  });
   visibleProjects = matches.filter(p => category === '全部' || p.category === category);
   const summary = $('#summary');
   const compact = view !== 'discover' || query !== '';
@@ -172,6 +180,13 @@ async function load() {
     $('#status').textContent = '作品目录没有加载成功。请检查连接，然后重试。';
     $('#retry').hidden = false;
     return;
+  }
+  const worlds = projects.find(p => p.id === 'living-worlds' && p.available && p.url);
+  if (worlds) {
+    const link = $('#worlds-link');
+    link.href = worlds.url;
+    link.dataset.id = worlds.id;
+    link.hidden = false;
   }
   loaded = true;
   $('#status').textContent = '';

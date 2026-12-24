@@ -110,7 +110,8 @@ kbd { padding: 1px 6px; color: #767b8a; border: 1px solid #e1e2e4; font: 13px/18
 .intro h1 span { position: relative; color: var(--blue) }
 .intro h1 svg { position: absolute; z-index: -1; width: 104%; height: .4em; left: -.02em; bottom: -.02em }
 .intro p { margin: 12px 0 25px; font-size: 16px; color: #3e4e65; letter-spacing: .035em }
-#random, #clear, #retry {
+.hero-actions { display: flex; gap: clamp(12px, 1.3vw, 18px); align-items: center; white-space: nowrap }
+#random, #worlds-link, #clear, #retry {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -128,10 +129,17 @@ kbd { padding: 1px 6px; color: #767b8a; border: 1px solid #e1e2e4; font: 13px/18
 }
 #random .icon { width: 23px; height: 23px; transition: transform .28s }
 #random:hover .icon { transform: rotate(90deg) }
-#random:hover, #clear:hover, #retry:hover { background: #304de4; transform: translateY(-2px); box-shadow: 2px 5px var(--ink) }
-#random:active, #clear:active, #retry:active { transform: translate(2px,3px); box-shadow: none }
+#random:hover, #clear:hover, #retry:hover { background: #304de4 }
+#random:hover, #worlds-link:hover, #clear:hover, #retry:hover { transform: translateY(-2px); box-shadow: 2px 5px var(--ink) }
+#random:active, #worlds-link:active, #clear:active, #retry:active { transform: translate(2px,3px); box-shadow: none }
 #random[aria-disabled=true] { visibility: hidden }
-.doodle { width: 76px; height: 40px; margin-left: 18px; vertical-align: middle; stroke-width: 2.7; transform: translateY(-7px) }
+#worlds-link { gap: 8px; padding: 0 16px; color: var(--ink); background: #ffdb63 }
+.seedling { width: 1.8em; height: 1.8em; transform-origin: 50% 90%; transition: transform .25s }
+#worlds-link .icon { width: 1.1em; stroke-width: 2.5 }
+#worlds-link:hover { background: #ffe58b }
+#worlds-link:hover .seedling { transform: rotate(-10deg) }
+#worlds-link:not([hidden]) + .doodle, .compact #worlds-link { display: none }
+.doodle { width: 76px; height: 40px; vertical-align: middle; stroke-width: 2.7; transform: translateY(-7px) }
 .hero.compact { height: auto; background: none; padding: 20px 3px 10px 0; border-radius: 0 }
 .compact .park, .compact .doodle, .compact h1, .compact p { display: none }
 .compact .intro { display: flex; width: 100%; align-items: center; justify-content: space-between }
@@ -270,6 +278,9 @@ footer .icon { width: 16px }
   .info h3 { font-size: 16px }
   .info p { font-size: 12px }
 }
+@media (max-width: 1119px) {
+  #worlds-link .topic { display: none }
+}
 @media (max-width: 959px) {
   .masthead { gap: 3vw }
   .brand { font-size: 20px; gap: 6px }
@@ -281,9 +292,10 @@ footer .icon { width: 16px }
   .intro h1 { font-size: 3.65vw }
   .intro p { font-size: 14px; margin: 10px 0 20px }
   .hero { padding-inline: 3.5vw; height: 22vw; min-height: 180px }
-  #random { font-size: 14px; height: 42px; padding: 0 18px; gap: 8px }
+  #random, #worlds-link { font-size: 14px; height: 42px; padding: 0 18px; gap: 8px }
   #random .icon { width: 20px; height: 20px }
-  .doodle { width: 58px; margin-left: 9px }
+  #worlds-link { padding: 0 11px; gap: 5px }
+  .doodle { width: 58px }
   #projects { grid-template-columns: repeat(3,minmax(0,1fr)) }
 }
 @media (max-width: 813px) {
@@ -306,7 +318,7 @@ footer .icon { width: 16px }
   .intro h1 { font-size: 3.85vw }
   .intro p { font-size: 13px; margin: 8px 0 18px; letter-spacing: 0 }
   .doodle { display: none }
-  #random { font-size: 13px; height: 38px; padding: 0 15px }
+  #random, #worlds-link { font-size: 13px; height: 38px; padding: 0 15px }
   #summary { font-size: 23px }
   .hero.compact { min-height: 0; padding: 10px 3px 4px 0 }
   .compact #random { font-size: 13px; height: 38px }
@@ -323,6 +335,13 @@ footer .icon { width: 16px }
   .meta { margin-top: 5px; font-size: 11px }
   .info p { margin-top: 6px; line-height: 1.55 }
 }
+@media (min-width: 645px) and (max-width: 779px) {
+  #random, #worlds-link { padding-inline: 10px }
+  #worlds-link .icon { display: none }
+}
+@media (min-width: 510px) and (max-width: 644px) {
+  .hero:has(#worlds-link:not([hidden])):not(.compact) { min-height: 206px }
+}
 @media (max-width: 644px) {
   .tools { font-size: 13px }
   .sort { width: 37px; height: 37px; justify-content: center }
@@ -332,6 +351,7 @@ footer .icon { width: 16px }
   .sort .icon:last-child { display: none }
   .sort:has(option:checked:not(:first-child)) { color: var(--blue) }
   .category, .more summary { padding: 0 10px; height: 37px }
+  .hero-actions { width: fit-content; flex-direction: column; align-items: stretch; gap: 12px }
   .hero { height: 38vw; min-height: 175px; align-items: flex-start; padding-top: 21px }
   .park { width: 70%; right: -4%; bottom: -2px }
   .glint { display: none }
@@ -344,7 +364,8 @@ footer .icon { width: 16px }
   .park { width: 76%; right: -5% }
   .intro h1 { font-size: 6.45vw }
   .intro p { font-size: 12px; margin: 6px 0 15px }
-  #random { height: 36px; font-size: 12px; gap: 6px; padding: 0 12px; box-shadow: 1.5px 2px var(--ink); border-width: 1.5px }
+  #random, #worlds-link { height: 36px; font-size: 12px; gap: 6px; padding: 0 12px; box-shadow: 1.5px 2px var(--ink); border-width: 1.5px }
+  #worlds-link { padding: 0 8px; gap: 5px }
   #random .icon { width: 17px; height: 17px }
   .choices { padding: 9px; gap: 2px }
   .category .icon { width: 15px; height: 15px; margin-right: 5px }
@@ -361,6 +382,7 @@ footer .icon { width: 16px }
   footer { font-size: 12px }
 }
 @media (max-width: 420px) {
+  .park { width: 73%; right: -6% }
   .suffix { display: none }
   .category, .more summary { padding-inline: 9px }
 }
@@ -372,12 +394,15 @@ footer .icon { width: 16px }
   #views button { font-size: 13px; gap: 4px }
   .hero { padding: 16px 14px 0; min-height: 181px }
   .intro p { margin: 6px 0 12px }
-  .park { width: 74%; right: -7% }
+  .park { width: 71%; right: -7% }
   .choices { grid-template-columns: repeat(2, 1fr) }
   .meta span:last-child { display: none }
   .category:first-child .icon { display: none }
   .category, .more summary { padding-inline: 8px; font-size: 12px }
   .favorite { width: 28px; height: 28px }
+}
+@media (max-width: 344px) {
+  .park { width: 69%; right: -8% }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }

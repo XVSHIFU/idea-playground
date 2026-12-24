@@ -586,5 +586,11 @@
     "origin": "http://127.0.0.1:56601/idea-playground/projects/reverse-tide/index.html",
     "captured": "2026-12-24T03:52:41.243Z",
     "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "living-worlds.png",
+    "origin": "http://127.0.0.1:36049/idea-playground/projects/living-worlds/index.html",
+    "captured": "2026-12-24T11:16:30.727Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
   }
 ]

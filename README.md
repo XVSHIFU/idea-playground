@@ -4,6 +4,8 @@
 
 仓库：<https://github.com/XVSHIFU/idea-playground>。尚未部署时，下方命令可以先在本地使用；预期 Pages 地址为 <https://xvshifu.github.io/idea-playground/>，是否上线以 Actions 部署结果为准。
 
+**[万物生长 · 十卷微缩世界](https://xvshifu.github.io/idea-playground/projects/living-worlds/)**　[十卷连播](https://xvshifu.github.io/idea-playground/projects/living-worlds/worlds/01-jiangnan.html?play=1&tour=1) · [分卷入口与操作说明](living-worlds/README.md)
+
 [查看完整作品目录、分类和版本入口](docs/HTML-COLLECTION.md)
 
 ## 本机打开与关闭
