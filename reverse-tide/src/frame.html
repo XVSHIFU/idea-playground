@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f5efdf">
+<meta name="description" content="一幅可以倒着算回来的版画。改一个像素，看看一粒墨能把整片海带去哪里。">
+<title>逆潮 · 一粒之差</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='6' fill='%23bf3d1c'/%3E%3Cpath d='M5 17Q12 5 20 12T27 12M5 23Q12 11 20 18T27 18' fill='none' stroke='%23fff1d6' stroke-width='2.7'/%3E%3C/svg%3E">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Two bespoke title cuts, each in its own em square. -->
+    <symbol id="title-ni" viewBox="0 0 100 100">
+      <path d="M9 9Q21 10 26 18C31 26 22 31 18 26L14 20Q13 15 9 9ZM4 41Q14 41 20 36L23 36L30 42L23 48L19 57Q26 64 23 74L19 77Q19 66 13 61L11 57L17 44L9 48Z"/>
+      <path d="M1 79Q11 72 21 72C35 71 55 83 98 77Q94 81 87 84L93 83C85 87 80 91 75 93C58 91 40 79 26 78Q14 76 7 88Z"/>
+      <path d="M34 6Q48 9 52 16C53 22 46 26 42 21Q39 13 34 6ZM72 1L84 6L78 10Q71 17 60 22L66 13ZM27 27C47 27 72 20 81 18L89 22L87 25Q72 25 55 29L34 34Z"/>
+      <path d="M53 29L64 30L61 36C60 56 54 69 29 76Q50 64 53 39ZM32 38L42 41L40 54L75 48L77 33L87 37Q81 44 82 54L79 59L74 57L75 53Q49 57 35 64L29 57Q34 53 32 38Z"/>
+    </symbol>
+    <symbol id="title-chao" viewBox="0 0 100 100">
+      <path d="M10 10Q27 13 26 23C24 28 20 28 17 24ZM3 34Q18 35 19 43C17 49 13 49 10 45ZM3 73Q9 77 12 71L27 41Q23 57 18 73Q17 80 17 89Q15 96 10 90Q8 78 3 73Z"/>
+      <path d="M38 2L50 6L47 28L40 31Q42 12 38 2ZM26 20Q42 19 57 13L63 17L60 20L31 26Z"/>
+      <path fill-rule="evenodd" d="M29 31L35 33L53 28L57 25L64 30L61 34L58 57L53 62L50 58L37 61L35 66L30 62Q32 47 29 31ZM37 37L37 56L51 53L53 33Z"/>
+      <path d="M36 45L48 40L53 44L50 46L37 49ZM41 58L50 56L49 83L46 97L42 94L40 84ZM24 73Q41 70 57 64L62 67L61 70Q39 74 29 80Z"/>
+      <path d="M64 14L72 16L86 11L89 8L97 14L94 20L94 75Q95 88 85 94Q80 86 71 80L84 82Q87 82 86 78L86 17L72 21Q74 51 66 70Q62 82 49 92Q61 73 63 55Q67 30 64 14Z"/>
+      <path d="M70 36L81 31L88 34L85 37L70 41ZM68 55L82 50L87 53L86 56L67 61Z"/>
+    </symbol>
+    <symbol id="chop" viewBox="0 0 42 42">
+      <path fill="currentColor" d="M3 2L17 1.2L26 2L37 1.6L40.2 4L40 14L41 26L39.9 32L40.4 38L37 40L23 39.6L15 40.4L3.2 39L1.7 36L2.3 29L1 21L2 14L1.6 6Z"/>
+      <g fill="none" stroke="#fff0d4" stroke-width="2" stroke-linecap="round">
+        <path d="M6 17Q14 4 25 11Q32 16 36 12M6 23Q14 10 25 17Q31 22 36 18M6 29Q14 16 25 23Q31 28 36 24M7 34Q15 22 25 29Q31 34 36 30"/>
+      </g>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6.2Q8 3.3 2.5 4.6v14Q7 17.2 12 20q5-2.8 9.5-1.4v-14Q16 3.3 12 6.2v13.5M6 8l2.5.5M6 12l2.5.5M18 8l-2.5.5M18 12l-2.5.5"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 2v13m-5.5-5.5L12 15l5.5-5.5M3 15v5.5h18V15"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M3 7h12a5.5 5.5 0 0 1 0 11H4m4-4-4 4 4 4M9 3l4 4-4 4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.8v16.4L20 12Z" fill="currentColor" stroke-width="1"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" stroke-linecap="butt" d="M8 4v16M16 4v16"/></symbol>
+    <symbol id="rewind" viewBox="0 0 24 24"><path d="M20 4 10 12 20 20ZM9 4 1 12l8 8Z" fill="currentColor" stroke-width=".5"/></symbol>
+    <symbol id="change" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M12 7 17 12 12 17 7 12Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="mend" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 8l4 4-4 4-4-4Z"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m3 12 6 6L21 6" stroke-width="2.4"/></symbol>
+    <symbol id="mask" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 1 0 18Z"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.6 8.6 0 1 1 1 6"/></symbol>
+  </defs>
+</svg>
+<main id="print">
+  <div class="spread">
+    <header class="margin">
+      <div class="signature">
+        <h1 aria-label="逆潮">
+          <svg aria-hidden="true"><use href="#title-ni"/></svg>
+          <svg aria-hidden="true"><use href="#title-chao"/></svg>
+        </h1>
+        <button class="seal" id="stamp" type="button" aria-label="打开实验手记" aria-haspopup="dialog" title="实验手记 · 晚一步，差异就更大吗？"><svg aria-hidden="true"><use href="#chop"/></svg></button>
+      </div>
+      <nav aria-label="作品工具">
+        <button id="read" type="button" aria-label="原理" title="了解原理和操作方式" aria-haspopup="dialog"><svg class="icon"><use href="#book"/></svg><span>原理</span></button>
+        <button id="saveImage" type="button" aria-label="存图" title="将当前画面保存为 PNG"><svg class="icon"><use href="#save"/></svg><span>存图</span></button>
+      </nav>
+    </header>
+    <div class="plate" id="surface">
+      <canvas id="scene" width="1856" height="848" role="img" aria-label="一头座头鲸跃出蓝色海面，远处有朱红的太阳和一艘小帆船。">一幅可倒推的鲸鱼版画。使用下方按钮或刻度尺控制时间。</canvas>
+      <div class="lens" id="lens" hidden aria-hidden="true">
+        <canvas id="zoom" width="132" height="132"></canvas>
+        <div class="reticle"></div>
+        <div id="blue"></div>
+      </div>
+      <div id="pin" aria-hidden="true" hidden></div>
+      <div id="notice" role="status" hidden></div>
+    </div>
+  </div>
+  <section id="desk" aria-label="控制时间">
+    <div class="scale" id="scale">
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <div class="progress"></div>
+      <div class="needle"></div>
+      <div class="pivot" hidden></div>
+      <input id="time" type="range" min="0" max="160" step="1" value="0" aria-label="时间步数" aria-valuetext="第 0 步，共 160 步">
+    </div>
+    <div class="console">
+      <div class="count"><output id="now" for="time" aria-live="off">000</output><span>步</span></div>
+      <div class="caption">
+        <p id="story">只改一个像素，海还能回到原样吗？</p>
+        <p id="detail"></p>
+      </div>
+      <div class="actions">
+        <button id="startOver" type="button" class="round" aria-label="重新开始" title="重新从底稿开始" hidden><svg class="icon"><use href="#reset"/></svg></button>
+        <button id="compare" type="button" class="simple" aria-pressed="false" hidden><svg class="icon"><use href="#mask"/></svg><span>看差异</span></button>
+        <button id="other" type="button" class="control secondary"><svg class="icon"><use href="#change"/></svg><span>改一粒</span></button>
+        <button id="main" type="button" class="control primary"><svg class="icon"><use href="#go"/></svg><span>原样往返</span></button>
+      </div>
+    </div>
+  </section>
+  <span id="spoken" role="status" class="sr-only"></span>
+</main>
+<dialog id="method" aria-labelledby="methodTitle">
+  <div class="leaf">
+    <button id="close" class="round" type="button" aria-label="关闭原理"><svg class="icon"><use href="#stop"/></svg></button>
+    <section id="guide">
+    <h2 id="methodTitle" tabindex="-1">海是怎么回去的？</h2>
+    <p>先让画原样往返。再选「改一粒」，点一下画面。拖动刻度可以提前选点。</p>
+    <h3>从鲸眼旁取出 64 个像素</h3>
+    <p>每粒墨占 4 × 4 个像素。四粒一组，把蓝色值加起来。总和是偶数，就顺时针换位，是奇数就逆时针。试着给红框里的蓝色值加一。</p>
+    <div class="example">
+      <div class="diagram" role="img" id="diagram" aria-label="四粒墨按顺时针方向换位">
+        <div class="square before"></div>
+        <svg class="turn" viewBox="0 0 52 52" aria-hidden="true"><path d="M10 34a18 18 0 1 1 29 5m0-12v12h12" /></svg>
+        <div class="square after"></div>
+      </div>
+      <div class="sample"><div aria-live="polite"><span id="exampleSum"></span><span id="exampleText"></span></div><button type="button" id="demo">翻转一位试试</button></div>
+    </div>
+    <h3>每一步都能反过来算</h3>
+    <p>换位后，整行或整列再平移。倒推时先撤掉平移。四粒墨换过位置，蓝色总和却没变，因此能算出该往哪边转回去。整个过程不需要保存历史画面。</p>
+    <h3>只改一个像素，为什么会波及整片海？</h3>
+    <p>点一下，蓝色值的最后一个二进制位就会翻转，数值只差 1。四粒墨因此转向，下一步又各自遇到新邻居。朱红色标出了与对照画面的差异。选「找回这一粒」，回到动手那一步，翻回那一位，再倒推。到起点时，程序会逐一核对全部像素。</p>
+    <button id="openLog" type="button"><svg aria-hidden="true"><use href="#chop"/></svg>实验手记　晚一步，差异就更大吗？<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    <div class="notes">
+      <p id="keys">空格播放或暂停，左右键调步数。方向键选点，回车确认，Esc 取消。按住 C 对照。</p>
+      <p id="touchKeys">在画上拖动放大镜，松手选点。回到第 0 步后，按住画面可以对照。</p>
+      <label><input type="checkbox" id="quiet"><span>减少动态，直接显示每段的结果</span></label>
+    </div>
+    </section>
+    <section id="log" hidden>
+      <h2 id="logTitle" tabindex="-1">晚一步，差异就更大吗？</h2>
+      <p>我在同一个位置试了 160 次。每次从头开始，在不同的步数改动一个像素，再倒推到开场。图里每个点，都记录了这次没能复原的像素占比。</p>
+      <figure class="record">
+        <figcaption><div><strong id="logStep"></strong><span id="logBlue"></span></div><output id="logPercent" for="choose"></output></figcaption>
+        <div id="plot"><svg id="curve" aria-hidden="true"></svg>
+          <input type="range" id="choose" min="1" max="160" step="1" value="153" aria-label="选择改动发生的步数" aria-describedby="reading">
+        </div>
+        <p id="reading"></p>
+        <p class="chartHint">拖动曲线或按左右键选步数。落点距左边 966 像素，距上边 330 像素。</p>
+      </figure>
+      <p>把动手的时刻往后挪一步，有 99 次差异变大，<strong>58 次变小</strong>，还有 2 次一样多。海在流动，经过同一个位置的墨粒也在换。</p>
+      <div class="logButtons">
+        <button id="openGuide" type="button" class="simple"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>看原理</button>
+        <button id="replay" class="control primary" type="button"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>从头试第 153 步</span></button>
+      </div>
+    </section>
+  </div>
+</dialog>
+<noscript>请在浏览器中启用 JavaScript 后重新打开《逆潮》。</noscript>
+<img id="negative" alt="" hidden src="data:image/png;base64,@@ART@@">
+<script>
+'use strict';
+const bytecode = ['@@VECTOR@@','@@BASE@@'];
+@@CORE@@
+const records = @@OBSERVATIONS@@;
+@@NOTES@@
+@@SCRIPT@@
+</script>
+</body>
+</html>

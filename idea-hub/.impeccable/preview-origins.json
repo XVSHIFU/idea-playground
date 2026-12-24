@@ -580,5 +580,11 @@
     "origin": "http://127.0.0.1:35673/idea-playground/projects/riverbed-lab/index.html",
     "captured": "2026-12-18T12:27:34.204Z",
     "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "reverse-tide.png",
+    "origin": "http://127.0.0.1:56601/idea-playground/projects/reverse-tide/index.html",
+    "captured": "2026-12-24T03:52:41.243Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
   }
 ]

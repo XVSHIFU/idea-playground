@@ -1,0 +1,20 @@
+{
+  "id": "reverse-tide",
+  "name": "逆潮",
+  "category": "互动实验",
+  "description": "让版画里的小鲸鱼散成近十万粒墨。只改一个像素，海还能回到原样吗？",
+  "hint": "先点「原样往返」，再选「改一粒」，在画上点一下。",
+  "label": "版画 · 时间倒流",
+  "color": "#cde3de",
+  "directory": "../reverse-tide",
+  "port": 4377,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "逆潮 · 一粒之差",
+  "enabled": true
+}
