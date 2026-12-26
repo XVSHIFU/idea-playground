@@ -257,6 +257,65 @@ dialog p{color:#c4d5d9;line-height:1.9;font-size:14px}
   .layout button{width:32px}
   .actions a{padding-inline:11px}
 }
+/* The seasonal ticket stays outside the numbered tour and layout switch. */
+.season-link,.ticket-label{color:var(--gold)}
+.season-link svg,.ticket-label svg{width:13px;height:13px;fill:currentColor;stroke:none}
+.ticket{
+  position:relative;isolation:isolate;scroll-margin-top:24px;
+  display:flex;align-items:stretch;justify-content:space-between;
+  min-height:clamp(184px,15.5vw,256px);margin-top:clamp(12px,1.75vw,30px);
+  overflow:hidden;border:1px solid #f5cf903e;border-radius:17px;
+  background:linear-gradient(117deg,#0c2136,#142d42);transition:border-color .3s;
+}
+.ticket img{
+  position:absolute;z-index:-1;right:14%;width:60%;height:100%;object-fit:cover;object-position:50% 70%;
+  mask-image:linear-gradient(90deg,transparent 1%,#000 42%);transition:transform .8s;
+}
+.ticket-copy{align-self:center;padding:24px 0 26px 4%;text-shadow:0 2px 12px #06192b}
+.ticket-label,.ticket-stub,.ticket-stub span{display:flex;align-items:center}
+.ticket-label{font:500 14px var(--serif);letter-spacing:.2em;gap:10px}
+.ticket-label time{font:14px/1.1 Georgia,serif;border-left:1px solid #ffda8f6b;padding-left:14px;letter-spacing:.1em}
+.ticket h2{font:600 clamp(26px,2.5vw,43px)/1.34 var(--serif);letter-spacing:.075em;margin:12px 0 9px}
+.ticket p{color:#e6eaf3;font-size:clamp(13px,1vw,16px);letter-spacing:.05em}
+.ticket-stub{
+  position:relative;flex:0 0 14%;flex-direction:column;justify-content:center;
+  background:linear-gradient(120deg,#9d302c,#761a22);color:var(--paper);
+  gap:clamp(10px,1.3vw,24px);border-left:1px dashed #ffe4b38f;
+}
+.ticket-stub:before,.ticket-stub:after{
+  content:"";position:absolute;left:-10px;top:-11px;border-radius:50%;width:18px;height:18px;
+  background:var(--midnight);border:1px solid #edce9366;
+}
+.ticket-stub:after{top:auto;bottom:-11px}
+.ticket-stub small{color:#ffdeab;font:14px Georgia,serif;letter-spacing:.15em}
+.engine{width:clamp(37px,3.25vw,55px);height:auto;color:#ffd799}
+.ticket-stub span{gap:7px;font:500 clamp(14px,1.09vw,18px) var(--serif);letter-spacing:.08em}
+.ticket-stub span svg{width:16px;transition:transform .3s}
+.ticket:is(:hover,:focus-visible){border-color:#ecc783ae;color:var(--paper)}
+.ticket:is(:hover,:focus-visible) img{transform:scale(1.035)}
+.ticket:is(:hover,:focus-visible) span svg{transform:translateX(4px)}
+@media(max-width:960px){
+  .ticket-copy{padding-left:3.5%}
+  .ticket-copy p{max-width:15em;font-size:12px}
+  .ticket-stub span{font-size:13px;gap:4px}
+  .ticket-stub small{font-size:12px}
+  .ticket img{object-position:60% 58%}
+}
+@media(max-width:700px){
+  .ticket{flex-direction:column;border-radius:14px;margin-top:14px}
+  .ticket img{position:static;order:-1;width:100%;height:40vw;object-position:50% 63%;mask-image:linear-gradient(#000 65%,transparent)}
+  .ticket-copy{position:relative;align-self:stretch;margin-top:-12px;padding:0 5% 15px}
+  .ticket h2{font-size:clamp(22px,5.7vw,28px);margin:5px 0}
+  .ticket-label{font-size:12px;gap:7px}
+  .ticket-label time{font-size:12px;padding-left:9px}
+  .ticket-copy p{max-width:none;letter-spacing:0;font-size:clamp(11px,3.1vw,14px)}
+  .ticket-stub{flex:auto;flex-direction:row;justify-content:flex-start;padding:10px 5%;border:0;border-top:1px dashed #ffe4b38f;gap:9px}
+  .ticket-stub span{margin-left:auto;gap:8px;font-size:14px}
+  .ticket-stub:after{left:auto;right:-11px;top:-11px;bottom:auto}
+  .ticket-stub .engine{order:-1;width:26px}
+}
+@media(max-width:460px){nav .source{display:none}nav{gap:12px}}
+@media(max-width:360px){nav{gap:9px;letter-spacing:0}.brand img{display:none}}
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
   *,*:before,*:after{animation:none!important;transition:none!important}

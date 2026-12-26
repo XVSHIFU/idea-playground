@@ -17,6 +17,14 @@
 | 卷九 | 星尘造物 | 14 | 1:30 | [观看生长](https://xvshifu.github.io/idea-playground/projects/living-worlds/worlds/09-stardust.html?play=1) · [自由探索](https://xvshifu.github.io/idea-playground/projects/living-worlds/worlds/09-stardust.html) |
 | 卷十 | 会旅行的岛 | 16 | 1:52 | [观看生长](https://xvshifu.github.io/idea-playground/projects/living-worlds/worlds/10-island.html?play=1) · [自由探索](https://xvshifu.github.io/idea-playground/projects/living-worlds/worlds/10-island.html) |
 
+## 圣诞特别篇
+
+**[今晚，星星坐火车](https://xvshifu.github.io/idea-playground/projects/living-worlds/worlds/christmas.html)**  ·  [仓库内的独立页面](worlds/christmas.html)
+
+点「启程」，跟着小熊坐 38 秒的环山列车。点「去玩雪」，在雪地点按或拖动三次堆好雪人，再点一下换装。切换到「扔雪球」，点铃铛或拖动瞄准，松手投出。
+
+特别篇独立于正篇。十卷连播仍在《会旅行的岛》结束。通过特别篇封面左上角的「返回专题」可回到车票。
+
 ## 怎样看
 
 - **观看生长**从第一步开始。可以暂停、倒放、变速，也可以直接点击时间轴上的阶段。

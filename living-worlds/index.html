@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#071923">
   <title>万物生长 · 十卷微缩世界</title>
-  <meta name="description" content="从一滴江南的雨，到一座会旅行的岛。十部实时三维作品，逐卷观看生长，或走进每个世界自由探索。">
+  <meta name="description" content="从一滴江南的雨，到一座会旅行的岛。十部实时三维作品，逐卷观看生长，或走进每个世界自由探索。另有圣诞特别篇《今晚，星星坐火车》。">
   <link rel="icon" href="./art/mark.svg">
   <link rel="preload" href="./art/ink.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="./style.css">
@@ -34,6 +34,7 @@
         <a class="brand" href="#top"><img src="./art/mark.svg" alt="" width="37" height="37">小创意游乐场</a>
         <nav aria-label="专题导航">
           <a href="#collection"><svg><use href="#book"/></svg>十卷图录</a>
+          <a class="season-link" href="./worlds/christmas.html"><svg aria-hidden="true"><use href="#shine"/></svg>圣诞特别篇</a>
           <button id="how"><svg><use href="#compass"/></svg>观赏指南</button>
           <a class="source" aria-label="GitHub 源码" title="GitHub 源码" href="https://github.com/XVSHIFU/idea-playground/tree/main/living-worlds" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.79-.26.79-.56v-2.17c-3.24.7-3.92-1.37-3.92-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.72 1.27 3.39.98.1-.75.4-1.27.74-1.56-2.58-.29-5.3-1.29-5.3-5.75 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.48.11-3.08 0 0 .98-.32 3.2 1.19q2.87-.78 5.81 0c2.22-1.51 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08a4.5 4.5 0 0 1 1.2 3.13c0 4.47-2.73 5.45-5.32 5.74.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
@@ -59,6 +60,22 @@
         </div>
       </div>
     </section>
+    <a class="wrap ticket" id="christmas" href="./worlds/christmas.html" aria-label="进入圣诞特别篇《今晚，星星坐火车》，38 秒故事与雪场小游戏">
+      <img src="./art/christmas.webp" alt="" width="1560" height="876" decoding="async">
+      <div class="ticket-copy">
+        <div class="ticket-label"><svg aria-hidden="true"><use href="#shine"/></svg>圣诞特别篇 <time datetime="PT38S">00:38</time></div>
+        <h2>今晚，星星坐火车</h2>
+        <p>陪小熊送星星上山，或去雪镇堆雪人、扔雪球。</p>
+      </div>
+      <div class="ticket-stub">
+        <small>Nº 1225</small>
+        <svg class="engine" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M10 32V16Q10 8 24 8T38 16V32Q38 35 35 35H13Q10 35 10 32ZM10 24H38M24 14V24M10 14H38M18 35L11 44M30 35L37 44M15 40H33M19 8V5Q19 4 20 4H28Q29 4 29 5V8"/>
+          <circle cx="17" cy="29.5" r="2.15"/><circle cx="31" cy="29.5" r="2.15"/>
+        </svg>
+        <span>进入雪镇<svg aria-hidden="true"><use href="#arrow"/></svg></span>
+      </div>
+    </a>
     <section class="wrap shelf" id="collection" aria-labelledby="catalog-title">
       <div class="shelf-top">
         <h2 id="catalog-title">十卷图录</h2>
@@ -85,6 +102,8 @@
     <p>直接进入建成后的世界。拖动旋转，滚轮或双指缩放。打开「取景」，试试坐船、追火车，或潜入海底。</p>
     <h3>十卷连播</h3>
     <p>从江南一路看到海岛。中途点左侧「连播」可以暂停、换卷或退出连播。点「目录」可随时返回专题。</p>
+    <h3>圣诞特别篇</h3>
+    <p>特别篇单独播放。点「启程」跟小熊上车，或点「去玩雪」堆雪人。扔雪球时，点铃铛或按住拖动瞄准，松手投出。</p>
     <p class="note">作品采用实时三维渲染，请使用支持 WebGL 2 的浏览器。</p>
   </dialog>
 </body>

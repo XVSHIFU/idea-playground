@@ -52,6 +52,8 @@ const volumes = [
   #lv-dialog span{margin-left:auto;opacity:.8;font-size:12px}
   #lv-dialog div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff35;
     margin-bottom:6px;padding-bottom:6px;color:var(--gold)}
+  #lv-dialog a.lv-special{margin-top:5px;border-top:1px solid #ffffff35;border-radius:0;padding-top:11px;gap:9px;color:#ffedc6}
+  #lv-dialog a.lv-special small{font:12px system-ui,sans-serif}
   #lv-dialog #lv-close{font:22px/1 system-ui}
   #lv-dialog #lv-stop{width:100%;margin-top:8px}
   #lv-next{position:fixed;z-index:6;bottom:26%;left:50%;transform:translateX(-50%);padding:10px 18px;
@@ -94,6 +96,7 @@ const volumes = [
       <button id="lv-close" aria-label="关闭目录" autofocus>×</button></div>
       ${volumes.map(v => `<a href="${v.file}${tour ? '?play=1&tour=1' : play ? '?play=1' : ''}" ${v===current ? 'aria-current="page"' : ''}>
         <small>${v.num}</small>${v.name}<span>${v.duration}</span></a>`).join('')}
+      <a href="christmas.html" class="lv-special"><small>特别篇</small>今晚，星星坐火车</a>
       ${tour ? '<button id="lv-stop">退出连播，留在本卷</button>' : ''}`;
     dialog.querySelector('[aria-current]').onclick = e => { e.preventDefault(); dialog.close(); };
     dialog.querySelector('#lv-close').onclick = () => dialog.close();

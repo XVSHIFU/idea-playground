@@ -12,7 +12,8 @@ const featured = [
 ];
 const worldTitles = [
   '一滴江南-烟雨春汀', '鲸落万物生', '发条之城', '树上人间-从一颗种子开始', '山有千层',
-  '开往春天的列车', '纸上长安', '雨滴地下城', '星尘造物', '会旅行的岛'
+  '开往春天的列车', '纸上长安', '雨滴地下城', '星尘造物', '会旅行的岛',
+  '今晚，星星坐火车', '今晚星星坐火车', '圣诞特别篇', '雪镇', '堆雪人', '扔雪球'
 ].join(' ');
 // Center the scene, keeping the original project screenshots intact.
 const framing = {

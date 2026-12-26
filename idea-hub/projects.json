@@ -2355,8 +2355,8 @@
     "id": "living-worlds",
     "name": "万物生长 · 十卷微缩世界",
     "category": "场景与漫游",
-    "description": "从江南水乡到海龟背上的小岛，看十个世界一点点长成。",
-    "hint": "连播十卷，或单独进入任意一卷，拖动旋转、缩放探索。",
+    "description": "十座微缩世界，从江南到海岛。圣诞特别篇《今晚，星星坐火车》带你去雪镇。",
+    "hint": "连播十卷、自由探索，或在圣诞特别篇里堆雪人、扔雪球。",
     "label": "微缩世界",
     "color": "#cbdfdf",
     "directory": "../living-worlds",
@@ -2377,6 +2377,7 @@
       "art/08.webp",
       "art/09.webp",
       "art/10.webp",
+      "art/christmas.webp",
       "art/OFL.txt",
       "art/ink.woff",
       "art/lighthouse.webp",
@@ -2390,7 +2391,8 @@
       "worlds/07-changan.html",
       "worlds/08-underground.html",
       "worlds/09-stardust.html",
-      "worlds/10-island.html"
+      "worlds/10-island.html",
+      "worlds/christmas.html"
     ],
     "files": [
       "index.html",
@@ -2407,6 +2409,7 @@
       "art/08.webp",
       "art/09.webp",
       "art/10.webp",
+      "art/christmas.webp",
       "art/OFL.txt",
       "art/ink.woff",
       "art/lighthouse.webp",
@@ -2420,7 +2423,8 @@
       "worlds/07-changan.html",
       "worlds/08-underground.html",
       "worlds/09-stardust.html",
-      "worlds/10-island.html"
+      "worlds/10-island.html",
+      "worlds/christmas.html"
     ],
     "identity": "万物生长",
     "enabled": true
