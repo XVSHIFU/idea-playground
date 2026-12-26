@@ -9,7 +9,7 @@ const volumes = [
   ['changan', '纸上长安', 76, 11, '书页铺开宫阙与街市，待到上元，满城点灯。'],
   ['underground', '雨滴地下城', 82, 13, '沿一滴雨深入土层，看蚁道、水车和发光的菌林。'],
   ['stardust', '星尘造物', 90, 14, '尘埃凝成蓝色星球，城市的灯光亮到太空。'],
-  ['island', '会旅行的岛', 112, 16, '灯塔在龟背上亮起，小岛跟着洋流远航。']
+  ['island', '会旅行的岛', 112, 16, '灯塔亮起，整座港口悄悄偏离了原来的位置。']
 ].map(([slug, name, seconds, stages, line], index) => {
   const num = String(index + 1).padStart(2, '0');
   return {
