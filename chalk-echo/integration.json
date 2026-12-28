@@ -1,0 +1,20 @@
+{
+  "id": "chalk-echo",
+  "name": "请勿擦除",
+  "category": "科幻放映厅",
+  "description": "外星学生写来一封回信，串起刘慈欣五部小说里的课堂与星空。",
+  "hint": "拖动擦亮太空镜",
+  "label": "刘慈欣 · 互动短片",
+  "color": "#e1e7f7",
+  "directory": "../chalk-echo",
+  "port": 4379,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "请勿擦除 · DO NOT ERASE",
+  "enabled": true
+}

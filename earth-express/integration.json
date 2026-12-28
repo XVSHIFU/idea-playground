@@ -1,0 +1,20 @@
+{
+  "id": "earth-express",
+  "name": "地球大炮",
+  "category": "科幻放映厅",
+  "description": "一碗刚出锅的馄饨，能赶上地球另一边的晚饭吗？",
+  "hint": "向下拖动穿过地球",
+  "label": "刘慈欣 · 互动短片",
+  "color": "#e1e7f7",
+  "directory": "../earth-express",
+  "port": 4381,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "地球大炮",
+  "enabled": true
+}

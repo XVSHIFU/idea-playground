@@ -71,7 +71,7 @@ export async function createHub({ port = Number(process.env.PORT || 4200), catal
       if (route === '/api/projects' || route === '/catalog.json') {
         const publicProjects = await Promise.all(projects.map(async p => {
           const entry = await entryFor(p);
-          return { id: p.id, name: p.name, category: p.category, description: p.description, hint: p.hint, label: p.label, color: p.color,
+          return { id: p.id, ...(p.annex ? { annex: true } : {}), name: p.name, category: p.category, description: p.description, hint: p.hint, label: p.label, color: p.color,
             available: !!entry, action: entry === p.fallback ? p.fallbackLabel : '进入体验', url: `./open/${p.id}`, preview: await exists(path.join(root, 'public/previews', `${p.id}.png`)) ? `./previews/${p.id}.png` : null };
         }));
         return send(res, 200, JSON.stringify(publicProjects), mime['.json']);

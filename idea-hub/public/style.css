@@ -407,3 +407,9 @@ footer .icon { width: 16px }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
 }
+
+.rooms { display:flex; gap:clamp(16px,3vw,36px); align-items:center; margin:24px 0 0; border-bottom:1px solid #252b4826 }
+.rooms a { padding:10px 0; color:inherit; text-decoration:none; font-weight:700; border-bottom:3px solid transparent }
+.rooms a:hover, .rooms a[aria-current] { color:#4844cf; border-color:currentColor }
+.rooms + .tools { margin-top:18px }
+@media(max-width:480px){ .rooms { font-size:14px; margin-top:14px } }

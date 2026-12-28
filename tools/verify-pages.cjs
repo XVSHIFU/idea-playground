@@ -26,8 +26,17 @@ const root = path.resolve(__dirname, '..');
     const page = await context.newPage();
     await page.goto(preview.url); await page.locator('.project').last().waitFor();
     const catalog = await (await fetch(new URL('catalog.json', preview.url))).json();
-    assert.equal(await page.locator('.project').count(), catalog.length);
-    await page.getByRole('searchbox').fill('缓存'); assert.equal(await page.locator('.project').count(), 1);
+    const main = catalog.filter(p => !p.annex);
+    assert.equal(await page.locator('.project').count(), main.length);
+    for (const room of ['annex', 'cinema']) {
+      await page.locator('[data-room="' + room + '"]').click();
+      const expected = room === 'annex' ? catalog.filter(p => p.annex) : main.filter(p => p.category === '科幻放映厅');
+      await page.locator(expected.length ? '.project' : '#empty').first().waitFor();
+      assert.equal(await page.locator('.project').count(), expected.length);
+    }
+    await page.locator('[data-room="main"]').click();
+    await page.locator('.project').first().waitFor();
+    await page.getByRole('searchbox').fill('缓存'); assert.equal(await page.locator('.project').count(), main.filter(p => [p.name,p.description,p.label,p.category].join(' ').includes('缓存')).length);
     await page.getByRole('searchbox').fill('not-a-project'); assert.equal(await page.locator('#empty').isVisible(), true);
     await page.locator('#clear').click();
     const popupPromise = page.waitForEvent('popup'); await page.locator('#random').click();

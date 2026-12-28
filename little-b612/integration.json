@@ -1,0 +1,20 @@
+{
+  "id": "little-b612",
+  "name": "B612 · 掌中小星球",
+  "category": "场景与漫游",
+  "description": "转动太阳，陪玫瑰看四十四次日落。",
+  "hint": "拖动太阳改变晨昏",
+  "label": "星球 · 探索",
+  "color": "#e1e7f7",
+  "directory": "../little-b612",
+  "port": 4393,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "B612 · 掌中小星球",
+  "enabled": true
+}

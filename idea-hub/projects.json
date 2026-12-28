@@ -2428,5 +2428,310 @@
     ],
     "identity": "万物生长",
     "enabled": true
+  },
+  {
+    "id": "chalk-echo",
+    "name": "请勿擦除",
+    "category": "科幻放映厅",
+    "description": "外星学生写来一封回信，串起刘慈欣五部小说里的课堂与星空。",
+    "hint": "拖动擦亮太空镜",
+    "label": "刘慈欣 · 互动短片",
+    "color": "#e1e7f7",
+    "directory": "../chalk-echo",
+    "port": 4379,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "请勿擦除 · DO NOT ERASE",
+    "enabled": true
+  },
+  {
+    "id": "fleet-drop",
+    "name": "水滴",
+    "category": "科幻放映厅",
+    "description": "联合舰队里，兄妹用两下灯光认出了彼此。远处又出现了一点反光。",
+    "hint": "拖动画面环视舰阵",
+    "label": "刘慈欣 · 互动短片",
+    "color": "#e1e7f7",
+    "directory": "../fleet-drop",
+    "port": 4380,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "水滴",
+    "enabled": true
+  },
+  {
+    "id": "earth-express",
+    "name": "地球大炮",
+    "category": "科幻放映厅",
+    "description": "一碗刚出锅的馄饨，能赶上地球另一边的晚饭吗？",
+    "hint": "向下拖动穿过地球",
+    "label": "刘慈欣 · 互动短片",
+    "color": "#e1e7f7",
+    "directory": "../earth-express",
+    "port": 4381,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "地球大炮",
+    "enabled": true
+  },
+  {
+    "id": "ocean-mountain",
+    "name": "山",
+    "category": "科幻放映厅",
+    "description": "海面升到一万七千八百米，两艘船失去了联系。",
+    "hint": "左右拖动环绕海山",
+    "label": "刘慈欣 · 互动短片",
+    "color": "#e1e7f7",
+    "directory": "../ocean-mountain",
+    "port": 4382,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "山",
+    "enabled": true
+  },
+  {
+    "id": "dream-sea",
+    "name": "梦之海",
+    "category": "科幻放映厅",
+    "description": "座头鲸带着小鲸回到海湾，水听站录下了大海升空前的声音。",
+    "hint": "向上拖动追随冰群",
+    "label": "刘慈欣 · 互动短片",
+    "color": "#e1e7f7",
+    "directory": "../dream-sea",
+    "port": 4383,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "梦之海",
+    "enabled": true
+  },
+  {
+    "id": "dual-vector",
+    "name": "二向箔",
+    "category": "科幻放映厅",
+    "description": "跟随七六三号离开地球，回望太阳系落进同一张平面。含重制版与原版。",
+    "hint": "向下拖动展开太阳系",
+    "label": "刘慈欣 · 互动短片",
+    "color": "#e1e7f7",
+    "directory": "../dual-vector",
+    "port": 4384,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html",
+      "original.html"
+    ],
+    "identity": "二向箔",
+    "enabled": true
+  },
+  {
+    "id": "four-rays",
+    "name": "四束光",
+    "category": "科幻放映厅",
+    "description": "连续放映《回信》《最后一次日出》《宇宙考古学》《当宇宙只剩下一个文明》。",
+    "hint": "选一部短片，或连续放映",
+    "label": "原创 · 四部曲",
+    "color": "#e1e7f7",
+    "directory": "../four-rays",
+    "port": 4385,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html",
+      "回信.html",
+      "宇宙考古学.html",
+      "当宇宙只剩下一个文明.html",
+      "最后一次日出.html"
+    ],
+    "identity": "四束光",
+    "enabled": true
+  },
+  {
+    "id": "eight-seconds",
+    "name": "再等八秒",
+    "category": "科幻放映厅",
+    "description": "2042 年的末班车即将发车。明天 AI 接手调度，今晚由你做示范。",
+    "hint": "按住空格等待，松开发车",
+    "label": "AI · 互动叙事",
+    "color": "#e1e7f7",
+    "directory": "../eight-seconds",
+    "port": 4386,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "再等八秒 · 一部关于 AI 的互动短片",
+    "enabled": true
+  },
+  {
+    "id": "next-move",
+    "name": "下一步",
+    "category": "科幻放映厅",
+    "description": "如果每个人都听从推荐，走同一条最快的路，会发生什么？",
+    "hint": "第九幕试着画出路线",
+    "label": "AI · 城市",
+    "color": "#e1e7f7",
+    "directory": "../next-move",
+    "port": 4387,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "下一步 · THE NEXT MOVE",
+    "enabled": true
+  },
+  {
+    "id": "future-arrived",
+    "name": "未来，已来",
+    "category": "科幻放映厅",
+    "description": "从空中车流与太空电梯出发，穿过黑洞的光环，远望星际文明。",
+    "hint": "全屏观看八幕演示",
+    "label": "未来 · 城市",
+    "color": "#e1e7f7",
+    "directory": "../future-arrived",
+    "port": 4388,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "未来，已来 — THE LAST BORING SLIDE",
+    "enabled": true
+  },
+  {
+    "id": "slide-reborn",
+    "name": "The Last Boring Slide · Reborn",
+    "category": "科幻放映厅",
+    "description": "一颗孤星变成算力星群，偏离一度的光束飞向月球。",
+    "hint": "观看八幕自动放映",
+    "label": "AI · 算力",
+    "color": "#e1e7f7",
+    "directory": "../slide-reborn",
+    "port": 4389,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "最后一页无聊的幻灯片 · The Last Boring Slide",
+    "enabled": true
+  },
+  {
+    "id": "before-language",
+    "name": "语言之前",
+    "category": "互动实验",
+    "description": "观察海里的蓝灯和金尾如何靠闪光传递信息。",
+    "hint": "选两巢之间，交换金尾",
+    "label": "时间 · 演化",
+    "color": "#e1e7f7",
+    "directory": "../before-language",
+    "port": 4390,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "语言之前 · 一片会学习的海",
+    "enabled": true
+  },
+  {
+    "id": "valley-record",
+    "name": "河谷遗录",
+    "category": "互动叙事",
+    "description": "跟随一个十二岁的孩子，从河谷出发，看到第一百万年。",
+    "hint": "点击放映长卷",
+    "label": "时间 · 演化",
+    "color": "#e1e7f7",
+    "directory": "../valley-record",
+    "port": 4391,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "河谷遗录 · 光阴长卷",
+    "enabled": true
+  },
+  {
+    "id": "deep-space",
+    "name": "深空档案",
+    "category": "互动实验",
+    "description": "向行星或探测器发送信号，看看光要走多久。",
+    "hint": "选择目标并发出信号",
+    "label": "星球 · 探索",
+    "color": "#e1e7f7",
+    "directory": "../deep-space",
+    "port": 4392,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "深空档案 · Orbital Observatory",
+    "enabled": true
+  },
+  {
+    "id": "little-b612",
+    "name": "B612 · 掌中小星球",
+    "category": "场景与漫游",
+    "description": "转动太阳，陪玫瑰看四十四次日落。",
+    "hint": "拖动太阳改变晨昏",
+    "label": "星球 · 探索",
+    "color": "#e1e7f7",
+    "directory": "../little-b612",
+    "port": 4393,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "B612 · 掌中小星球",
+    "enabled": true
   }
 ]

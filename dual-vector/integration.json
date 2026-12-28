@@ -1,0 +1,21 @@
+{
+  "id": "dual-vector",
+  "name": "二向箔",
+  "category": "科幻放映厅",
+  "description": "跟随七六三号离开地球，回望太阳系落进同一张平面。含重制版与原版。",
+  "hint": "向下拖动展开太阳系",
+  "label": "刘慈欣 · 互动短片",
+  "color": "#e1e7f7",
+  "directory": "../dual-vector",
+  "port": 4384,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "original.html"
+  ],
+  "identity": "二向箔",
+  "enabled": true
+}

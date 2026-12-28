@@ -1,0 +1,20 @@
+{
+  "id": "before-language",
+  "name": "语言之前",
+  "category": "互动实验",
+  "description": "观察海里的蓝灯和金尾如何靠闪光传递信息。",
+  "hint": "选两巢之间，交换金尾",
+  "label": "时间 · 演化",
+  "color": "#e1e7f7",
+  "directory": "../before-language",
+  "port": 4390,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "语言之前 · 一片会学习的海",
+  "enabled": true
+}

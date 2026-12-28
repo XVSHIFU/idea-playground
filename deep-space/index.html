@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深空档案 · Orbital Observatory</title>
+
+
+
+  <style>
+    :root {
+      --bg-void: #080A0E;
+      --bg-panel: rgba(13, 17, 23, 0.84);
+      --bg-panel-solid: #0D1117;
+      --bg-hover: rgba(255, 255, 255, 0.055);
+      --border-hairline: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #F2F5F8;
+      --text-secondary: #98A4B3;
+      --text-muted: #5C6878;
+      --accent-orange: #FF4D00;
+      --accent-orange-dim: rgba(255, 77, 0, 0.16);
+      --accent-cyan: #38BDF8;
+      --accent-gold: #F5C26B;
+      --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+      --font-sans: 'Noto Sans SC', 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    ::selection {
+      background: var(--accent-orange);
+      color: #080A0E;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Fullscreen Interactive Orbital Canvas */
+    #orbitCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #orbitCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Top Header Bar */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+      background: linear-gradient(180deg, rgba(8, 10, 14, 0.92) 0%, rgba(8, 10, 14, 0.65) 100%);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      color: var(--accent-orange);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand-title span {
+      font-weight: 400;
+      color: var(--text-secondary);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+
+    .top-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    .telemetry-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .telemetry-cell .label {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .telemetry-cell .val {
+      color: var(--text-primary);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 8px var(--accent-orange);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s var(--ease-out-expo);
+      text-decoration: none;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .hud-btn.active {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+      background: var(--accent-orange-dim);
+    }
+
+    .hud-btn:focus-visible {
+      outline: 2px solid var(--accent-orange);
+      outline-offset: 2px;
+    }
+
+    /* Left Object Navigator */
+    .hud-left {
+      position: fixed;
+      top: 76px;
+      left: 20px;
+      width: 228px;
+      max-height: calc(100vh - 172px);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+      z-index: 15;
+    }
+
+    .panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nav-list {
+      overflow-y: auto;
+      padding: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.14) transparent;
+    }
+
+    .nav-group-title {
+      padding: 8px 10px 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      width: 100%;
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      transition: all 0.18s var(--ease-out-expo);
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--accent-orange-dim);
+      border-color: rgba(255, 77, 0, 0.45);
+      color: var(--text-primary);
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .body-swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .body-swatch.probe {
+      border-radius: 1px;
+      transform: rotate(45deg);
+    }
+
+    .nav-item-dist {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .nav-item.active .nav-item-dist {
+      color: var(--accent-orange);
+    }
+
+    /* Right Telemetry Dossier */
+    .hud-right {
+      position: fixed;
+      top: 76px;
+      right: 20px;
+      width: 330px;
+      max-height: calc(100vh - 172px);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      backdrop-filter: blur(14px);
+      overflow-y: auto;
+      z-index: 15;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.14) transparent;
+      transition: transform 0.35s var(--ease-out-expo), opacity 0.3s ease;
+    }
+
+    .dossier-hero {
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .dossier-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dossier-name {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .dossier-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-orange);
+      letter-spacing: 0.06em;
+    }
+
+    .dossier-sub {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .metric-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .metric-cell:nth-child(2n) {
+      border-right: none;
+    }
+
+    .metric-cell:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .metric-unit {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-left: 3px;
+    }
+
+    .dossier-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dossier-desc {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .dossier-meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .meta-row .k {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .meta-row .v {
+      color: var(--text-primary);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ping-btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--accent-orange);
+      background: var(--accent-orange-dim);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s var(--ease-out-expo);
+    }
+
+    .ping-btn:hover {
+      background: var(--accent-orange);
+      color: #080A0E;
+    }
+
+    .ping-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .ping-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-cyan);
+      min-height: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom Time Engine Bar */
+    .hud-bottom {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, calc(100vw - 40px));
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      z-index: 20;
+    }
+
+    .play-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s var(--ease-out-expo);
+    }
+
+    .play-btn:hover {
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .speed-chip {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .speed-chip:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .speed-chip.active {
+      color: var(--accent-orange);
+      border-color: rgba(255, 77, 0, 0.45);
+      background: var(--accent-orange-dim);
+    }
+
+    .timeline-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 140px;
+    }
+
+    .timeline-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-labels .current-date {
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    input[type="range"].time-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      border: 2px solid #080A0E;
+      box-shadow: 0 0 0 1px var(--accent-orange);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].time-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+
+    .layer-toggles {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Subtle Bottom-Left Scale Hint */
+    .canvas-hint {
+      position: fixed;
+      bottom: 86px;
+      left: 24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .top-telemetry { display: none; }
+      .hud-left { width: 196px; }
+      .hud-right { width: 290px; }
+    }
+
+    @media (max-width: 768px) {
+      .hud-left { display: none; }
+      .hud-right {
+        top: auto;
+        bottom: 92px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-height: 36vh;
+      }
+      .hud-bottom {
+        bottom: 12px;
+        width: calc(100vw - 24px);
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .layer-toggles { display: none; }
+      .canvas-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="orbitCanvas" aria-label="太阳系与深空探测器实时轨道交互视图"></canvas>
+
+  <!-- Top Telemetry Header -->
+  <header class="hud-top">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="9" opacity="0.35" />
+        <ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(-28 12 12)" />
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+      </svg>
+      <div class="brand-title">
+        ORBITAL OBSERVATORY
+        <span>深空档案观测台</span>
+      </div>
+    </div>
+
+    <div class="top-telemetry">
+      <div class="telemetry-cell">
+        <span class="status-dot"></span>
+        <span class="label">EPOCH</span>
+        <span class="val" id="headerDate">2026-12-21</span>
+      </div>
+      <div class="telemetry-cell">
+        <span class="label">SCALE</span>
+        <span class="val" id="headerScale">LOGARITHMIC</span>
+      </div>
+      <div class="telemetry-cell">
+        <span class="label">TARGET</span>
+        <span class="val" id="headerTarget">VOYAGER 1</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="hud-btn active" id="btnScaleMode" title="切换对数压缩比例 / 真实天文比例">比例: LOG</button>
+      <button class="hud-btn" id="btnResetView" title="重置视角 (R)">重置视角</button>
+      <a class="hud-btn" href="../../index.html" title="返回小创意游乐场">主馆 →</a>
+    </div>
+  </header>
+
+  <!-- Left Object Navigator -->
+  <aside class="hud-left" aria-label="天体与深空任务目录">
+    <div class="panel-header">
+      <span>CATALOG</span>
+      <span id="catalogCount">14 OBJECTS</span>
+    </div>
+    <div class="nav-list" id="navList"></div>
+  </aside>
+
+  <!-- Right Telemetry Dossier -->
+  <aside class="hud-right" aria-label="选中目标遥测档案">
+    <div class="dossier-hero">
+      <div class="dossier-title-row">
+        <h1 class="dossier-name" id="dName">旅行者 1 号</h1>
+        <span class="dossier-code" id="dCode">VGR-1</span>
+      </div>
+      <p class="dossier-sub" id="dSub">人类目前距离地球最远的星际探测器</p>
+    </div>
+
+    <div class="dossier-grid">
+      <div class="metric-cell">
+        <div class="metric-label">日心距 HELIO</div>
+        <div class="metric-val"><span id="mHelio">166.4</span><span class="metric-unit">AU</span></div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">地心距 GEO</div>
+        <div class="metric-val"><span id="mGeo">166.9</span><span class="metric-unit">AU</span></div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">单程光行时</div>
+        <div class="metric-val" id="mLight">23h 08m</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">相对速率</div>
+        <div class="metric-val"><span id="mVel">16.9</span><span class="metric-unit">km/s</span></div>
+      </div>
+    </div>
+
+    <div class="dossier-body">
+      <p class="dossier-desc" id="dDesc"></p>
+
+      <button class="ping-btn" id="btnPing">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 12h4l3-7 6 14 3-7h4" />
+        </svg>
+        发射深空测控信号 (PING)
+      </button>
+      <div class="ping-status" id="pingStatus"></div>
+
+      <div class="dossier-meta-list" id="dMeta"></div>
+    </div>
+  </aside>
+
+  <div class="canvas-hint">滚轮缩放 · 拖拽平移 · 点击天体聚焦 · 空格暂停/播放 · R 复位</div>
+
+  <!-- Bottom Time Engine -->
+  <footer class="hud-bottom" aria-label="轨道时间引擎">
+    <button class="play-btn" id="btnPlay" aria-label="暂停或播放">
+      <svg id="iconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="4" width="4" height="16" rx="1" />
+        <rect x="14" y="4" width="4" height="16" rx="1" />
+      </svg>
+      <svg id="iconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+        <polygon points="6,4 20,12 6,20" />
+      </svg>
+    </button>
+
+    <div class="speed-group" role="group" aria-label="时间流速">
+      <button class="speed-chip" data-speed="-365">-1Y/s</button>
+      <button class="speed-chip" data-speed="1">1D/s</button>
+      <button class="speed-chip active" data-speed="30">1M/s</button>
+      <button class="speed-chip" data-speed="365">1Y/s</button>
+    </div>
+
+    <div class="timeline-wrap">
+      <div class="timeline-labels">
+        <span>1977</span>
+        <span class="current-date" id="sliderDateLabel">2026-12-21 UTC</span>
+        <span>2035</span>
+      </div>
+      <input type="range" class="time-slider" id="timeSlider" min="1977" max="2035" step="0.02" value="2026.97" aria-label="年份时间轴" />
+    </div>
+
+    <div class="layer-toggles">
+      <button class="hud-btn active" id="toggleGrid">网格</button>
+      <button class="hud-btn active" id="toggleOrbits">轨道</button>
+      <button class="hud-btn active" id="toggleLabels">标注</button>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('orbitCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // Astronomical constants
+      const AU_KM = 149597870.7;
+      const LIGHT_MIN_PER_AU = 8.316746; // minutes
+      const MIN_YEAR = 1977.0;
+      const MAX_YEAR = 2035.0;
+
+      // Planets & Deep Space Probes Dataset
+      const BODIES = [
+        {
+          id: 'sun', type: 'star', name: '太阳', en: 'Sun', code: 'SOL-0',
+          color: '#F5C26B', radiusPx: 9, a: 0, periodY: 1, phase0: 0, vel: 0,
+          sub: '太阳系中心恒星 · G2V 主序星',
+          desc: '占据整个太阳系 99.86% 的质量，其引力主导八大行星与所有深空探测器的开普勒轨道。太阳风吹出的日球层边界大约在 120 AU 处。',
+          meta: [
+            ['光谱类型', 'G2V 黄矮星'],
+            ['表面温度', '5,778 K'],
+            ['日球层顶', '~120 AU']
+          ]
+        },
+        {
+          id: 'mercury', type: 'planet', name: '水星', en: 'Mercury', code: 'SOL-1',
+          color: '#B8B2A6', radiusPx: 3.2, a: 0.387, e: 0.205, periodY: 0.2408, phase0: 4.4, vel: 47.36,
+          sub: '最内侧类地行星 · 偏心率最高的公转轨道',
+          desc: '距离太阳最近的行星，几乎没有大气层，昼夜温差超过 600°C。水星轨道进动曾是验证爱因斯坦广义相对论的关键观测证据。',
+          meta: [['轨道周期', '87.97 天'], ['轨道偏心率', '0.2056'], ['探测任务', '信使号 / 贝皮可伦坡号']]
+        },
+        {
+          id: 'venus', type: 'planet', name: '金星', en: 'Venus', code: 'SOL-2',
+          color: '#E6C999', radiusPx: 4.2, a: 0.723, e: 0.007, periodY: 0.6152, phase0: 3.1, vel: 35.02,
+          sub: '浓密二氧化碳温室世界 · 逆向自转',
+          desc: '太阳系中最炽热的行星，地表大气压是地球的 92 倍。它的自转方向与绝大多数行星相反，太阳在金星上从西边升起。',
+          meta: [['轨道周期', '224.7 天'], ['表面温度', '464 °C'], ['探测任务', '麦哲伦号 / 晓号']]
+        },
+        {
+          id: 'earth', type: 'planet', name: '地球', en: 'Earth', code: 'SOL-3',
+          color: '#4DA6FF', radiusPx: 4.6, a: 1.0, e: 0.017, periodY: 1.0, phase0: 1.75, vel: 29.78,
+          sub: '人类深空测控网络（DSN）的起点与家园',
+          desc: '所有深空无线电指令均由分布于地球经度间隔约 120° 的深空测控站发出，以每秒约 30 万公里的光速穿越行星际空间。',
+          meta: [['轨道周期', '365.25 天'], ['天文单位', '1.000 AU'], ['参考基准', 'J2000 黄道面']]
+        },
+        {
+          id: 'mars', type: 'planet', name: '火星', en: 'Mars', code: 'SOL-4',
+          color: '#E06D44', radiusPx: 3.8, a: 1.524, e: 0.093, periodY: 1.8808, phase0: 5.2, vel: 24.07,
+          sub: '红色荒漠行星 · 人类深空登陆最密集的目标',
+          desc: '拥有太阳系最高的火山奥林匹斯山与绵延 4000 公里的水手峡谷。每隔约 26 个月，地火之间会出现一次最佳霍曼转移发射窗口。',
+          meta: [['轨道周期', '687 天'], ['发射窗口', '每 26 个月'], ['在役代表', '毅力号 / 祝融号档案']]
+        },
+        {
+          id: 'jupiter', type: 'planet', name: '木星', en: 'Jupiter', code: 'SOL-5',
+          color: '#D8B589', radiusPx: 7.2, a: 5.203, e: 0.049, periodY: 11.862, phase0: 0.6, vel: 13.07,
+          sub: '气态巨行星 · 外太阳系的引力弹弓枢纽',
+          desc: '质量是太阳系其他所有行星总和的 2.5 倍。几乎所有前往外太阳系的深空探测器都曾借由木星强大的引力场完成加速。',
+          meta: [['轨道周期', '11.86 年'], ['已知卫星', '95 颗'], ['在轨任务', '朱诺号 Juno']]
+        },
+        {
+          id: 'saturn', type: 'planet', name: '土星', en: 'Saturn', code: 'SOL-6',
+          color: '#E4D0A1', radiusPx: 6.2, hasRing: true, a: 9.537, e: 0.056, periodY: 29.457, phase0: 5.8, vel: 9.68,
+          sub: '冰晶光环巨行星 · 卡西尼号 13 年传奇驻留地',
+          desc: '由亿万块水冰颗粒构成的壮丽环系横跨 28 万公里，平均厚度却仅有数十米。土卫六泰坦拥有太阳系卫星中最浓密的氮气大气。',
+          meta: [['轨道周期', '29.46 年'], ['环系跨度', '282,000 km'], ['经典任务', '卡西尼-惠更斯号']]
+        },
+        {
+          id: 'uranus', type: 'planet', name: '天王星', en: 'Uranus', code: 'SOL-7',
+          color: '#7AD7E0', radiusPx: 5.0, a: 19.19, e: 0.047, periodY: 84.01, phase0: 0.92, vel: 6.80,
+          sub: '躺着公转的冰巨星 · 97.8° 极端轴倾角',
+          desc: '大气中的甲烷吸收红光使其呈现清冷的青蓝色。1986 年旅行者 2 号成为迄今唯一近距离飞掠天王星的探测器。',
+          meta: [['轨道周期', '84.01 年'], ['自转轴倾角', '97.77°'], ['唯一飞掠', '旅行者 2 号 (1986)']]
+        },
+        {
+          id: 'neptune', type: 'planet', name: '海王星', en: 'Neptune', code: 'SOL-8',
+          color: '#4F7DF3', radiusPx: 4.8, a: 30.07, e: 0.009, periodY: 164.8, phase0: 6.1, vel: 5.43,
+          sub: '笔尖上发现的行星 · 太阳系最外侧大行星',
+          desc: '人类首次通过引力摄动数学计算预言位置后观测到的行星，拥有时速超过 2,100 公里的太阳系最强超音速风暴。',
+          meta: [['轨道周期', '164.8 年'], ['风暴风速', '2,100 km/h'], ['唯一飞掠', '旅行者 2 号 (1989)']]
+        },
+        // Deep Space Probes
+        {
+          id: 'voyager1', type: 'probe', name: '旅行者 1 号', en: 'Voyager 1', code: 'VGR-1',
+          color: '#FF4D00', launchYear: 1977.68, angleDeg: 38, speedAUY: 3.57, vel: 16.9,
+          sub: '首个进入星际空间的人造探测器 · 携带着金唱片',
+          desc: '1977 年发射，借木星与土星引力弹弓飞向银河深处。1990 年回望太阳系拍下著名的「暗淡蓝点」，并于 2012 年穿越日球层顶进入星际介质。',
+          meta: [['发射日期', '1977-09-05'], ['星际穿越', '2012-08-25 (121 AU)'], ['任务机构', 'NASA / JPL']]
+        },
+        {
+          id: 'voyager2', type: 'probe', name: '旅行者 2 号', en: 'Voyager 2', code: 'VGR-2',
+          color: '#FF7A33', launchYear: 1977.63, angleDeg: 214, speedAUY: 3.24, vel: 15.3,
+          sub: '唯一造访全部四颗外太阳系巨行星的探测器',
+          desc: '抓住 176 年一遇的行星大巡游几何窗口，依次飞掠木星、土星、天王星与海王星，并于 2018 年正式跨入星际空间。',
+          meta: [['发射日期', '1977-08-20'], ['星际穿越', '2018-11-05 (119 AU)'], ['任务机构', 'NASA / JPL']]
+        },
+        {
+          id: 'newhorizons', type: 'probe', name: '新视野号', en: 'New Horizons', code: 'NH-06',
+          color: '#38BDF8', launchYear: 2006.05, angleDeg: 302, speedAUY: 2.95, vel: 13.7,
+          sub: '冥王星与柯伊伯带先驱探测器',
+          desc: '2015 年高速飞掠冥王星系统，揭示了心形氮冰平原「汤博区」；2019 年飞掠 44 AU 外的双瓣天体「天空」(Arrokoth)，现正驶向柯伊伯带外缘。',
+          meta: [['发射日期', '2006-01-19'], ['冥王星飞掠', '2015-07-14'], ['任务机构', 'NASA / JHUAPL']]
+        },
+        {
+          id: 'jwst', type: 'probe', name: '韦伯望远镜', en: 'James Webb', code: 'JWST-L2',
+          color: '#F5C26B', launchYear: 2021.98, isL2: true, vel: 30.08,
+          sub: '驻守日地拉格朗日 L2 点的红外深空之眼',
+          desc: '在距离地球约 150 万公里的日地 L2 点绕晕轨道运行，展开 6.5 米镀金铍镜与五层网球场大小的遮阳罩，凝视大爆炸后最早诞生的星系。',
+          meta: [['发射日期', '2021-12-25'], ['驻守位置', '日地 L2 点 (1.01 AU)'], ['工作波段', '0.6 – 28.5 μm 红外']]
+        },
+        {
+          id: 'parker', type: 'probe', name: '帕克太阳探测器', en: 'Parker Solar', code: 'PSP-18',
+          color: '#FBBF24', launchYear: 2018.61, isParker: true, vel: 191.0,
+          sub: '触碰日冕的人类最快航天器',
+          desc: '借助七次金星引力减速，不断压缩近日点至仅距太阳表面约 610 万公里（0.046 AU），近日点速度高达 191 km/s，相当于 0.064% 光速。',
+          meta: [['发射日期', '2018-08-12'], ['近日点速率', '690,000 km/h'], ['隔热罩耐温', '1,377 °C']]
+        }
+      ];
+
+      // State
+      let simYear = 2026.97; // 2026-12-21
+      let isPlaying = true;
+      let daysPerSec = 30;
+      let logScale = true;
+      let showGrid = true;
+      let showOrbits = true;
+      let showLabels = true;
+      let selectedId = 'voyager1';
+      let hoveredId = null;
+
+      // Camera state (in canvas pixels relative to sun)
+      let cam = {
+        x: 0, y: 0, zoom: 1.0,
+        targetX: 0, targetY: 0, targetZoom: 1.0,
+        followSelected: false
+      };
+
+      // Drag state
+      let isDragging = false;
+      let dragStart = { x: 0, y: 0, camX: 0, camY: 0 };
+      let pointerMoved = false;
+
+      // Active radar ping animation
+      let activePing = null;
+
+      // Background subtle starfield (deterministic)
+      const STARS = [];
+      for (let i = 0; i < 240; i++) {
+        const s = Math.sin(i * 12.9898) * 43758.5453;
+        const r1 = s - Math.floor(s);
+        const s2 = Math.sin(i * 78.233 + 1.7) * 43758.5453;
+        const r2 = s2 - Math.floor(s2);
+        const s3 = Math.sin(i * 45.164 + 3.1) * 43758.5453;
+        const r3 = s3 - Math.floor(s3);
+        STARS.push({
+          nx: r1,
+          ny: r2,
+          size: r3 > 0.9 ? 1.5 : 0.9,
+          alpha: 0.12 + r3 * 0.35
+        });
+      }
+
+      // Compute heliocentric 2D position (in AU) at given year
+      function getBodyPosAU(body, year) {
+        if (body.id === 'sun') return { x: 0, y: 0, r: 0, launched: true };
+
+        if (body.type === 'planet') {
+          const t = year - 2000.0;
+          const M = body.phase0 + (2 * Math.PI * t) / body.periodY;
+          // First-order eccentric anomaly approximation
+          const e = body.e || 0;
+          const E = M + e * Math.sin(M);
+          const x = body.a * (Math.cos(E) - e);
+          const y = body.a * Math.sqrt(1 - e * e) * Math.sin(E);
+          return { x, y, r: Math.hypot(x, y), launched: true };
+        }
+
+        // Probes
+        if (year < body.launchYear) {
+          const earth = getBodyPosAU(BODIES.find(b => b.id === 'earth'), year);
+          return { x: earth.x, y: earth.y, r: earth.r, launched: false };
+        }
+
+        if (body.isL2) {
+          const earth = getBodyPosAU(BODIES.find(b => b.id === 'earth'), year);
+          const factor = 1.24; // visually separated outside Earth orbit for crisp label legibility
+          return { x: earth.x * factor, y: earth.y * factor, r: 1.01, launched: true };
+        }
+
+        if (body.isParker) {
+          const dt = year - body.launchYear;
+          const period = 0.241; // ~88 days
+          const theta = (dt / period) * Math.PI * 2;
+          const a = 0.388;
+          const e = 0.88;
+          const E = theta + e * Math.sin(theta) * 0.5;
+          const x = a * (Math.cos(E) - e);
+          const y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+          const r = Math.max(0.046, Math.hypot(x, y));
+          return { x, y, r, launched: true };
+        }
+
+        // Deep space escape trajectories (Voyager 1, 2, New Horizons)
+        const dt = year - body.launchYear;
+        const rad = (body.angleDeg * Math.PI) / 180;
+        // Start near 1 AU and curve slightly early on, then asymptotically linear
+        const r = 1.0 + dt * body.speedAUY;
+        const curve = Math.exp(-dt * 0.35) * 0.65;
+        const ang = rad - curve;
+        return {
+          x: r * Math.cos(ang),
+          y: r * Math.sin(ang),
+          r,
+          launched: true
+        };
+      }
+
+      // Map AU radial distance to screen base pixels (before camera zoom)
+      function auToBasePx(au) {
+        if (au <= 0) return 0;
+        if (logScale) {
+          return 62 * Math.pow(au, 0.34);
+        }
+        return au * 14;
+      }
+
+      function auVecToScreen(xAU, yAU) {
+        const rAU = Math.hypot(xAU, yAU);
+        const cx = canvas.clientWidth / 2;
+        const cy = canvas.clientHeight / 2;
+        if (rAU === 0) {
+          return { x: cx + cam.x * cam.zoom, y: cy + cam.y * cam.zoom };
+        }
+        const pxR = auToBasePx(rAU);
+        const ux = xAU / rAU;
+        const uy = yAU / rAU;
+        return {
+          x: cx + (ux * pxR + cam.x) * cam.zoom,
+          y: cy + (uy * pxR + cam.y) * cam.zoom
+        };
+      }
+
+      function formatYearToDate(yr) {
+        const y = Math.floor(yr);
+        const frac = yr - y;
+        const start = Date.UTC(y, 0, 1);
+        const end = Date.UTC(y + 1, 0, 1);
+        const d = new Date(start + frac * (end - start));
+        const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(d.getUTCDate()).padStart(2, '0');
+        return `${y}-${mm}-${dd}`;
+      }
+
+      function formatLightTime(au) {
+        const totalSec = Math.round(au * LIGHT_MIN_PER_AU * 60);
+        if (totalSec < 60) return `${totalSec}s`;
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+        return `${m}m ${String(s).padStart(2, '0')}s`;
+      }
+
+      // Build Left Navigator
+      const navListEl = document.getElementById('navList');
+      function buildNav() {
+        navListEl.innerHTML = '';
+        const groups = [
+          { title: 'PROBES · 深空探测器', items: BODIES.filter(b => b.type === 'probe') },
+          { title: 'SOLAR · 太阳系天体', items: BODIES.filter(b => b.type !== 'probe') }
+        ];
+        groups.forEach(g => {
+          const title = document.createElement('div');
+          title.className = 'nav-group-title';
+          title.textContent = g.title;
+          navListEl.appendChild(title);
+
+          g.items.forEach(b => {
+            const btn = document.createElement('button');
+            btn.className = 'nav-item' + (b.id === selectedId ? ' active' : '');
+            btn.dataset.id = b.id;
+            btn.innerHTML = `
+              <span class="nav-item-left">
+                <span class="body-swatch ${b.type === 'probe' ? 'probe' : ''}" style="background:${b.color}"></span>
+                <span>${b.name}</span>
+              </span>
+              <span class="nav-item-dist" id="nav-dist-${b.id}">—</span>
+            `;
+            btn.addEventListener('click', () => selectBody(b.id, true));
+            navListEl.appendChild(btn);
+          });
+        });
+      }
+
+      function selectBody(id, focusCamera = false) {
+        selectedId = id;
+        const body = BODIES.find(b => b.id === id);
+        if (!body) return;
+
+        document.querySelectorAll('.nav-item').forEach(el => {
+          el.classList.toggle('active', el.dataset.id === id);
+        });
+
+        document.getElementById('dName').textContent = body.name;
+        document.getElementById('dCode').textContent = body.code;
+        document.getElementById('dSub').textContent = body.sub;
+        document.getElementById('dDesc').textContent = body.desc;
+        document.getElementById('headerTarget').textContent = body.en.toUpperCase();
+
+        const metaEl = document.getElementById('dMeta');
+        metaEl.innerHTML = body.meta.map(([k, v]) => `
+          <div class="meta-row">
+            <span class="k">${k}</span>
+            <span class="v">${v}</span>
+          </div>
+        `).join('');
+
+        const pingBtn = document.getElementById('btnPing');
+        pingBtn.disabled = (id === 'earth');
+        if (id === 'earth') {
+          document.getElementById('pingStatus').textContent = '地球为深空测控网络发射源';
+        } else {
+          document.getElementById('pingStatus').textContent = '';
+        }
+
+        if (focusCamera) {
+          const pos = getBodyPosAU(body, simYear);
+          const rAU = Math.hypot(pos.x, pos.y);
+          if (rAU > 0) {
+            const pxR = auToBasePx(rAU);
+            cam.targetX = -(pos.x / rAU) * pxR;
+            cam.targetY = -(pos.y / rAU) * pxR;
+          } else {
+            cam.targetX = 0;
+            cam.targetY = 0;
+          }
+          cam.followSelected = false;
+        }
+        updateLiveTelemetry();
+      }
+
+      function updateLiveTelemetry() {
+        const earthPos = getBodyPosAU(BODIES.find(b => b.id === 'earth'), simYear);
+        const sel = BODIES.find(b => b.id === selectedId);
+        const selPos = getBodyPosAU(sel, simYear);
+        const geoAU = Math.hypot(selPos.x - earthPos.x, selPos.y - earthPos.y);
+
+        document.getElementById('mHelio').textContent = selPos.r < 10 ? selPos.r.toFixed(2) : selPos.r.toFixed(1);
+        document.getElementById('mGeo').textContent = geoAU < 10 ? geoAU.toFixed(2) : geoAU.toFixed(1);
+        document.getElementById('mLight').textContent = sel.id === 'earth' ? '0s' : formatLightTime(geoAU);
+        document.getElementById('mVel').textContent = selPos.launched ? sel.vel.toFixed(1) : '0.0';
+
+        const dateStr = formatYearToDate(simYear);
+        document.getElementById('headerDate').textContent = dateStr;
+        document.getElementById('sliderDateLabel').textContent = `${dateStr} UTC`;
+        document.getElementById('timeSlider').value = simYear.toFixed(2);
+
+        // Update nav distances
+        for (const b of BODIES) {
+          const el = document.getElementById(`nav-dist-${b.id}`);
+          if (!el) continue;
+          const p = getBodyPosAU(b, simYear);
+          if (!p.launched) {
+            el.textContent = 'PRE';
+          } else if (b.id === 'sun') {
+            el.textContent = '0 AU';
+          } else {
+            el.textContent = (p.r < 10 ? p.r.toFixed(1) : Math.round(p.r)) + ' AU';
+          }
+        }
+      }
+
+      // Ping Signal Logic
+      document.getElementById('btnPing').addEventListener('click', () => {
+        if (selectedId === 'earth') return;
+        const target = BODIES.find(b => b.id === selectedId);
+        const tPos = getBodyPosAU(target, simYear);
+        if (!tPos.launched) {
+          document.getElementById('pingStatus').textContent = `目标尚未发射（发射年份：${Math.floor(target.launchYear)}）`;
+          return;
+        }
+        activePing = {
+          targetId: selectedId,
+          progress: 0,
+          returning: false,
+          startTime: performance.now(),
+          durationMs: 2200
+        };
+      });
+
+      // Controls
+      const btnPlay = document.getElementById('btnPlay');
+      const iconPause = document.getElementById('iconPause');
+      const iconPlay = document.getElementById('iconPlay');
+
+      function setPlaying(val) {
+        isPlaying = val;
+        iconPause.style.display = isPlaying ? 'block' : 'none';
+        iconPlay.style.display = isPlaying ? 'none' : 'block';
+      }
+
+      btnPlay.addEventListener('click', () => setPlaying(!isPlaying));
+
+      document.querySelectorAll('.speed-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          daysPerSec = Number(btn.dataset.speed);
+          document.querySelectorAll('.speed-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (!isPlaying) setPlaying(true);
+        });
+      });
+
+      document.getElementById('timeSlider').addEventListener('input', (e) => {
+        simYear = parseFloat(e.target.value);
+        updateLiveTelemetry();
+      });
+
+      const btnScaleMode = document.getElementById('btnScaleMode');
+      btnScaleMode.addEventListener('click', () => {
+        logScale = !logScale;
+        btnScaleMode.textContent = logScale ? '比例: LOG' : '比例: TRUE';
+        btnScaleMode.classList.toggle('active', logScale);
+        document.getElementById('headerScale').textContent = logScale ? 'LOGARITHMIC' : 'TRUE SCALE';
+        cam.targetX = 0;
+        cam.targetY = 0;
+        cam.targetZoom = logScale ? 1.0 : 0.45;
+      });
+
+      document.getElementById('btnResetView').addEventListener('click', () => {
+        cam.targetX = 0;
+        cam.targetY = 0;
+        cam.targetZoom = 1.0;
+      });
+
+      const bindToggle = (id, getter, setter) => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', () => {
+          setter(!getter());
+          el.classList.toggle('active', getter());
+        });
+      };
+      bindToggle('toggleGrid', () => showGrid, v => showGrid = v);
+      bindToggle('toggleOrbits', () => showOrbits, v => showOrbits = v);
+      bindToggle('toggleLabels', () => showLabels, v => showLabels = v);
+
+      // Canvas Resize
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // Pointer interactions
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        pointerMoved = false;
+        dragStart = { x: e.clientX, y: e.clientY, camX: cam.targetX, camY: cam.targetY };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (isDragging) {
+          const dx = e.clientX - dragStart.x;
+          const dy = e.clientY - dragStart.y;
+          if (Math.hypot(dx, dy) > 4) pointerMoved = true;
+          cam.targetX = dragStart.camX + dx / cam.zoom;
+          cam.targetY = dragStart.camY + dy / cam.zoom;
+          return;
+        }
+        // Hit test for hover
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        let found = null;
+        let minD = 18;
+        for (const b of BODIES) {
+          const pos = getBodyPosAU(b, simYear);
+          if (!pos.launched) continue;
+          const s = auVecToScreen(pos.x, pos.y);
+          const d = Math.hypot(s.x - mx, s.y - my);
+          if (d < minD) {
+            minD = d;
+            found = b.id;
+          }
+        }
+        hoveredId = found;
+        canvas.style.cursor = found ? 'pointer' : (isDragging ? 'grabbing' : 'grab');
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (isDragging && !pointerMoved) {
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          let found = null;
+          let minD = 22;
+          for (const b of BODIES) {
+            const pos = getBodyPosAU(b, simYear);
+            if (!pos.launched) continue;
+            const s = auVecToScreen(pos.x, pos.y);
+            const d = Math.hypot(s.x - mx, s.y - my);
+            if (d < minD) {
+              minD = d;
+              found = b.id;
+            }
+          }
+          if (found) selectBody(found, false);
+        }
+        isDragging = false;
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.14 : 0.88;
+        cam.targetZoom = Math.min(6.5, Math.max(0.22, cam.targetZoom * factor));
+      }, { passive: false });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setPlaying(!isPlaying);
+        } else if (e.key === 'r' || e.key === 'R') {
+          cam.targetX = 0;
+          cam.targetY = 0;
+          cam.targetZoom = 1.0;
+        } else if (['1','2','3','4','5'].includes(e.key)) {
+          const probes = BODIES.filter(b => b.type === 'probe');
+          const idx = Number(e.key) - 1;
+          if (probes[idx]) selectBody(probes[idx].id, true);
+        }
+      });
+
+      // Render Loop
+      let lastTime = performance.now();
+      let lastUiUpdate = 0;
+
+      function render(now) {
+        const dtSec = Math.min(0.1, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (isPlaying) {
+          simYear += (daysPerSec * dtSec) / 365.25;
+          if (simYear > MAX_YEAR) simYear = MIN_YEAR;
+          if (simYear < MIN_YEAR) simYear = MAX_YEAR;
+        }
+
+        // Smooth camera interpolation
+        cam.x += (cam.targetX - cam.x) * 0.12;
+        cam.y += (cam.targetY - cam.y) * 0.12;
+        cam.zoom += (cam.targetZoom - cam.zoom) * 0.12;
+
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Subtle deep-space background stars
+        for (const st of STARS) {
+          ctx.fillStyle = `rgba(215, 226, 240, ${st.alpha})`;
+          ctx.fillRect(st.nx * w, st.ny * h, st.size, st.size);
+        }
+
+        const sunScr = auVecToScreen(0, 0);
+
+        // 2. Polar Ecliptic Measurement Grid
+        if (showGrid) {
+          ctx.save();
+          const ringsAU = logScale ? [1, 5, 10, 30, 100, 160] : [1, 5, 10, 30, 60, 120, 180];
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+          ctx.lineWidth = 1;
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillStyle = 'rgba(152, 164, 179, 0.45)';
+
+          // Radial degree spokes every 30 deg
+          const maxR = auToBasePx(200) * cam.zoom;
+          for (let deg = 0; deg < 360; deg += 30) {
+            const rad = (deg * Math.PI) / 180;
+            ctx.beginPath();
+            ctx.moveTo(sunScr.x, sunScr.y);
+            ctx.lineTo(sunScr.x + Math.cos(rad) * maxR, sunScr.y + Math.sin(rad) * maxR);
+            ctx.stroke();
+          }
+
+          // Concentric AU rings
+          ringsAU.forEach(au => {
+            const rPx = auToBasePx(au) * cam.zoom;
+            if (rPx < 12) return;
+            ctx.beginPath();
+            ctx.arc(sunScr.x, sunScr.y, rPx, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (au === 120 || au === 100) {
+              ctx.fillText(`${au} AU · HELIOPAUSE ZONE`, sunScr.x + 6, sunScr.y - rPx + 12);
+            } else {
+              ctx.fillText(`${au} AU`, sunScr.x + 6, sunScr.y - rPx + 12);
+            }
+          });
+          ctx.restore();
+        }
+
+        // 3. Orbits & Probe Trajectories
+        if (showOrbits) {
+          for (const b of BODIES) {
+            if (b.type === 'planet') {
+              const isSel = b.id === selectedId;
+              const rPx = auToBasePx(b.a) * cam.zoom;
+              ctx.beginPath();
+              ctx.arc(sunScr.x, sunScr.y, rPx, 0, Math.PI * 2);
+              ctx.strokeStyle = isSel ? 'rgba(255, 77, 0, 0.65)' : 'rgba(255, 255, 255, 0.13)';
+              ctx.lineWidth = isSel ? 1.5 : 1;
+              ctx.stroke();
+            } else if (b.type === 'probe' && !b.isL2 && !b.isParker) {
+              const posNow = getBodyPosAU(b, simYear);
+              if (!posNow.launched) continue;
+              const isSel = b.id === selectedId;
+              ctx.beginPath();
+              const steps = 28;
+              for (let i = 0; i <= steps; i++) {
+                const yr = b.launchYear + (simYear - b.launchYear) * (i / steps);
+                const p = getBodyPosAU(b, yr);
+                const s = auVecToScreen(p.x, p.y);
+                if (i === 0) ctx.moveTo(s.x, s.y);
+                else ctx.lineTo(s.x, s.y);
+              }
+              ctx.strokeStyle = isSel ? b.color : 'rgba(255, 77, 0, 0.28)';
+              ctx.lineWidth = isSel ? 1.6 : 1;
+              ctx.setLineDash([4, 4]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+        }
+
+        // 4. Earth-to-Selected sightline & Active Ping Pulse
+        const earthPos = getBodyPosAU(BODIES.find(b => b.id === 'earth'), simYear);
+        const earthScr = auVecToScreen(earthPos.x, earthPos.y);
+        const selBody = BODIES.find(b => b.id === selectedId);
+        const selPos = getBodyPosAU(selBody, simYear);
+        const selScr = auVecToScreen(selPos.x, selPos.y);
+
+        if (selectedId !== 'earth' && selPos.launched) {
+          ctx.beginPath();
+          ctx.moveTo(earthScr.x, earthScr.y);
+          ctx.lineTo(selScr.x, selScr.y);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        if (activePing) {
+          const targetBody = BODIES.find(b => b.id === activePing.targetId);
+          const tPos = getBodyPosAU(targetBody, simYear);
+          const tScr = auVecToScreen(tPos.x, tPos.y);
+          const elapsed = now - activePing.startTime;
+          const p = Math.min(1, elapsed / activePing.durationMs);
+          const geoAU = Math.hypot(tPos.x - earthPos.x, tPos.y - earthPos.y);
+
+          const px = earthScr.x + (tScr.x - earthScr.x) * p;
+          const py = earthScr.y + (tScr.y - earthScr.y) * p;
+
+          // Signal trail
+          ctx.beginPath();
+          ctx.moveTo(earthScr.x, earthScr.y);
+          ctx.lineTo(px, py);
+          ctx.strokeStyle = '#FF4D00';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Signal head
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+
+          const pingStatus = document.getElementById('pingStatus');
+          if (p < 1) {
+            const curAU = (geoAU * p).toFixed(2);
+            pingStatus.textContent = `信号行进中 ${curAU} / ${geoAU.toFixed(2)} AU (c = 299,792 km/s)`;
+          } else {
+            // Arrival ripple
+            const ripple = Math.min(1, (elapsed - activePing.durationMs) / 700);
+            ctx.beginPath();
+            ctx.arc(tScr.x, tScr.y, 8 + ripple * 28, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${1 - ripple})`;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            pingStatus.textContent = `已抵达 ${targetBody.code} · 单程耗时 ${formatLightTime(geoAU)}`;
+            if (ripple >= 1) activePing = null;
+          }
+        }
+
+        // 5. Render Bodies
+        for (const b of BODIES) {
+          const pos = getBodyPosAU(b, simYear);
+          if (!pos.launched) continue;
+          const s = auVecToScreen(pos.x, pos.y);
+          const isSel = b.id === selectedId;
+          const isHov = b.id === hoveredId;
+
+          if (b.id === 'sun') {
+            const grad = ctx.createRadialGradient(s.x, s.y, 2, s.x, s.y, 26);
+            grad.addColorStop(0, 'rgba(245, 194, 107, 0.95)');
+            grad.addColorStop(0.35, 'rgba(255, 136, 0, 0.32)');
+            grad.addColorStop(1, 'rgba(255, 77, 0, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, 26, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, 7.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFF3D6';
+            ctx.fill();
+          } else if (b.type === 'planet') {
+            if (b.hasRing) {
+              ctx.beginPath();
+              ctx.ellipse(s.x, s.y, b.radiusPx * 2.1, b.radiusPx * 0.72, -0.35, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(228, 208, 161, 0.55)';
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, b.radiusPx, 0, Math.PI * 2);
+            ctx.fillStyle = b.color;
+            ctx.fill();
+          } else {
+            // Probe diamond reticle
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = b.color;
+            ctx.fillRect(-3.2, -3.2, 6.4, 6.4);
+            ctx.restore();
+          }
+
+          // Selection / Hover Reticle
+          if (isSel || isHov) {
+            const r = (b.radiusPx || 4) + 8;
+            ctx.strokeStyle = isSel ? '#FF4D00' : 'rgba(255,255,255,0.5)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Corner ticks for selected target
+            if (isSel) {
+              const t = r + 5;
+              ctx.beginPath();
+              ctx.moveTo(s.x - t, s.y); ctx.lineTo(s.x - r - 1, s.y);
+              ctx.moveTo(s.x + r + 1, s.y); ctx.lineTo(s.x + t, s.y);
+              ctx.moveTo(s.x, s.y - t); ctx.lineTo(s.x, s.y - r - 1);
+              ctx.moveTo(s.x, s.y + r + 1); ctx.lineTo(s.x, s.y + t);
+              ctx.stroke();
+            }
+          }
+
+          // Labels
+          if (showLabels && (isSel || isHov || b.type === 'probe' || b.id === 'earth' || b.id === 'jupiter' || b.id === 'saturn' || b.id === 'neptune' || cam.zoom > 1.25)) {
+            ctx.font = isSel ? '600 11.5px "Space Grotesk", "Noto Sans SC", sans-serif' : '400 11px "Noto Sans SC", sans-serif';
+            ctx.fillStyle = isSel ? '#FFFFFF' : (b.type === 'probe' ? '#FF9466' : 'rgba(200, 212, 226, 0.78)');
+            const labelOffsetY = b.id === 'jwst' ? -8 : 4;
+            ctx.fillText(b.name, s.x + (b.radiusPx || 4) + 9, s.y + labelOffsetY);
+          }
+        }
+
+        if (now - lastUiUpdate > 80) {
+          updateLiveTelemetry();
+          lastUiUpdate = now;
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      buildNav();
+      selectBody('voyager1', false);
+      requestAnimationFrame(render);
+    })();
+  </script>
+<script>
+if(!location.pathname.includes('/projects/')){
+ const backLink=document.querySelector('a[href="../../index.html"]');
+ if(backLink) backLink.remove();
+}
+</script></body>
+</html>

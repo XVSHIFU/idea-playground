@@ -1,0 +1,20 @@
+{
+  "id": "valley-record",
+  "name": "河谷遗录",
+  "category": "互动叙事",
+  "description": "跟随一个十二岁的孩子，从河谷出发，看到第一百万年。",
+  "hint": "点击放映长卷",
+  "label": "时间 · 演化",
+  "color": "#e1e7f7",
+  "directory": "../valley-record",
+  "port": 4391,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "河谷遗录 · 光阴长卷",
+  "enabled": true
+}

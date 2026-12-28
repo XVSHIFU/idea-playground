@@ -13,6 +13,7 @@ export async function registerProject(id, { root = ROOT, enable = false } = {}) 
   entry.directory = `../${id}`;
   entry.enabled = enable;
   const index = catalog.findIndex(project => project.id === id);
+  if (index >= 0 && catalog[index].annex) entry.annex = true;
   if (index < 0) catalog.push(entry); else catalog[index] = entry;
   await validateProjects(catalog, root);
   await writeFile(catalogPath, JSON.stringify(catalog, null, 2) + '\n');

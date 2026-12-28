@@ -1,0 +1,20 @@
+{
+  "id": "future-arrived",
+  "name": "未来，已来",
+  "category": "科幻放映厅",
+  "description": "从空中车流与太空电梯出发，穿过黑洞的光环，远望星际文明。",
+  "hint": "全屏观看八幕演示",
+  "label": "未来 · 城市",
+  "color": "#e1e7f7",
+  "directory": "../future-arrived",
+  "port": 4388,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "未来，已来 — THE LAST BORING SLIDE",
+  "enabled": true
+}

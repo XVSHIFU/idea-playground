@@ -1,0 +1,20 @@
+{
+  "id": "deep-space",
+  "name": "深空档案",
+  "category": "互动实验",
+  "description": "向行星或探测器发送信号，看看光要走多久。",
+  "hint": "选择目标并发出信号",
+  "label": "星球 · 探索",
+  "color": "#e1e7f7",
+  "directory": "../deep-space",
+  "port": 4392,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "深空档案 · Orbital Observatory",
+  "enabled": true
+}

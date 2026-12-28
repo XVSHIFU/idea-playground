@@ -1,0 +1,20 @@
+{
+  "id": "eight-seconds",
+  "name": "再等八秒",
+  "category": "科幻放映厅",
+  "description": "2042 年的末班车即将发车。明天 AI 接手调度，今晚由你做示范。",
+  "hint": "按住空格等待，松开发车",
+  "label": "AI · 互动叙事",
+  "color": "#e1e7f7",
+  "directory": "../eight-seconds",
+  "port": 4386,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "再等八秒 · 一部关于 AI 的互动短片",
+  "enabled": true
+}

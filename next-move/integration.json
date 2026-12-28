@@ -1,0 +1,20 @@
+{
+  "id": "next-move",
+  "name": "下一步",
+  "category": "科幻放映厅",
+  "description": "如果每个人都听从推荐，走同一条最快的路，会发生什么？",
+  "hint": "第九幕试着画出路线",
+  "label": "AI · 城市",
+  "color": "#e1e7f7",
+  "directory": "../next-move",
+  "port": 4387,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "下一步 · THE NEXT MOVE",
+  "enabled": true
+}

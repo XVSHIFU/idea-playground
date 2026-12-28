@@ -1,0 +1,24 @@
+{
+  "id": "four-rays",
+  "name": "四束光",
+  "category": "科幻放映厅",
+  "description": "连续放映《回信》《最后一次日出》《宇宙考古学》《当宇宙只剩下一个文明》。",
+  "hint": "选一部短片，或连续放映",
+  "label": "原创 · 四部曲",
+  "color": "#e1e7f7",
+  "directory": "../four-rays",
+  "port": 4385,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "回信.html",
+    "宇宙考古学.html",
+    "当宇宙只剩下一个文明.html",
+    "最后一次日出.html"
+  ],
+  "identity": "四束光",
+  "enabled": true
+}

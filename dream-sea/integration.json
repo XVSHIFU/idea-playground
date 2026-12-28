@@ -1,0 +1,20 @@
+{
+  "id": "dream-sea",
+  "name": "梦之海",
+  "category": "科幻放映厅",
+  "description": "座头鲸带着小鲸回到海湾，水听站录下了大海升空前的声音。",
+  "hint": "向上拖动追随冰群",
+  "label": "刘慈欣 · 互动短片",
+  "color": "#e1e7f7",
+  "directory": "../dream-sea",
+  "port": 4383,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "梦之海",
+  "enabled": true
+}

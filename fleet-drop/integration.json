@@ -1,0 +1,20 @@
+{
+  "id": "fleet-drop",
+  "name": "水滴",
+  "category": "科幻放映厅",
+  "description": "联合舰队里，兄妹用两下灯光认出了彼此。远处又出现了一点反光。",
+  "hint": "拖动画面环视舰阵",
+  "label": "刘慈欣 · 互动短片",
+  "color": "#e1e7f7",
+  "directory": "../fleet-drop",
+  "port": 4380,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "水滴",
+  "enabled": true
+}

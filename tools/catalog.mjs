@@ -36,6 +36,7 @@ export async function validateProjects(projects, root = ROOT) {
     for (const key of ['name', 'description', 'category', 'hint', 'label', 'identity']) if (typeof project[key] !== 'string' || !project[key].trim()) fail(`${project.id}: missing ${key}`);
     if (!/^#[a-f0-9]{6}$/i.test(project.color)) fail(`${project.id}: use a six-digit hex color`);
     for (const key of ['files', 'required']) if (!Array.isArray(project[key]) || !project[key].length) fail(`${project.id}: missing ${key}`);
+    if (project.annex !== undefined && typeof project.annex !== 'boolean') fail(project.id + ': annex must be boolean');
     if (project.enabled !== undefined && typeof project.enabled !== 'boolean') fail(`${project.id}: enabled must be boolean`);
     if (project.publicDirectories !== undefined && !Array.isArray(project.publicDirectories)) fail(`${project.id}: publicDirectories must be an array`);
     for (const name of [...project.files, ...project.required, ...(project.publicDirectories || []), project.entry, ...(project.fallback ? [project.fallback] : [])]) if (!safeRelative(name)) fail(`${project.id}: unsafe public path ${name}`);
@@ -92,7 +93,7 @@ export async function publicProject(project, root = ROOT, mode = 'static') {
   const entry = ready ? project.entry : project.fallback;
   const image = `previews/${project.id}.png`;
   return {
-    id: project.id, name: project.name, category: project.category, description: project.description,
+    id: project.id, ...(project.annex ? { annex: true } : {}), name: project.name, category: project.category, description: project.description,
     hint: project.hint, label: project.label, color: project.color, available: !!entry,
     action: entry === project.fallback ? project.fallbackLabel || '打开试玩材料' : '进入体验',
     url: mode === 'static' ? `./projects/${project.id}/${entry}` : `./open/${project.id}`,

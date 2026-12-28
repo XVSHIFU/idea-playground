@@ -35,6 +35,11 @@ const categoryIcons = new Map([
 const categoryBreaks = [1100, 960, 814, 488].map(width =>
   matchMedia(`(min-width: ${width}px)`));
 
+const requested = new URLSearchParams(location.search).get('room');
+const room = ['annex', 'cinema'].includes(requested) ? requested : 'main';
+const roomLink = document.querySelector('[data-room="' + room + '"]');
+roomLink.setAttribute('aria-current', 'page');
+if (room !== 'main') document.title = roomLink.textContent + ' · 小创意游乐场';
 let projects = [];
 let category = '全部';
 let view = 'discover';
@@ -152,15 +157,22 @@ function render() {
   });
   visibleProjects = matches.filter(p => category === '全部' || p.category === category);
   const summary = $('#summary');
-  const compact = view !== 'discover' || query !== '';
+  const compact = room !== 'main' || view !== 'discover' || query !== '';
   $('.hero').classList.toggle('compact', compact);
   summary.hidden = !compact;
-  summary.textContent = view === 'discover' ? '搜索结果' : view === 'recent' ? '最近玩过' : '我的收藏';
+  summary.textContent = room !== 'main' && !query && view === 'discover' ? roomLink.textContent : view === 'discover' ? '搜索结果' : view === 'recent' ? '最近玩过' : '我的收藏';
   $('.sort').hidden = view !== 'discover';
   updateFilters(matches.length);
   $('#result-count').textContent = `${category}，${visibleProjects.length} 个小创意`;
   $('#empty').hidden = visibleProjects.length > 0;
   if (!visibleProjects.length) {
+    if (room === 'annex' && !projects.length && view === 'discover') {
+      $('#empty h2').textContent = '别馆还没有作品';
+      $('#empty p').textContent = '这里单独陈列主馆以外的作品。';
+      $('#clear').textContent = '返回主馆';
+      chooseRandom();
+      return;
+    }
     const fresh = source.length === 0 && view !== 'discover';
     const saved = view === 'favorites';
     $('#empty h2').textContent = fresh ? (saved ? '还没有收藏作品' : '还没有玩过的作品') : '还没有找到这个小创意。';
@@ -176,7 +188,9 @@ async function load() {
   try {
     const response = await fetch('./catalog.json');
     if (!response.ok) throw new Error('Catalog unavailable');
-    projects = await response.json();
+    const catalog = await response.json();
+    projects = catalog.filter(p => room === 'annex' ? p.annex :
+      !p.annex && (room === 'main' || p.category === '科幻放映厅'));
   } catch {
     $('#status').textContent = '作品目录没有加载成功。请检查连接，然后重试。';
     $('#retry').hidden = false;
@@ -233,6 +247,7 @@ filters.addEventListener('click', event => {
 search.addEventListener('input', render);
 sort.addEventListener('change', render);
 $('#clear').addEventListener('click', () => {
+  if (room === 'annex' && !projects.length) return location.assign('./');
   showView('discover');
   search.focus({ preventScroll: true });
 });

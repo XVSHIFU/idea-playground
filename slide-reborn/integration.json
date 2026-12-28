@@ -1,0 +1,20 @@
+{
+  "id": "slide-reborn",
+  "name": "The Last Boring Slide · Reborn",
+  "category": "科幻放映厅",
+  "description": "一颗孤星变成算力星群，偏离一度的光束飞向月球。",
+  "hint": "观看八幕自动放映",
+  "label": "AI · 算力",
+  "color": "#e1e7f7",
+  "directory": "../slide-reborn",
+  "port": 4389,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "最后一页无聊的幻灯片 · The Last Boring Slide",
+  "enabled": true
+}
