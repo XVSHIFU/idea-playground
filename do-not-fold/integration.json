@@ -1,0 +1,20 @@
+{
+  "id": "do-not-fold",
+  "name": "请勿折叠",
+  "category": "科幻放映厅",
+  "description": "沿红色折痕折起城市，跟随列车穿过弯曲的街区。",
+  "hint": "拉起红色折痕，按 V 跟随列车。",
+  "label": "微光三部曲 · Ⅲ",
+  "color": "#dce6f5",
+  "directory": "../do-not-fold",
+  "port": 4398,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "请勿折叠",
+  "enabled": true
+}

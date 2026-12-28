@@ -1,0 +1,20 @@
+{
+  "id": "moon-mechanism",
+  "name": "今晚，月亮没有升起",
+  "category": "科幻放映厅",
+  "description": "透过父亲留下的望远镜，寻找月亮没有升起的原因。",
+  "hint": "拖动镜筒对焦，再向右拖动停转的齿轮。",
+  "label": "微光三部曲 · Ⅱ",
+  "color": "#dce6f5",
+  "directory": "../moon-mechanism",
+  "port": 4397,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "今晚，月亮没有升起",
+  "enabled": true
+}

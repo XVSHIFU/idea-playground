@@ -1,0 +1,20 @@
+{
+  "id": "cosmic-blackout",
+  "name": "宇宙停电之后",
+  "category": "科幻放映厅",
+  "description": "宇宙停电了。用台灯敲出自己的节奏，等银河里的星星回信。",
+  "hint": "敲一至四下，再点「闪灯发信」。",
+  "label": "微光三部曲 · Ⅰ",
+  "color": "#dce6f5",
+  "directory": "../cosmic-blackout",
+  "port": 4396,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "宇宙停电之后",
+  "enabled": true
+}

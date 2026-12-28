@@ -694,5 +694,23 @@
     "origin": "http://127.0.0.1:53990/idea-playground/projects/unveil-sky/index.html",
     "captured": "2026-12-28T08:13:43.262Z",
     "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "cosmic-blackout.png",
+    "origin": "http://127.0.0.1:49358/idea-playground/projects/cosmic-blackout/index.html",
+    "captured": "2026-12-28T09:56:15.467Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "moon-mechanism.png",
+    "origin": "http://127.0.0.1:49358/idea-playground/projects/moon-mechanism/index.html",
+    "captured": "2026-12-28T09:56:17.793Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "do-not-fold.png",
+    "origin": "http://127.0.0.1:49358/idea-playground/projects/do-not-fold/index.html",
+    "captured": "2026-12-28T09:56:19.859Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
   }
 ]

@@ -1,10 +1,31 @@
 # HTML 作品目录
 
-共 103 个公开入口，主馆 39 个，别馆 64 个。合集按一个入口计。
+共 106 个公开入口，主馆 42 个，别馆 64 个。合集按一个入口计。
 
 使用 `npm start` 打开游乐场。科幻放映厅收录主馆中的科幻短片。别馆单独展示，作品链接保持不变。
 
 运行 `npm run room -- annex 项目ID` 移入别馆，使用 `npm run room -- main 项目ID` 放回主馆。可一次输入多个 ID。重新启动本地服务或构建网站后生效。
+
+## 科幻放映厅（16）
+
+| 作品 | 项目 ID | 简介 |
+| --- | --- | --- |
+| [请勿擦除](../chalk-echo) | `chalk-echo` | 外星学生写来一封回信，串起刘慈欣五部小说里的课堂与星空。 |
+| [水滴](../fleet-drop) | `fleet-drop` | 联合舰队里，兄妹用两下灯光认出了彼此。远处又出现了一点反光。 |
+| [地球大炮](../earth-express) | `earth-express` | 一碗刚出锅的馄饨，能赶上地球另一边的晚饭吗？ |
+| [山](../ocean-mountain) | `ocean-mountain` | 海面升到一万七千八百米，两艘船失去了联系。 |
+| [梦之海](../dream-sea) | `dream-sea` | 座头鲸带着小鲸回到海湾，水听站录下了大海升空前的声音。 |
+| [二向箔](../dual-vector) | `dual-vector` | 跟随七六三号离开地球，回望太阳系落进同一张平面。含重制版与原版。 |
+| [四束光](../four-rays) | `four-rays` | 连续放映《回信》《最后一次日出》《宇宙考古学》《当宇宙只剩下一个文明》。 |
+| [再等八秒](../eight-seconds) | `eight-seconds` | 2042 年的末班车即将发车。明天 AI 接手调度，今晚由你做示范。 |
+| [下一步](../next-move) | `next-move` | 如果每个人都听从推荐，走同一条最快的路，会发生什么？ |
+| [未来，已来](../future-arrived) | `future-arrived` | 从空中车流与太空电梯出发，穿过黑洞的光环，远望星际文明。 |
+| [The Last Boring Slide · Reborn](../slide-reborn) | `slide-reborn` | 一颗孤星变成算力星群，偏离一度的光束飞向月球。 |
+| [窗外](../beyond-window) | `beyond-window` | 从书桌飞向银河，探索《借过》《接住月亮》《第十一秒》和《降维边界》四个故事。 |
+| [拆天那天](../unveil-sky) | `unveil-sky` | 爸爸说他上夜班是去给星星换灯泡。今晚，穿过猎户座，去看夜空的背面。 |
+| [宇宙停电之后](../cosmic-blackout) | `cosmic-blackout` | 宇宙停电了。用台灯敲出自己的节奏，等银河里的星星回信。 |
+| [今晚，月亮没有升起](../moon-mechanism) | `moon-mechanism` | 透过父亲留下的望远镜，寻找月亮没有升起的原因。 |
+| [请勿折叠](../do-not-fold) | `do-not-fold` | 沿红色折痕折起城市，跟随列车穿过弯曲的街区。 |
 
 ## 互动叙事（13）
 
@@ -23,24 +44,6 @@
 | [大荒纪事 · 穿越荒域](../dahuang-chronicles) | `dahuang-chronicles` | 从暮色中的石村醒来，选择来路，探索任务、舆图与图鉴。 |
 | [三恒星文明 · 荒原观测站](../three-suns) | `three-suns` | 在三恒星世界里读取观象柱、记录证据，判断应继续观测还是保存文明。 |
 | [河谷遗录](../valley-record) | `valley-record` | 跟随一个十二岁的孩子，从河谷出发，看到第一百万年。 |
-
-## 科幻放映厅（13）
-
-| 作品 | 项目 ID | 简介 |
-| --- | --- | --- |
-| [请勿擦除](../chalk-echo) | `chalk-echo` | 外星学生写来一封回信，串起刘慈欣五部小说里的课堂与星空。 |
-| [水滴](../fleet-drop) | `fleet-drop` | 联合舰队里，兄妹用两下灯光认出了彼此。远处又出现了一点反光。 |
-| [地球大炮](../earth-express) | `earth-express` | 一碗刚出锅的馄饨，能赶上地球另一边的晚饭吗？ |
-| [山](../ocean-mountain) | `ocean-mountain` | 海面升到一万七千八百米，两艘船失去了联系。 |
-| [梦之海](../dream-sea) | `dream-sea` | 座头鲸带着小鲸回到海湾，水听站录下了大海升空前的声音。 |
-| [二向箔](../dual-vector) | `dual-vector` | 跟随七六三号离开地球，回望太阳系落进同一张平面。含重制版与原版。 |
-| [四束光](../four-rays) | `four-rays` | 连续放映《回信》《最后一次日出》《宇宙考古学》《当宇宙只剩下一个文明》。 |
-| [再等八秒](../eight-seconds) | `eight-seconds` | 2042 年的末班车即将发车。明天 AI 接手调度，今晚由你做示范。 |
-| [下一步](../next-move) | `next-move` | 如果每个人都听从推荐，走同一条最快的路，会发生什么？ |
-| [未来，已来](../future-arrived) | `future-arrived` | 从空中车流与太空电梯出发，穿过黑洞的光环，远望星际文明。 |
-| [The Last Boring Slide · Reborn](../slide-reborn) | `slide-reborn` | 一颗孤星变成算力星群，偏离一度的光束飞向月球。 |
-| [窗外](../beyond-window) | `beyond-window` | 从书桌飞向银河，探索《借过》《接住月亮》《第十一秒》和《降维边界》四个故事。 |
-| [拆天那天](../unveil-sky) | `unveil-sky` | 爸爸说他上夜班是去给星星换灯泡。今晚，穿过猎户座，去看夜空的背面。 |
 
 ## 场景与漫游（6）
 

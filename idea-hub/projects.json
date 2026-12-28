@@ -2837,5 +2837,65 @@
     ],
     "identity": "拆天那天",
     "enabled": true
+  },
+  {
+    "id": "cosmic-blackout",
+    "name": "宇宙停电之后",
+    "category": "科幻放映厅",
+    "description": "宇宙停电了。用台灯敲出自己的节奏，等银河里的星星回信。",
+    "hint": "敲一至四下，再点「闪灯发信」。",
+    "label": "微光三部曲 · Ⅰ",
+    "color": "#dce6f5",
+    "directory": "../cosmic-blackout",
+    "port": 4396,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "宇宙停电之后",
+    "enabled": true
+  },
+  {
+    "id": "moon-mechanism",
+    "name": "今晚，月亮没有升起",
+    "category": "科幻放映厅",
+    "description": "透过父亲留下的望远镜，寻找月亮没有升起的原因。",
+    "hint": "拖动镜筒对焦，再向右拖动停转的齿轮。",
+    "label": "微光三部曲 · Ⅱ",
+    "color": "#dce6f5",
+    "directory": "../moon-mechanism",
+    "port": 4397,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "今晚，月亮没有升起",
+    "enabled": true
+  },
+  {
+    "id": "do-not-fold",
+    "name": "请勿折叠",
+    "category": "科幻放映厅",
+    "description": "沿红色折痕折起城市，跟随列车穿过弯曲的街区。",
+    "hint": "拉起红色折痕，按 V 跟随列车。",
+    "label": "微光三部曲 · Ⅲ",
+    "color": "#dce6f5",
+    "directory": "../do-not-fold",
+    "port": 4398,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "请勿折叠",
+    "enabled": true
   }
 ]
