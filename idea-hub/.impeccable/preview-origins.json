@@ -682,5 +682,17 @@
     "origin": "http://127.0.0.1:57888/idea-playground/projects/little-b612/index.html",
     "captured": "2026-12-28T03:30:57.181Z",
     "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "beyond-window.png",
+    "origin": "http://127.0.0.1:56086/idea-playground/projects/beyond-window/index.html",
+    "captured": "2026-12-28T08:14:15.855Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "unveil-sky.png",
+    "origin": "http://127.0.0.1:53990/idea-playground/projects/unveil-sky/index.html",
+    "captured": "2026-12-28T08:13:43.262Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
   }
 ]

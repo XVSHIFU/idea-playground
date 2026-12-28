@@ -2797,5 +2797,45 @@
     "identity": "B612 · 掌中小星球",
     "enabled": true,
     "annex": true
+  },
+  {
+    "id": "beyond-window",
+    "name": "窗外",
+    "category": "科幻放映厅",
+    "description": "从书桌飞向银河，探索《借过》《接住月亮》《第十一秒》和《降维边界》四个故事。",
+    "hint": "滚动鼠标或按空格逐站飞行，按 H 隐藏界面。",
+    "label": "科幻 · 自由探索",
+    "color": "#dce6f5",
+    "directory": "../beyond-window",
+    "port": 4394,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "窗外",
+    "enabled": true
+  },
+  {
+    "id": "unveil-sky",
+    "name": "拆天那天",
+    "category": "科幻放映厅",
+    "description": "爸爸说他上夜班是去给星星换灯泡。今晚，穿过猎户座，去看夜空的背面。",
+    "hint": "横向拖开光缝，向下滚动飞行，寻找连闪三下的星。",
+    "label": "科幻 · 自由探索",
+    "color": "#dce6f5",
+    "directory": "../unveil-sky",
+    "port": 4395,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html"
+    ],
+    "identity": "拆天那天",
+    "enabled": true
   }
 ]

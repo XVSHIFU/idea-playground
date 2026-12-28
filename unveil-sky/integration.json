@@ -1,0 +1,20 @@
+{
+  "id": "unveil-sky",
+  "name": "拆天那天",
+  "category": "科幻放映厅",
+  "description": "爸爸说他上夜班是去给星星换灯泡。今晚，穿过猎户座，去看夜空的背面。",
+  "hint": "横向拖开光缝，向下滚动飞行，寻找连闪三下的星。",
+  "label": "科幻 · 自由探索",
+  "color": "#dce6f5",
+  "directory": "../unveil-sky",
+  "port": 4395,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "拆天那天",
+  "enabled": true
+}

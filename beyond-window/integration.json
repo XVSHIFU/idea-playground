@@ -1,0 +1,20 @@
+{
+  "id": "beyond-window",
+  "name": "窗外",
+  "category": "科幻放映厅",
+  "description": "从书桌飞向银河，探索《借过》《接住月亮》《第十一秒》和《降维边界》四个故事。",
+  "hint": "滚动鼠标或按空格逐站飞行，按 H 隐藏界面。",
+  "label": "科幻 · 自由探索",
+  "color": "#dce6f5",
+  "directory": "../beyond-window",
+  "port": 4394,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html"
+  ],
+  "identity": "窗外",
+  "enabled": true
+}
