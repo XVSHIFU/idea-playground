@@ -24,7 +24,8 @@
       "favicon.svg"
     ],
     "identity": "种子页",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "cache-city",
@@ -52,7 +53,8 @@
       "assets/OFL.txt"
     ],
     "identity": "缓存之城",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "background-gods",
@@ -79,7 +81,8 @@
       "favicon.svg"
     ],
     "identity": "后台诸神",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "mirror-7",
@@ -107,7 +110,8 @@
       "security"
     ],
     "identity": "MIRROR",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "protocol-zoo",
@@ -133,7 +137,8 @@
       "style.css"
     ],
     "identity": "MOTH",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "grammar-time-board",
@@ -167,7 +172,8 @@
       "output/pdf"
     ],
     "identity": "昨天",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "clay-auction",
@@ -195,7 +201,8 @@
       "favicon.svg"
     ],
     "identity": "越抢越变形的拍卖会",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "syntax-path",
@@ -219,7 +226,8 @@
       "styles.css"
     ],
     "identity": "句法小径",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "taste-score",
@@ -249,7 +257,8 @@
       "recipes.js"
     ],
     "identity": "味道的音符",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "roundland",
@@ -329,7 +338,8 @@
     ],
     "identity": "红石脉冲花园",
     "enabled": true,
-    "publicDirectories": []
+    "publicDirectories": [],
+    "annex": true
   },
   {
     "id": "lantern-way",
@@ -352,7 +362,8 @@
     ],
     "identity": "归途灯火",
     "enabled": true,
-    "publicDirectories": []
+    "publicDirectories": [],
+    "annex": true
   },
   {
     "id": "gravity-enchant",
@@ -375,7 +386,8 @@
     ],
     "identity": "重力附魔",
     "enabled": true,
-    "publicDirectories": []
+    "publicDirectories": [],
+    "annex": true
   },
   {
     "id": "splash-arc",
@@ -398,7 +410,8 @@
     ],
     "identity": "投掷力学",
     "enabled": true,
-    "publicDirectories": []
+    "publicDirectories": [],
+    "annex": true
   },
   {
     "id": "last-cast",
@@ -425,7 +438,8 @@
     ],
     "identity": "最后一竿",
     "enabled": true,
-    "publicDirectories": []
+    "publicDirectories": [],
+    "annex": true
   },
   {
     "id": "last-lamp",
@@ -448,7 +462,8 @@
     ],
     "identity": "熄灯人",
     "enabled": true,
-    "publicDirectories": []
+    "publicDirectories": [],
+    "annex": true
   },
   {
     "id": "click-collapse",
@@ -470,7 +485,8 @@
       "shared.js"
     ],
     "identity": "咔哒，塌啦",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "coming-through",
@@ -493,7 +509,8 @@
     ],
     "identity": "借过一下",
     "enabled": true,
-    "publicDirectories": []
+    "publicDirectories": [],
+    "annex": true
   },
   {
     "id": "borrow-a-degree",
@@ -520,7 +537,8 @@
     ],
     "publicDirectories": [],
     "identity": "借一度",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "root-botnet",
@@ -541,7 +559,8 @@
     ],
     "publicDirectories": [],
     "identity": "ROOT/BOTNET · CRT-OS",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "tidal-town-farm",
@@ -612,7 +631,8 @@
     ],
     "publicDirectories": [],
     "identity": "潮汐小镇 · 黏土农场",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "tidal-coast",
@@ -695,7 +715,8 @@
     ],
     "publicDirectories": [],
     "identity": "潮汐小镇 · 黏土海岸",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "one-more-fish",
@@ -726,7 +747,8 @@
     ],
     "publicDirectories": [],
     "identity": "再捞一条 · 猫猫的小小海湾",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "singularity-salon",
@@ -747,7 +769,8 @@
     ],
     "publicDirectories": [],
     "identity": "给黑洞梳毛 · 宇宙尽头的美容院",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "volume-mines",
@@ -768,7 +791,8 @@
     ],
     "publicDirectories": [],
     "identity": "VOLUME / 26 — 三维扫雷",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "sling-club",
@@ -789,7 +813,8 @@
     ],
     "publicDirectories": [],
     "identity": "弦上对决 · 木制弹力绳冰球",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "beam-balance",
@@ -810,7 +835,8 @@
     ],
     "publicDirectories": [],
     "identity": "留住这一球 · 拆梁物理小游戏",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "crazy-water-world",
@@ -831,7 +857,8 @@
     ],
     "publicDirectories": [],
     "identity": "疯狂水世界：广告版 · 乘风重制版",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "origin-tide",
@@ -876,7 +903,8 @@
     ],
     "publicDirectories": [],
     "identity": "源初 · 生命的潮汐",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "gray-domain",
@@ -911,7 +939,8 @@
     ],
     "publicDirectories": [],
     "identity": "灰域纪元｜文明观测站",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "before-the-rain",
@@ -993,7 +1022,8 @@
     ],
     "publicDirectories": [],
     "identity": "ODD ARMS — Your idea. Your hero.",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "blockbound",
@@ -1014,7 +1044,8 @@
     ],
     "publicDirectories": [],
     "identity": "Blockbound — Pixel Survival",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "pixelcraft",
@@ -1035,7 +1066,8 @@
     ],
     "publicDirectories": [],
     "identity": "PixelCraft",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "one-line-arcade",
@@ -1056,7 +1088,8 @@
     ],
     "publicDirectories": [],
     "identity": "一句话游乐场 · 三款小游戏",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "infinite-garden",
@@ -1122,7 +1155,8 @@
     ],
     "publicDirectories": [],
     "identity": "夕凪海岸 · 归途",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "shiokaze-line",
@@ -1143,7 +1177,8 @@
     ],
     "identity": "汐风线 · 海边电车",
     "enabled": true,
-    "publicDirectories": []
+    "publicDirectories": [],
+    "annex": true
   },
   {
     "id": "eizan-summer",
@@ -1164,7 +1199,8 @@
     ],
     "publicDirectories": [],
     "identity": "叡山电车 · 夏日车窗",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "satoyama-line",
@@ -1185,7 +1221,8 @@
     ],
     "publicDirectories": [],
     "identity": "里山線 · 平成乡间铁路",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "haru-line",
@@ -1206,7 +1243,8 @@
     ],
     "publicDirectories": [],
     "identity": "夏日环线 · HARU LINE — Japanese Countryside Railway",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "cloudline",
@@ -1227,7 +1265,8 @@
     ],
     "publicDirectories": [],
     "identity": "云海电车 · CLOUDLINE",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "valley-line",
@@ -1262,7 +1301,8 @@
     ],
     "publicDirectories": [],
     "identity": "Valley Line — A little world in motion",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "harbor-railway",
@@ -1287,7 +1327,8 @@
     ],
     "publicDirectories": [],
     "identity": "港湾八十七 · 铁路工坊",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "aphelion",
@@ -1308,7 +1349,8 @@
     ],
     "publicDirectories": [],
     "identity": "远日点 · APHELION",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "star-journey",
@@ -1363,7 +1405,8 @@
     ],
     "publicDirectories": [],
     "identity": "星际漫游 · Star Journey",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "mini-world",
@@ -1400,7 +1443,8 @@
     ],
     "publicDirectories": [],
     "identity": "Mini World · A little planet, a big adventure",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "infinity-lanterns",
@@ -1421,7 +1465,8 @@
     ],
     "publicDirectories": [],
     "identity": "無限城 · 万灯之境",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "infinity-living-castle",
@@ -1448,7 +1493,8 @@
     ],
     "publicDirectories": [],
     "identity": "無限城 · 活城",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "voxel-waterfall",
@@ -1473,7 +1519,8 @@
     ],
     "publicDirectories": [],
     "identity": "Voxel Mountain",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "ten-years-later",
@@ -1762,7 +1809,8 @@
     ],
     "publicDirectories": [],
     "identity": "山海来信",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "arthropod",
@@ -1795,7 +1843,8 @@
     ],
     "publicDirectories": [],
     "identity": "Arthropod — A study in motion",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "softie",
@@ -1822,7 +1871,8 @@
     ],
     "publicDirectories": [],
     "identity": "Softie — A little softer.",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "glimmer-worlds",
@@ -1883,7 +1933,8 @@
     ],
     "publicDirectories": [],
     "identity": "微光实验室 · 栖川与弦汐",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "particle-sea",
@@ -1904,7 +1955,8 @@
     ],
     "publicDirectories": [],
     "identity": "星海 · 交互粒子实验室",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "enigma-lab",
@@ -1929,7 +1981,8 @@
     ],
     "publicDirectories": [],
     "identity": "恩尼格玛 · 密码机械实验室",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "latency-archaeology",
@@ -1950,7 +2003,8 @@
     ],
     "publicDirectories": [],
     "identity": "延迟考古学 / Latency Archaeology",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "xinghuo-map",
@@ -1979,7 +2033,8 @@
     ],
     "publicDirectories": [],
     "identity": "星火汇中华",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "chibi-css-art",
@@ -2000,7 +2055,8 @@
     ],
     "publicDirectories": [],
     "identity": "贴贴 · Pure CSS Art",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "pelican-bicycle",
@@ -2021,7 +2077,8 @@
     ],
     "publicDirectories": [],
     "identity": "鹈鹕骑自行车 - SVG 2D 动画",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "oasis-journal",
@@ -2085,7 +2142,8 @@
     ],
     "publicDirectories": [],
     "identity": "画笔生喵 · 水彩画室",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "songjian-tinglan",
@@ -2174,7 +2232,8 @@
     ],
     "publicDirectories": [],
     "identity": "切开才放映",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "veilwalker-arcane-rifts",
@@ -2218,7 +2277,8 @@
     ],
     "publicDirectories": [],
     "identity": "镜界行者",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "ameyori-24",
@@ -2329,7 +2389,8 @@
       "index.html"
     ],
     "identity": "河床实验室 · 芦湾观测站",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "reverse-tide",
@@ -2672,7 +2733,8 @@
       "index.html"
     ],
     "identity": "语言之前 · 一片会学习的海",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "valley-record",
@@ -2712,7 +2774,8 @@
       "index.html"
     ],
     "identity": "深空档案 · Orbital Observatory",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   },
   {
     "id": "little-b612",
@@ -2732,6 +2795,7 @@
       "index.html"
     ],
     "identity": "B612 · 掌中小星球",
-    "enabled": true
+    "enabled": true,
+    "annex": true
   }
 ]
