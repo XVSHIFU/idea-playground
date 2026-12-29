@@ -21,6 +21,12 @@ const volumes = [
 });
 
 (() => {
+  // The hub's static build and local server need the same volume order and
+  // captions as the offline gallery. Do not initialize scene controls in Node.
+  if (typeof document === 'undefined') {
+    module.exports = volumes;
+    return;
+  }
   const index = volumes.findIndex(v => location.pathname.endsWith('/' + v.file));
   if (index < 0) return;
   const params = new URLSearchParams(location.search);

@@ -27,7 +27,9 @@ const root = path.resolve(__dirname, '..');
     await page.goto(preview.url); await page.locator('.project').last().waitFor();
     const catalog = await (await fetch(new URL('catalog.json', preview.url))).json();
     const main = catalog.filter(p => !p.annex);
-    assert.equal(await page.locator('.project').count(), main.length);
+    const album = main.find(p => p.id === 'living-worlds' && p.available);
+    const cards = main.flatMap(p => p.volumes || [p]);
+    assert.equal(await page.locator('.project').count(), cards.length);
     const sky = () => page.locator('.hero').getAttribute('data-sky');
     const initial = await sky();
     for (let i = 0; i < 3; i++) {
@@ -36,8 +38,37 @@ const root = path.resolve(__dirname, '..');
       assert.equal(await sky(), { day: 'dusk', dusk: 'night', night: 'day' }[before]);
     }
     assert.equal(await sky(), initial);
+    if (album) {
+      const { volumes } = album;
+      assert.equal(volumes.filter(v => !v.special).length, 10);
+      assert.equal(await page.locator('.project[data-id="living-worlds"]').count(), 0);
+      assert.equal(await page.locator('.project[data-id^="living-worlds-"]').count(), volumes.length);
+      await page.locator('#worlds-link').click();
+      const stage = page.locator('.volume');
+      const scene = v => stage.locator(`.volume-art[data-id="living-worlds-${v.slug}"] img`).waitFor();
+      const url = v => './projects/living-worlds/worlds/' + v.file;
+      await scene(volumes[0]);
+      assert.equal(await page.locator('.rooms [aria-current]').getAttribute('data-room'), 'worlds');
+      assert.deepEqual(await page.locator('.project h3').allTextContents(), volumes.map(v => v.name));
+      assert.equal(await page.locator('.album-link').getAttribute('href'), album.url);
+      assert.equal(await page.locator('.tour').getAttribute('href'), url(volumes[0]) + '?play=1&tour=1');
+      const visited = () => page.evaluate(() => localStorage.getItem('idea-hub:visited'));
+      const before = await visited();
+      await stage.locator('[data-step="1"]').click();
+      await scene(volumes[1]);
+      assert.equal(await stage.locator('.watch').getAttribute('href'), url(volumes[1]) + '?play=1');
+      assert.equal(await stage.locator('.explore').getAttribute('href'), url(volumes[1]));
+      await page.keyboard.press('ArrowLeft');
+      await scene(volumes[0]);
+      await page.locator('[data-category="特别篇"]').click();
+      await scene(volumes.find(v => v.special));
+      assert.equal(await page.locator('.project').count(), 1);
+      assert.equal(await stage.locator('.explore').isVisible(), false);
+      assert.equal(await stage.locator('.volume-switch').isVisible(), false);
+      assert.equal(await visited(), before, 'Browsing volumes must not mark a scene as played');
+    }
     for (const room of ['annex', 'cinema']) {
-      await page.locator('[data-room="' + room + '"]').click();
+      await page.locator('.rooms [data-room="' + room + '"]').click();
       const expected = room === 'annex' ? catalog.filter(p => p.annex) : main.filter(p => p.category === '科幻放映厅');
       await page.locator(expected.length ? '.project' : '#empty').first().waitFor();
       assert.equal(await page.locator('.project').count(), expected.length);
@@ -66,9 +97,9 @@ const root = path.resolve(__dirname, '..');
       assert.equal(await shot.getAttribute('href'), href);
       assert.equal(await visited(), before, 'Previewing a work must not mark it as played');
     }
-    await page.locator('[data-room="main"]').click();
+    await page.locator('.rooms [data-room="main"]').click();
     await page.locator('.project').first().waitFor();
-    await page.getByRole('searchbox').fill('缓存'); assert.equal(await page.locator('.project').count(), main.filter(p => [p.name,p.description,p.label,p.category].join(' ').includes('缓存')).length);
+    await page.getByRole('searchbox').fill('缓存'); assert.equal(await page.locator('.project').count(), cards.filter(p => [p.name,p.description,p.label,p.category,p.line].join(' ').includes('缓存')).length);
     await page.getByRole('searchbox').fill('not-a-project'); assert.equal(await page.locator('#empty').isVisible(), true);
     await page.locator('#clear').click();
     const popupPromise = page.waitForEvent('popup'); await page.locator('#random').click();

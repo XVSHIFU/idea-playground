@@ -414,7 +414,7 @@ footer .icon { width: 16px }
 .rooms + .tools { margin-top:18px }
 @media(max-width:480px){ .rooms { font-size:14px; margin-top:14px } }
 
-/* The three entrances */
+/* Room entrances */
 .ride-controls { position:absolute; inset:auto -1px -1px auto; width:58%; aspect-ratio:740/284; pointer-events:none }
 .ride-controls button { position:absolute; pointer-events:auto; border-radius:50% }
 .launch { left:12%; top:17%; width:32%; height:53% }

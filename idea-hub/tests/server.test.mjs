@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { mkdtemp, writeFile, unlink, rmdir } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, unlink, rmdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createHub } from '../server.mjs';
@@ -62,4 +62,29 @@ test('occupied port rejects unrelated app; reuses matching app without owning it
     assert.equal((await fetch(hub.url + '/open/test')).status, 200);
   } finally { await hub.close(); }
   assert.equal((await fetch(`http://127.0.0.1:${project.port}`)).status, 200);
+});
+
+test('living-worlds uses the same volume links locally and on Pages', async t => {
+  const project = JSON.parse(await readFile(new URL('../../living-worlds/integration.json', import.meta.url), 'utf8'));
+  const probe = http.createServer();
+  project.port = await listen(probe);
+  await close(probe);
+  const hub = await createHub({ port: 0, catalog: [project] });
+  t.after(hub.close);
+  const [album] = await (await fetch(hub.url + '/catalog.json')).json();
+  assert.equal(album.volumes.filter(v => !v.special).length, 10);
+  const base = hub.url + '/projects/living-worlds/';
+  const first = album.volumes[0];
+  const cover = await fetch(new URL(first.cover, base), { method: 'HEAD' });
+  assert.equal(cover.headers.get('content-type'), 'image/webp');
+  const scene = 'worlds/' + first.file;
+  const origin = 'http://127.0.0.1:' + project.port + '/';
+  for (const query of ['', '?play=1', '?play=1&tour=1']) {
+    const response = await fetch(base + scene + query);
+    assert.equal(response.status, 200);
+    assert.equal(response.url, origin + scene + query);
+  }
+  for (const path of ['integration.json', 'visit.js', 'art/secret.webp', 'worlds/missing.html']) {
+    assert.equal((await fetch(base + path)).status, 404);
+  }
 });

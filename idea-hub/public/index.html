@@ -8,6 +8,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./entrances.css">
+  <link rel="stylesheet" href="./worlds.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body id="top">
@@ -21,6 +22,9 @@
     <symbol id="story" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></symbol>
     <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Zm9-2v6m-3-3h6"/></symbol>
     <symbol id="experiment" viewBox="0 0 24 24"><path d="M8 3h8m-7 0v6l-6 9q-1 3 2 3h14q3 0 2-3l-6-9V3M7 13h10"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 4a1.6 1.6 0 0 1 2.4-1.4l13 8a1.6 1.6 0 0 1 0 2.8l-13 8A1.6 1.6 0 0 1 5.5 20Z"/></symbol>
+    <symbol id="explore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-2.6 6.4-6.4 2.6 2.6-6.4z"/></symbol>
+    <symbol id="tour" viewBox="0 0 24 24"><path d="M3 5h17M3 10h10M3 15h6"/><path fill="currentColor" stroke="none" d="M13.5 12.8a1 1 0 0 1 1.5-.8l7 4.2a1 1 0 0 1 0 1.6L15 22a1 1 0 0 1-1.5-.8Z"/></symbol>
     <symbol id="shorts" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="16" rx="3"/><path d="M5 2h14M10 10l5 3-5 3Z"/></symbol>
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
@@ -78,7 +82,7 @@
               <g transform="rotate(-14 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.2" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></g>
             </svg><span>随机玩一个</span>
           </a>
-          <a id="worlds-link" hidden target="_blank" rel="noopener" aria-label="进入万物生长专题，探索十个微缩世界">
+          <a id="worlds-link" href="?room=worlds" hidden aria-label="进入万物生长专题，探索十个微缩世界">
             <svg class="seedling" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 17Q17 11 21 8"/>
               <path fill="#61d192" d="M18 12Q6 15 4 4Q15 2 18 12Z"/>
@@ -97,6 +101,25 @@
           <svg class="doodle" viewBox="0 0 105 55" aria-hidden="true">
             <path d="M101 4C85 53 40 48 50 23C60 2 93 51 7 39m9-9L5 39l9 12"/>
           </svg>
+        </div>
+      </div>
+      <div class="volume" hidden>
+        <a class="volume-art" draggable="false" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+        <svg class="currents" viewBox="0 0 600 100" preserveAspectRatio="none" fill="none" aria-hidden="true"></svg>
+        <div class="volume-copy">
+          <h1 id="volume-title">万物生长<small aria-label="十卷">十卷</small></h1>
+          <div class="volume-caption" aria-live="polite" aria-atomic="true">
+            <h2><span></span><strong></strong></h2>
+            <p></p>
+          </div>
+          <div class="volume-links">
+            <a class="watch" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>观看生长</span><time></time></a>
+            <a class="explore" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#explore"/></svg>自由探索</a>
+          </div>
+        </div>
+        <div class="volume-switch" role="group" aria-label="切换画面">
+          <button type="button" data-step="-1" aria-label="上一卷" aria-keyshortcuts="ArrowLeft"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+          <button type="button" data-step="1" aria-label="下一卷" aria-keyshortcuts="ArrowRight"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
       </div>
       <div class="heavens" aria-hidden="true"><i class="comet"></i><div class="stars"></div></div>
@@ -253,10 +276,15 @@
       <nav class="rooms" aria-label="展区">
         <a href="./" data-room="main">主馆</a>
         <a href="?room=cinema" data-room="cinema">科幻放映厅</a>
+        <a href="?room=worlds" data-room="worlds" hidden>万物生长</a>
         <a href="?room=annex" data-room="annex">别馆</a>
       </nav>
       <div class="tools">
         <nav id="categories" aria-label="作品分类"></nav>
+        <div class="volume-tools" hidden>
+          <a class="tour" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#tour"/></svg>十卷连播 <time></time></a>
+          <a class="album-link" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#story"/></svg>原版画册</a>
+        </div>
         <label class="sort">
           <svg class="icon" aria-hidden="true"><path d="M3 6h10M3 12h8M3 18h5M18 4v16m-4-4 4 4 4-4"/></svg>
           <select id="sort" aria-label="排列作品">

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 // Same allowlist for Pages and the local server. The HTML is built separately.
-export const HUB_ASSETS = ['style.css', 'entrances.css', 'app.js', 'park.js', 'viewing.js', 'favicon.svg'];
+export const HUB_ASSETS = ['style.css', 'entrances.css', 'worlds.css', 'app.js', 'worlds.js', 'park.js', 'viewing.js', 'favicon.svg'];
 export const PUBLIC_MIME_TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -90,12 +90,31 @@ export async function loadProjects(root = ROOT) {
   return validateProjects(await readJson(path.join(root, 'idea-hub/projects.json')), root);
 }
 
+// The album remains a single deployable project. Its volumes are browsable
+// entries with their own artwork, links and saved IDs in the hub.
+export async function albumMetadata(project, entry) {
+  if (project.id !== 'living-worlds' || !entry) return {};
+  const { default: volumes } = await import('../living-worlds/visit.js');
+  const chapters = [...volumes, {
+    slug: 'christmas', chapter: '圣诞特别篇', name: '今晚，星星坐火车',
+    duration: '0:38', seconds: 38, line: '陪小熊送星星上山，或去雪镇堆雪人、扔雪球。',
+    file: 'christmas.html', cover: './art/christmas.webp', special: true
+  }];
+  for (const volume of chapters) {
+    for (const filename of ['worlds/' + volume.file, volume.cover.slice(2)]) {
+      if (!project.files.includes(filename)) fail('living-worlds: missing public file ' + filename);
+    }
+  }
+  return { volumes: chapters };
+}
+
 export async function publicProject(project, root = ROOT, mode = 'static') {
   const ready = (await Promise.all(project.required.map(file => exists(path.join(root, project.id, file))))).every(Boolean);
   const entry = ready ? project.entry : project.fallback;
   const image = `previews/${project.id}.png`;
   return {
     id: project.id, ...(project.annex ? { annex: true } : {}), name: project.name, category: project.category, description: project.description,
+    ...await albumMetadata(project, entry),
     hint: project.hint, label: project.label, color: project.color, available: !!entry,
     action: entry === project.fallback ? project.fallbackLabel || '打开试玩材料' : '进入体验',
     url: mode === 'static' ? `./projects/${project.id}/${entry}` : `./open/${project.id}`,

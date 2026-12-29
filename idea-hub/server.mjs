@@ -2,7 +2,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { HUB_ASSETS, PUBLIC_MIME_TYPES as mime } from '../tools/catalog.mjs';
+import { albumMetadata, HUB_ASSETS, PUBLIC_MIME_TYPES as mime } from '../tools/catalog.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const exists = async file => { try { return (await stat(file)).isFile(); } catch { return false; } };
@@ -65,16 +65,38 @@ export async function createHub({ port = Number(process.env.PORT || 4200), catal
   }
   const server = http.createServer(async (req, res) => {
     try {
-      const route = new URL(req.url, 'http://localhost').pathname;
+      const requestURL = new URL(req.url, 'http://localhost');
+      const route = requestURL.pathname;
       if (!['GET', 'HEAD'].includes(req.method)) return send(res, 405, 'Method not allowed');
       if (route === '/api/health') return send(res, 200, JSON.stringify({ app: 'idea-hub' }), mime['.json']);
       if (route === '/api/projects' || route === '/catalog.json') {
         const publicProjects = await Promise.all(projects.map(async p => {
           const entry = await entryFor(p);
           return { id: p.id, ...(p.annex ? { annex: true } : {}), name: p.name, category: p.category, description: p.description, hint: p.hint, label: p.label, color: p.color,
+            ...await albumMetadata(p, entry),
             available: !!entry, action: entry === p.fallback ? p.fallbackLabel : '进入体验', url: `./open/${p.id}`, preview: await exists(path.join(root, 'public/previews', `${p.id}.png`)) ? `./previews/${p.id}.png` : null };
         }));
         return send(res, 200, JSON.stringify(publicProjects), mime['.json']);
+      }
+      // Match Pages URLs for volume artwork. Open the actual scenes on their
+      // own local server so storage and navigation keep the original origin.
+      const album = '/projects/living-worlds/';
+      if (route.startsWith(album)) {
+        const project = projects.find(p => p.id === 'living-worlds');
+        const file = route.slice(album.length);
+        if (!project?.files.includes(file)) return send(res, 404, 'Not found');
+        if (file.startsWith('art/')) {
+          return serveFile({ method: req.method, url: '/' + file }, res,
+            path.resolve(baseDirectory, project.directory), project.files);
+        }
+        if (!file.startsWith('worlds/') || !file.endsWith('.html')) return send(res, 404, 'Not found');
+        await ensureProject(project);
+        const target = new URL('/' + file, 'http://127.0.0.1:' + project.port);
+        for (const key of ['play', 'tour']) {
+          if (requestURL.searchParams.get(key) === '1') target.searchParams.set(key, '1');
+        }
+        res.writeHead(302, { Location: target.href, 'Cache-Control': 'no-store' });
+        return res.end();
       }
       if (route.startsWith('/open/')) {
         const project = projects.find(p => route === `/open/${p.id}`);
