@@ -1,3 +1,6 @@
+import { greetCat, setupPark } from './park.js';
+import { createViewer } from './viewing.js';
+
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -44,7 +47,7 @@ let projects = [];
 let category = '全部';
 let view = 'discover';
 let loaded = false;
-let randomProject;
+let randomProject, showcase;
 let visibleProjects = [];
 const search = $('#search');
 const sort = $('#sort');
@@ -68,7 +71,7 @@ let favorites = readList('favorites');
 
 function inView() {
   if (view === 'discover') {
-    if (sort.value === 'oldest') return projects;
+    if (sort.value === 'oldest' || (room === 'cinema' && category === '微光三部曲' && sort.value === 'curated')) return projects;
     const latest = projects.slice().reverse();
     if (sort.value === 'latest') return latest;
     const picks = featured.map(id => projects.find(p => p.id === id)).filter(Boolean);
@@ -78,14 +81,30 @@ function inView() {
   return ids.slice().reverse().map(id => projects.find(p => p.id === id)).filter(Boolean);
 }
 
+// The theater is already a category, so use the series marked on its cards.
+const cinemaIcons = new Map([
+  ['全部','all'], ['刘慈欣','story'], ['微光三部曲','spark'],
+  ['自由探索','scene'], ['AI 与未来','experiment'], ['短片合集','shorts']
+]);
+
+function groupFor(p) {
+  if (room !== 'cinema') return p.category;
+  const [series, type] = p.label.split(' · ');
+  if (series === 'AI' || series === '未来') return 'AI 与未来';
+  if (series === '原创' && type === '四部曲') return '短片合集';
+  if (type === '自由探索') return type;
+  return series;
+}
+
 function buildFilters() {
-  const names = [...new Set(projects.map(p => p.category))];
-  const primary = [...categoryIcons.keys()].filter(c => c === '全部' || names.includes(c));
+  const names = [...new Set(projects.map(groupFor))];
+  const icons = room === 'cinema' ? cinemaIcons : categoryIcons;
+  const primary = [...icons.keys()].filter(c => c === '全部' || names.includes(c));
   const limit = 2 + categoryBreaks.filter(query => query.matches).length;
   const main = primary.slice(0, limit);
-  const extra = [...primary.slice(limit), ...names.filter(c => !categoryIcons.has(c))];
+  const extra = [...primary.slice(limit), ...names.filter(c => !icons.has(c))];
   const button = c => `<button class="category" data-category="${escape(c)}" aria-pressed="false">
-    ${categoryIcons.has(c) ? icon(categoryIcons.get(c)) : ''}
+    ${icons.has(c) ? icon(icons.get(c)) : ''}
     ${c === '全部' ? '全部<span class="suffix">作品</span><span id="total"></span>' : escape(c)}</button>`;
   filters.innerHTML = main.map(button).join('') + (extra.length ? `
     <details class="more">
@@ -115,6 +134,10 @@ function chooseRandom() {
     link.removeAttribute('href');
     return;
   }
+  const single = pool.length === 1;
+  link.querySelector('.icon').toggleAttribute('hidden', single);
+  link.querySelector('span').textContent = room === 'annex' ? (single ? '查看相片' : '抽张相片') :
+    room === 'cinema' ? (single ? '查看电影票' : '随机看一部') : single ? '打开作品' : '随机玩一个';
   const choices = pool.length > 1 ? pool.filter(p => p !== randomProject) : pool;
   randomProject = choices[Math.floor(Math.random() * choices.length)];
   link.href = randomProject.url;
@@ -131,8 +154,9 @@ function projectCard(p) {
   const imageStyle = crop ? `style="--zoom:${crop[0]};--x:${crop[1]}%;--y:${crop[2]}%"` : '';
   const link = p.available ? `href="${escape(p.url)}" target="_blank" rel="noopener" title="${escape(p.hint)}"` : 'aria-disabled="true"';
   const label = categoryIcons.get(p.category) || 'other';
+  const ticket = room === 'cinema' && p.preview && p.available;
   return `<article class="project" data-id="${id}">
-    <a data-id="${id}" ${link} aria-label="${p.available ? escape(p.action) : '暂不可用'}：${name}">
+    <a data-id="${id}" ${link} ${ticket ? 'aria-haspopup="dialog"' : ''} aria-label="${ticket ? '查看电影票' : p.available ? escape(p.action) : '暂不可用'}：${name}">
       <div class="preview" style="background:${escape(p.color)}">
         <span class="fallback">${name}</span>
         ${p.preview ? `<img src="${escape(p.preview)}" alt="" loading="lazy" ${imageStyle}>` : ''}
@@ -155,12 +179,13 @@ function render() {
     const text = [p.name, p.description, p.label, p.category].join(' ').toLowerCase();
     return text.includes(query) || (p.id === 'living-worlds' && worldTitles.includes(query));
   });
-  visibleProjects = matches.filter(p => category === '全部' || p.category === category);
+  visibleProjects = matches.filter(p => category === '全部' || groupFor(p) === category);
   const summary = $('#summary');
-  const compact = room !== 'main' || view !== 'discover' || query !== '';
+  const compact = view !== 'discover' || query !== '';
   $('.hero').classList.toggle('compact', compact);
+  showcase?.sync(visibleProjects, compact);
   summary.hidden = !compact;
-  summary.textContent = room !== 'main' && !query && view === 'discover' ? roomLink.textContent : view === 'discover' ? '搜索结果' : view === 'recent' ? '最近玩过' : '我的收藏';
+  summary.textContent = view === 'discover' ? '搜索结果' : view === 'recent' ? '最近玩过' : '我的收藏';
   $('.sort').hidden = view !== 'discover';
   updateFilters(matches.length);
   $('#result-count').textContent = `${category}，${visibleProjects.length} 个小创意`;
@@ -279,6 +304,25 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a[data-id][href]');
   if (!link) return;
   const id = link.dataset.id;
+  // Keep alternate clicks and the links in the viewer as ordinary new-tab links.
+  const peek = !event.defaultPrevented && !event.button && !event.ctrlKey && !event.metaKey &&
+    !event.shiftKey && !event.altKey && !link.closest('#viewer');
+  const item = peek && room !== 'main' && projects.find(p => p.id === id);
+  if (item?.preview && (room === 'cinema' || link.matches('.shot, #random'))) {
+    event.preventDefault();
+    showcase.pause();
+    const pool = visibleProjects.filter(p => p.available && p.preview);
+    const numberOf = hero.classList.contains('compact') ? p => pool.indexOf(p) + 1 : showcase.numberOf;
+    if (room === 'cinema') {
+      const source = link.matches('.now') ? $('.shot.current') : link;
+      viewer.screen(item, numberOf(item), source.querySelector('.picture, .preview'));
+    } else {
+      viewer.inspect(item, pool, link.matches('.shot') ? link : null, numberOf);
+    }
+    if (link.id === 'random') chooseRandom();
+    return;
+  }
+  if (link.closest('#viewer')) viewer.close();
   visited = visited.filter(item => item !== id).concat(id);
   saveList('visited', visited);
   if (view === 'recent') setTimeout(render, 0);
@@ -286,6 +330,7 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('keydown', event => {
+  if ($('#viewer').open) return;
   if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && event.target !== search) {
     event.preventDefault();
     search.focus();
@@ -304,4 +349,308 @@ window.addEventListener('storage', event => {
     render();
   }
 });
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const hero = $('.hero');
+hero.dataset.room = room;
+greetCat(reduced);
+const viewer = createViewer(reduced);
+if (room === 'main') {
+  setupPark(hero, reduced);
+} else {
+  $('#intro-title').textContent = roomLink.textContent;
+  $('.intro-copy').hidden = true;
+  showcase = setupShowcase();
+}
+
+// Keep the film and prints attached to a continuous position in frame widths.
+// Only the far ends of the strip are recycled, never the images under the pointer.
+function setupShowcase() {
+  const cinema = room === 'cinema';
+  const stage = $('.showcase');
+  const axis = $('.axis');
+  const strip = $('.frames');
+  const control = $('.transport');
+  const ruler = $('.transport input');
+  const title = $('.now');
+  const counter = $('.position');
+  const captions = $('.selection');
+  const number = n => String(n).padStart(2, '0');
+  const wrap = n => (n % items.length + items.length) % items.length;
+  const key = 'idea-hub:strip:' + room;
+  const shots = new Map();
+  let items = [], position = 0, center = null, gesture, inertia, velocity = 0;
+  let lastSelection, suppressClick = false, saveTimer;
+  const bonus = $('.bonus');
+  $('#random').setAttribute('aria-haspopup', 'dialog');
+  if (cinema) title.setAttribute('aria-haspopup', 'dialog');
+  const cue = cinema ? '拖动胶片' : '拖动相片';
+  const action = cinema ? '查看电影票' : '翻看相片';
+  function revealBonus() {
+    if (cinema && items.length > 2) bonus.hidden = false;
+  }
+  bonus.onclick = () => {
+    if (bonus.hidden) return;
+    pause();
+    bonus.hidden = true;
+    ruler.focus({preventScroll:true});
+    viewer.studio();
+  };
+  $('.gesture').textContent = cue;
+  ruler.setAttribute('aria-label', cue + '，用左右方向键选择，回车' + action);
+
+  function makeFrame(slot) {
+    const idx = wrap(slot), p = items[idx];
+    const a = document.createElement('a');
+    a.href = p.url;
+    a.dataset.id = p.id;
+    a.dataset.number = number(idx + 1);
+    a.tabIndex = -1;
+    a.draggable = false;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.setAttribute('aria-label', action + '，' + p.name);
+    a.setAttribute('aria-haspopup', 'dialog');
+    a.title = action + ' · ' + p.name;
+    a.className = 'shot';
+    if (!cinema) a.dataset.paper = idx % 4;
+    const photo = document.createElement('span');
+    photo.className = 'picture';
+    const img = new Image();
+    img.alt = '';
+    img.draggable = false;
+    img.decoding = 'async';
+    if (!cinema && framing[p.id]) {
+      const [zoom, x, y] = framing[p.id];
+      img.style.transformOrigin = img.style.objectPosition = x + '% ' + y + '%';
+      img.style.transform = 'scale(' + zoom + ')';
+    }
+    img.onerror = () => { photo.textContent = p.name; };
+    img.src = p.preview;
+    photo.append(img);
+    const caption = document.createElement('span');
+    caption.className = 'legend';
+    caption.textContent = p.name;
+    a.append(photo, caption);
+    if (!cinema) {
+      const fold = document.createElement('span');
+      fold.className = 'peel';
+      fold.textContent = '翻面';
+      a.append(fold);
+    }
+    return a;
+  }
+
+  function draw(next) {
+    // A pair has enough room for both originals. Keep it finite instead of
+    // showing the same cover on both sides of the selected work.
+    const short = items.length <= 2;
+    position = short ? Math.max(0, Math.min(items.length - 1, next)) : next;
+    if (position !== next) velocity = 0;
+    const near = Math.round(position);
+    if (near !== center) {
+      center = near;
+      const first = short ? 0 : near - 3;
+      const last = short ? items.length - 1 : near + 3;
+      for (const [slot, a] of shots) {
+        if (slot < first || slot > last) {
+          a.remove();
+          shots.delete(slot);
+        }
+      }
+      for (let slot = first; slot <= last; slot++) {
+        if (!shots.has(slot)) {
+          const a = makeFrame(slot);
+          shots.set(slot, a);
+          strip.append(a);
+        }
+        const a = shots.get(slot);
+        a.style.left = (short ? slot : slot - near) * 100 + '%';
+        a.classList.toggle('current', slot === near);
+      }
+      const idx = wrap(near), p = items[idx];
+      title.href = p.url;
+      title.dataset.id = p.id;
+      title.querySelector('span').textContent = p.name;
+      title.title = p.name;
+      counter.textContent = number(idx + 1) + ' / ' + number(items.length);
+      ruler.setAttribute('aria-valuetext', (idx + 1) + '，' + p.name);
+    }
+    const fraction = position - near;
+    const offset = items.length === 2 ? 0.24 + position * 0.52 : fraction;
+    strip.style.transform = 'translate3d(' + (-100 * offset) + '%,0,0)';
+    ruler.value = Math.min(items.length - 1, Math.max(0, wrap(near) + fraction));
+  }
+
+  function remember() {
+    if (!items.length || lastSelection !== '全部:curated') return;
+    const id = items[wrap(center)].id;
+    try { sessionStorage.setItem(key, JSON.stringify([id, position - center])); } catch {}
+  }
+
+  function stop() {
+    cancelAnimationFrame(inertia);
+    clearTimeout(saveTimer);
+    velocity = 0;
+    stage.classList.remove('coasting');
+  }
+
+  function pause() {
+    stop();
+    remember();
+  }
+
+  // Exponential friction in real time, with no snapping to integer frames.
+  function coast() {
+    if (reduced.matches || Math.abs(velocity) < 0.0002) return remember();
+    stage.classList.add('coasting');
+    let last = performance.now();
+    function tick(now) {
+      const elapsed = Math.min(64, Math.max(0, now - last));
+      last = now;
+      const decay = Math.exp(-elapsed / 215);
+      draw(position + velocity * 215 * (1 - decay));
+      velocity *= decay;
+      if (Math.abs(velocity) > 0.00009 && !reduced.matches) inertia = requestAnimationFrame(tick);
+      else { stop(); remember(); }
+    }
+    inertia = requestAnimationFrame(tick);
+  }
+
+  function pitch() {
+    return axis.offsetWidth * (items.length === 2 ? 0.52 : 1);
+  }
+  stage.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || items.length < 2) return;
+    suppressClick = Math.abs(velocity) > 0.001;
+    // Keep a tap on its original link, even if a fast swipe leaves the banner.
+    e.target.setPointerCapture(e.pointerId);
+    stop();
+    gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, at: position,
+      last: e.clientX, time: e.timeStamp, pitch: pitch(), moving: false };
+  });
+
+  stage.addEventListener('pointermove', e => {
+    const g = gesture;
+    if (!g || g.id !== e.pointerId || items.length < 2) return;
+    const dx = e.clientX - g.x;
+    if (!g.moving) {
+      if (Math.abs(e.clientY - g.y) > 8) suppressClick = true;
+      if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(e.clientY - g.y)) return;
+      stage.setPointerCapture(g.id);
+      g.moving = suppressClick = true;
+      stage.classList.add('dragging');
+    }
+    const dt = e.timeStamp - g.time;
+    if (dt > 0) {
+      const sample = (g.last - e.clientX) / g.pitch / Math.max(8,dt);
+      velocity += (sample - velocity) * (1 - Math.exp(-dt / 32));
+      g.last = e.clientX;
+      g.time = e.timeStamp;
+    }
+    draw(g.at - dx / g.pitch);
+  });
+
+  function finish(e) {
+    if (!gesture || gesture.id !== e.pointerId) return;
+    const g = gesture;
+    gesture = null;
+    stage.classList.remove('dragging');
+    if (!g.moving) return;
+    if (e.type !== 'pointerup' || e.timeStamp - g.time > 75) velocity = 0;
+    velocity = Math.min(0.016, Math.max(-0.016, velocity));
+    if (Math.abs(velocity) > .006 && Math.abs(position - g.at) > .32) revealBonus();
+    coast();
+  }
+  // Handled horizontal swipes must not start a native fling, which can eat
+  // the next tap. Vertical scroll and two-finger zoom belong to the browser.
+  stage.addEventListener('touchmove', e => {
+    if (gesture?.moving && e.touches.length === 1 && e.cancelable) e.preventDefault();
+  }, {passive:false});
+  stage.addEventListener('pointerup', finish);
+  stage.addEventListener('pointercancel', finish);
+  // Touch transfers implicit capture from a frame to the track on first move.
+  stage.addEventListener('lostpointercapture', e => { if (e.target === stage) finish(e); });
+  stage.addEventListener('dragstart', e => e.preventDefault());
+  stage.addEventListener('click', e => {
+    if (suppressClick && e.detail) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  stage.addEventListener('wheel', e => {
+    if (gesture || items.length < 2 || e.ctrlKey || e.metaKey) return;
+    if (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    const delta = e.deltaX || e.deltaY;
+    const width = pitch();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? width : 1;
+    e.preventDefault();
+    stop();
+    if (Math.abs(delta * unit / width) > .8) revealBonus();
+    draw(position + delta * unit / width);
+    saveTimer = setTimeout(remember, 160);
+  }, {passive:false});
+
+  ruler.addEventListener('pointerdown', stop);
+  ruler.addEventListener('input', () => {
+    stop();
+    if (Math.abs(ruler.valueAsNumber - wrap(center)) >= 5) revealBonus();
+    draw(ruler.valueAsNumber);
+    saveTimer = setTimeout(remember, 160);
+  });
+  ruler.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      return shots.get(center)?.click();
+    }
+    const target = { ArrowLeft:center-1, ArrowRight:center+1, ArrowUp:center+1, ArrowDown:center-1,
+      Home:0, End:items.length-1, PageUp:center+5, PageDown:center-5 }[e.key];
+    if (target === undefined) return;
+    if (e.key === 'PageUp' || e.key === 'PageDown') revealBonus();
+    e.preventDefault();
+    stop();
+    draw(target);
+    remember();
+  });
+  window.addEventListener('pagehide', () => { stop(); remember(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { stop(); remember(); }
+  });
+
+  function sync(list, compact) {
+    if (compact) { stop(); remember(); return; }
+    const selection = category + ':' + sort.value;
+    if (selection === lastSelection) return;
+    bonus.hidden = true;
+    stop();
+    remember();
+    suppressClick = false;
+    lastSelection = selection;
+    items = list.filter(p => p.available && p.preview);
+    stage.hidden = captions.hidden = !items.length;
+    control.hidden = items.length < 2;
+    stage.classList.toggle('single', items.length === 1);
+    stage.classList.toggle('pair', items.length === 2);
+    if (!items.length) return;
+    let start = 0;
+    if (selection === '全部:curated') {
+      const opening = cinema ? ['beyond-window', 'fleet-drop', 'unveil-sky'] : ['one-more-fish','cloudline'];
+      for (const id of opening.reverse()) {
+        const at = items.findIndex(p => p.id === id);
+        if (at > 0) items.unshift(...items.splice(at,1));
+      }
+      try {
+        const [id, offset] = JSON.parse(sessionStorage.getItem(key) || '[]');
+        const index = items.findIndex(p => p.id === id);
+        if (index >= 0 && Number.isFinite(offset) && Math.abs(offset) <= 0.5) start = index + offset;
+      } catch {}
+    }
+    strip.replaceChildren();
+    shots.clear();
+    center = null;
+    ruler.max = items.length - 1;
+    draw(start);
+  }
+  return { sync, pause, numberOf: item => items.indexOf(item) + 1 };
+}
 load();

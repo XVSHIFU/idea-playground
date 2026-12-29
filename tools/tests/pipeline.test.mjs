@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { mkdtemp, mkdir, writeFile, readFile, rm, unlink, realpath } from 'node:fs/promises';
 import { createProject, registerProject } from '../project.mjs';
-import { loadProjects, readJson, validateProjects, exists } from '../catalog.mjs';
+import { HUB_ASSETS, loadProjects, readJson, validateProjects, exists } from '../catalog.mjs';
 import { buildSite } from '../build.mjs';
 import { createPreview } from '../preview.mjs';
 
@@ -17,7 +17,13 @@ async function fixture(t) {
   });
   await mkdir(path.join(root, 'idea-hub/public'), { recursive: true });
   await writeFile(path.join(root, 'idea-hub/projects.json'), '[]');
-  for (const [name, text] of Object.entries({ 'index.html': '<title>Hub</title><a href="./open/test-project">Go</a>', 'app.js': "fetch('./catalog.json')", 'style.css': 'body{}', 'favicon.svg': '<svg/>' })) await writeFile(path.join(root, 'idea-hub/public', name), text);
+  const samples = {
+    'index.html': '<title>Hub</title><a href="./open/test-project">Go</a>',
+    'app.js': "fetch('./catalog.json')", 'style.css': 'body{}', 'favicon.svg': '<svg/>'
+  };
+  for (const name of ['index.html', ...HUB_ASSETS]) {
+    await writeFile(path.join(root, 'idea-hub/public', name), samples[name] || '');
+  }
   return root;
 }
 

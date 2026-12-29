@@ -7,7 +7,8 @@
   <title>小创意游乐场</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./entrances.css">
+  <script type="module" src="./app.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#collection">跳到作品</a>
@@ -20,12 +21,31 @@
     <symbol id="story" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></symbol>
     <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Zm9-2v6m-3-3h6"/></symbol>
     <symbol id="experiment" viewBox="0 0 24 24"><path d="M8 3h8m-7 0v6l-6 9q-1 3 2 3h14q3 0 2-3l-6-9V3M7 13h10"/></symbol>
+    <symbol id="shorts" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="16" rx="3"/><path d="M5 2h14M10 10l5 3-5 3Z"/></symbol>
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></symbol>
   </svg>
 
   <header class="wrap masthead">
-    <a class="brand" href="./"><img src="./favicon.svg" width="46" height="42" alt="">小创意游乐场</a>
+    <div class="brand">
+      <button id="mascot" aria-label="和小蓝猫打招呼" title="和小蓝猫打招呼">
+        <svg width="46" height="42" aria-hidden="true" viewBox="0 0 56 50">
+          <g stroke="#171c30" stroke-linejoin="round" stroke-width="2.7">
+            <path fill="#4262fa" d="M3 33Q3 25 10 17C8 4 13 1 20 12Q26 10 30 12C36 0 43 5 40 16Q49 22 49 35C49 49 38 48 34 43Q26 45 19 43C12 49 2 48 3 33Z"/>
+            <path fill="#ffda48" stroke-width="2.2" d="M46 2Q47 9 54 10Q48 11 46 18Q44 11 38 10Q44 9 46 2Z"/>
+          </g>
+          <g class="smile"><g fill="#fff"><ellipse cx="17" cy="26" rx="2.7" ry="4.7"/><ellipse cx="34" cy="25" rx="2.7" ry="4.7"/></g>
+          <path d="M21 32q5 6 10-1" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.8"/>
+          </g>
+          <g stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+            <path class="wink" d="M14 24l6 2-6 2m20-7v6M20 32q7 7 12-1"/>
+            <path class="happy" d="M12 27q4-9 9 0m8-1q4-9 9 0M19 31q8 15 14-1Z"/>
+            <path class="surprise" d="M16 22v6m18-7v6M22 35a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/>
+          </g>
+        </svg>
+      </button>
+      <a href="./">小创意游乐场</a>
+    </div>
     <nav id="views" aria-label="游乐场">
       <button data-view="discover" aria-pressed="true">
         <svg class="icon" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>发现
@@ -45,12 +65,18 @@
       <div class="intro">
         <h2 id="summary" hidden></h2>
         <h1 id="intro-title">今天，玩点<span>不一样的<svg viewBox="0 0 190 18" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffd03d" d="M2 12Q78-4 187 5L184 14Q90 8 3 18Z"/></svg></span>。</h1>
-        <p>不必有目的，玩一会儿就好。</p>
+        <p class="intro-copy">不必有目的，玩一会儿就好。</p>
+        <p class="selection" hidden>
+          <a class="now" target="_blank" rel="noopener">
+            <span></span>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+        </p>
         <div class="hero-actions">
           <a id="random" href="#collection">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
               <g transform="rotate(-14 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.2" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></g>
-            </svg>随机玩一个
+            </svg><span>随机玩一个</span>
           </a>
           <a id="worlds-link" hidden target="_blank" rel="noopener" aria-label="进入万物生长专题，探索十个微缩世界">
             <svg class="seedling" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -64,20 +90,46 @@
             <span>万物生长<span class="topic">专题</span></span>
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
           </a>
+          <label class="transport" hidden>
+            <span class="gesture"></span><span class="position" aria-hidden="true"></span>
+            <input type="range" min="0" step="any" value="0" aria-controls="gallery-strip">
+          </label>
           <svg class="doodle" viewBox="0 0 105 55" aria-hidden="true">
             <path d="M101 4C85 53 40 48 50 23C60 2 93 51 7 39m9-9L5 39l9 12"/>
           </svg>
         </div>
       </div>
+      <div class="heavens" aria-hidden="true"><i class="comet"></i><div class="stars"></div></div>
+      <button id="sun" aria-label="切换游乐场时段" hidden>
+        <svg viewBox="0 0 84 84" aria-hidden="true" stroke="currentColor" stroke-width="3.1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <g class="daylight">
+            <path class="rays" d="M42 5v7m0 60v7M5 42h7m60 0h7M16 16l5 5m42 42 5 5m0-52-5 5M21 63l-5 5"/>
+            <circle cx="42" cy="42" r="24" fill="#ffda48"/>
+            <path d="M33 37v4m18-4v4m-14 6q5 6 10 0"/>
+            <path d="M28 45h3m22 0h3" stroke="#ff945b" stroke-width="4"/>
+          </g>
+          <g class="evening">
+            <path d="M42 6v7M15 18l6 6m48-6-6 6M7 40h6m58 0h6"/>
+            <circle cx="42" cy="44" r="24" fill="#ff8c4b"/>
+            <path d="M30 38q3 4 7 0m10 0q3 4 7 0m-15 6q3 3 6 0"/>
+            <path fill="#fff2c4" d="M11 52h60a5 5 0 0 1 0 10H57a5 5 0 0 1-1 10H35a5 5 0 0 1 0-10H11a5 5 0 0 1 0-10Z"/>
+          </g>
+          <g class="moonlight">
+            <path fill="#ffdf82" d="M54 11A31 31 0 1 0 73 52C50 61 30 31 54 11Z"/>
+            <path d="M21 41q4 4 8-1m6-3q3 3 6-1m-10 12q3 3 7-1"/>
+            <path d="M63 16q1 10 10 11-9 2-10 12-2-10-11-12 9-2 11-11Z" fill="#fff6cc" stroke-width="2.6"/>
+          </g>
+        </svg>
+      </button>
       <svg class="park" viewBox="0 0 740 284" aria-hidden="true" fill="none" stroke="#1a2035" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
         <defs>
           <path id="shine" fill="#ffcf36" d="M0-16Q3-3 13 0Q3 2 0 15Q-2 3-13 0Q-3-3 0-16Z"/>
-          <path id="cloud" fill="#fffefa" stroke="none" d="M0 0q2-25 30-22c12-47 85-47 94 2q31-11 37 20Z"/>
+          <path id="cloud" fill="currentColor" stroke="none" d="M0 0q2-25 30-22c12-47 85-47 94 2q31-11 37 20Z"/>
           <path id="rail" d="M-65 328C85 307 140 170 313 179S550 360 802 120"/>
           <g id="cabin" stroke-width="2.4">
             <path d="M0 0v12"/>
             <rect x="-15" y="9" width="30" height="25" rx="9" fill="currentColor"/>
-            <path d="M-15 23v-6q0-8 9-8H6q9 0 9 8v6Z" fill="#fffcf1"/>
+            <path d="M-15 23v-6q0-8 9-8H6q9 0 9 8v6Z" fill="var(--window, #fffcf1)"/>
             <path d="M0 9v14"/>
             <circle r="3.8" fill="#fff"/>
           </g>
@@ -91,7 +143,7 @@
           <use href="#cloud" transform="translate(-86 167) scale(1.2)"/>
           <use href="#cloud" transform="translate(292 120) scale(.91)"/>
           <use href="#cloud" transform="translate(581 94) scale(1.3)"/>
-          <use href="#cloud" transform="translate(15 47) scale(.46)"/>
+          <use href="#cloud" transform="translate(-26 80) scale(.4)"/>
         </g>
         <path fill="#fffefa" stroke="none" d="M-600 284q30-38 65-26 23-39 70-4 43-3 53 30H-160q5-41 66-29 31-80 110-31 16-33 81-23 11-93 155-30 87-20 167 38 60-48 155 11 16-71 78-59 10-57 88-46v169Z"/>
         <path fill="#99dccc" stroke="none" d="M-55 284q186-58 277-35c59-90 147-99 241-35q79-92 183-17 70-56 105-51v146Z"/>
@@ -102,11 +154,12 @@
         <circle cx="116" cy="47" r="4" fill="#fff"/>
 
         <!-- Ferris wheel with upright gondolas -->
-        <g transform="translate(543 129)">
+        <g class="big-wheel" transform="translate(543 129)">
           <path fill="#fffaf0" d="m-5 0-65 150h17L0 16l53 134h17L5 0Z"/>
           <g class="rotor" stroke-width="2.2">
             <circle r="101" stroke-width="4"/>
             <circle r="87"/>
+            <circle class="bulbs" r="94" stroke="#ffef94" stroke-width="5" stroke-dasharray=".1 13.32"/>
             <path d="M-101 0h202M0-101v202M-71-71 71 71M-71 71 71-71M-38-80 38 80M-80-38 80 38M-80 38 80-38M-38 80 38-80"/>
             <circle r="39" stroke-width="3"/>
             <g transform="translate(0 -101)"><use class="swing" href="#cabin" color="#ff7556"/></g>
@@ -141,9 +194,10 @@
           <use href="#rail" stroke-dasharray="3 13" stroke-width="16" stroke-linecap="butt"/>
           <use href="#rail" stroke-width="11" y="-9"/>
           <use href="#rail" stroke="#ff9e41" stroke-width="5.5" y="-9"/>
+          <use class="bulbs" href="#rail" stroke="#fff5aa" stroke-dasharray=".1 16" stroke-width="5" y="9"/>
         </g>
         <!-- Coaster car and passengers -->
-        <g transform="translate(229 188) rotate(-15)" stroke-width="3.6">
+        <g id="coaster" transform="translate(229 188) rotate(-15)" stroke-width="3.6">
           <use href="#wheel" x="-75" y="-6"/>
           <use href="#wheel" x="68" y="-4"/>
           <g class="riders">
@@ -183,6 +237,16 @@
         <path fill="#bee576" d="M644 304q0-32 40-33 0-26 35-25 5-22 39-21v79Z"/>
         <path d="m79 281 9-5m-26 1 3-6m649-2 1-7m9 10 6-6"/>
       </svg>
+      <div class="ride-controls">
+        <button class="launch" aria-label="让过山车滑行，向右拖动或按右方向键起飞" title="试试向右拖动过山车"></button>
+        <button class="whirl" aria-label="转动摩天轮" title="转动摩天轮"></button>
+      </div>
+      <button class="bonus" hidden aria-haspopup="dialog" aria-label="放映零号胶片，星星画室" title="零号胶片 · 星星画室">
+        <img src="./favicon.svg" alt="" width="31" height="28"><span>00 ✦</span>
+      </button>
+      <div class="showcase" hidden>
+        <div class="axis"><div id="gallery-strip" class="frames"></div></div>
+      </div>
     </section>
 
     <section id="collection" aria-label="作品目录">
@@ -219,6 +283,64 @@
       <a href="#top">回到顶部 <svg class="icon" aria-hidden="true"><use href="#up"/></svg></a>
     </footer>
   </main>
+  <dialog id="viewer" aria-label="作品预览">
+    <button type="button" class="dismiss" aria-label="关闭预览" title="关闭（Esc）">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+    <article class="screening" hidden>
+      <div class="projection"><img alt=""></div>
+      <div class="ticket">
+        <div class="bill">
+          <div class="imprint"><img src="./favicon.svg" alt="" width="24" height="22">科幻放映厅<span></span></div>
+          <h2></h2>
+          <p></p>
+        </div>
+        <div class="stub">
+          <span class="serial"></span>
+          <div class="barcode" aria-hidden="true"></div>
+          <a class="admit" target="_blank" rel="noopener">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 2Q3 0 5 1L14 7Q15 8 14 9L5 15Q3 16 3 14Z" fill="currentColor"/></svg>
+            检票入场
+          </a>
+        </div>
+      </div>
+    </article>
+    <article class="postcard" hidden>
+      <div class="album">
+        <div class="print">
+          <div class="front">
+            <div class="photo-window"><img class="postcard-photo" alt=""></div>
+            <strong></strong>
+          </div>
+          <div class="back">
+            <div class="postage" aria-hidden="true"><img src="./favicon.svg" alt=""><i></i></div>
+            <div class="imprint">小创意游乐场　/　别馆</div>
+            <h2></h2>
+            <p class="story"></p>
+            <p class="instructions"></p>
+            <div class="postmark"><span></span><span class="serial"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="photo-actions">
+        <button class="turn">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 0 1 15-4l2 3m0-6v6h-6M20 14a8.5 8.5 0 0 1-15 4l-2-3m0 6v-6h6"/></svg>
+          <span>翻面</span>
+        </button>
+        <button class="draw">再抽一张</button>
+        <a class="open-print" target="_blank" rel="noopener">打开作品 <svg class="icon" aria-hidden="true"><use href="#up" transform="rotate(45 12 12)"/></svg></a>
+      </div>
+    </article>
+    <article class="star-studio" hidden>
+      <canvas aria-label="星空画布，拖动连成星座，也可以用方向键移动、空格落笔" tabindex="0"></canvas>
+      <div class="studio-copy">
+        <span>00　/　隐藏放映</span>
+        <h2>星星画室</h2>
+        <p>在夜空里画一笔，连成自己的星座。</p>
+      </div>
+      <button class="clear-sky">重新画</button>
+    </article>
+  </dialog>
   <noscript>请启用 JavaScript 查看作品目录。你也可以直接<a href="./open/link-creatures">进入链接生物</a>。</noscript>
 </body>
 </html>

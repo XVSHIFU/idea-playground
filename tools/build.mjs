@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { mkdir, readFile, writeFile, copyFile, rm, lstat, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { ROOT, loadProjects, collectPublicFiles, publicProject, inside } from './catalog.mjs';
+import { HUB_ASSETS, ROOT, loadProjects, collectPublicFiles, publicProject, inside } from './catalog.mjs';
 
 export async function buildSite(root = ROOT) {
   root = await realpath(root);
@@ -18,7 +18,7 @@ export async function buildSite(root = ROOT) {
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
   await writeFile(path.join(output, 'index.html'), html);
-  for (const file of ['style.css', 'app.js', 'favicon.svg']) await copyFile(path.join(publicRoot, file), path.join(output, file));
+  for (const file of HUB_ASSETS) await copyFile(path.join(publicRoot, file), path.join(output, file));
   await writeFile(path.join(output, '.nojekyll'), '');
   await writeFile(path.join(output, 'catalog.json'), JSON.stringify(plans.map(plan => plan.public), null, 2));
   for (const plan of plans) {

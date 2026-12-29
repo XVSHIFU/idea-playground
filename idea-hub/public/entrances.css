@@ -1,0 +1,301 @@
+/* The blue cat and the park clock */
+#mascot { display:block; border-radius:45%; transform-origin:50% 90% }
+#mascot svg, #sun svg { display:block }
+#mascot[data-face] .smile, #mascot :is(.wink,.happy,.surprise),
+.compact :is(#sun,.heavens,.bonus) { display:none }
+#mascot[data-face=wink] .wink, #mascot[data-face=happy] .happy,
+#mascot[data-face=surprise] .surprise { display:inline }
+#sun g {
+  opacity:0; transform:rotate(-14deg) scale(.72); transform-origin:center;
+  transition:opacity .22s, transform .36s cubic-bezier(.22,.7,.25,1.1);
+}
+[data-sky=day] #sun .daylight, [data-sky=dusk] #sun .evening, [data-sky=night] #sun .moonlight {
+  opacity:1; transform:none;
+}
+#sun {
+  position:absolute; z-index:1; left:42%; top:5%; width:clamp(55px,5.5vw,80px);
+  border-radius:50%; color:#1a2035; touch-action:manipulation;
+}
+#sun svg { width:100%; transition:transform .22s ease-out }
+@media(hover:hover) { #sun:hover svg { transform:rotate(8deg) scale(1.04) } }
+.launch { cursor:grab; touch-action:pan-y pinch-zoom; user-select:none }
+.launch:active { cursor:grabbing }
+.whirl, #mascot { touch-action:manipulation }
+.hero[data-sky]::before, .heavens {
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:-2;
+  opacity:0; transition:opacity .58s ease;
+}
+.hero[data-sky]::before { background:linear-gradient(118deg,#fff6d9 4%,#ffd59e 46%,#ff9986 85%,#dc88ae) }
+.hero[data-sky=dusk]:not(.compact)::before,
+.hero[data-sky=night]:not(.compact) .heavens { opacity:1 }
+.heavens { background:radial-gradient(ellipse at 76% 125%,#8d85e6,transparent 61%),linear-gradient(110deg,#171d50,#293f89) }
+.heavens i:not(.comet) {
+  position:absolute; width:3px; height:3px; border-radius:50%; background:#fff8de;
+  animation:twinkle 4.8s ease-in-out infinite alternate; opacity:.6;
+}
+.heavens i:nth-child(4n) { width:2px; height:2px }
+.heavens i:nth-child(6n) { width:7px; height:9px; clip-path:polygon(50% 0,64% 37%,100% 50%,64% 63%,50% 100%,36% 63%,0 50%,36% 37%) }
+
+.stars { position:absolute; inset:0; mask-image:linear-gradient(90deg,transparent 33%,black 44%),linear-gradient(black,transparent 20%,transparent 80%,black) }
+.heavens .comet {
+  position:absolute; top:2%; left:78%; width:10%; height:2px; border-radius:100%;
+  background:linear-gradient(90deg,#fffde4,transparent); opacity:0;
+  animation:shootingStar 12s 1s linear infinite; transform-origin:left;
+}
+.hero:not([data-sky]) .heavens { display:none }
+.hero:not([data-sky=night]) .heavens i { animation:none }
+@keyframes twinkle { from {opacity:.35} to {opacity:1} }
+@keyframes shootingStar {
+  0%,81% { opacity:0; transform:translate(25%,-8px) rotate(-21deg) }
+  83% { opacity:1 }
+  89%,100% { opacity:0; transform:translate(-220%,100px) rotate(-21deg) }
+}
+.park :is(.clouds,#cabin path,.rotor > circle,.rotor > path), .park > path {
+  transition:fill .45s,color .35s,stroke .45s;
+}
+/* Switch text when the sky passes its middle value. Interpolating both
+   together makes the text disappear against the background mid-fade. */
+[data-sky] .intro :is(h1,p,h1 span,h1 path) { transition:color .17s steps(1,end), fill .17s steps(1,end) }
+.park .bulbs { opacity:0; transition:opacity .45s }
+:is([data-sky=dusk],[data-sky=night]) .bulbs { opacity:1 }
+:is([data-sky=dusk],[data-sky=night]) .park { --window:#ffed8b }
+[data-sky=dusk] .park { --cloud:#fff2d9 }
+.clouds { color:var(--cloud,#fffefa) }
+[data-sky=dusk] .park > [fill="#99dccc"] { fill:#e3a1a7 }
+[data-sky=dusk] .park > [fill="#70cfa3"] { fill:#89bda1 }
+[data-sky=dusk] .park > [fill="#bce873"] { fill:#f6cd73 }
+[data-sky=night] .intro h1 { color:#fffefa }
+[data-sky=night] .intro h1 span { color:#ffe373 }
+[data-sky=night] .intro h1 path { fill:#677dff }
+[data-sky=night] .intro p { color:#e2e6ff }
+[data-sky=night] #sun svg { filter:drop-shadow(0 0 10px #ffdd5559) }
+[data-sky=night] .park { --cloud:#5057a6 }
+.park > [fill="#fffefa"] { fill:var(--cloud,#fffefa) }
+[data-sky=night] .park > [fill="#99dccc"] { fill:#45468c }
+[data-sky=night] .park > [fill="#70cfa3"] { fill:#398092 }
+[data-sky=night] .park > [fill="#bce873"] { fill:#52b59f }
+[data-sky=night] .park > [fill="#80d49b"] { fill:#397f88 }
+[data-sky=night] .park > [fill="#bee576"] { fill:#75cca3 }
+[data-sky=night] .rotor > :is(circle:not(.bulbs),path) { stroke:#ced4ff }
+[data-sky=night] .bulbs { filter:drop-shadow(0 0 3px #ffcb23) }
+[data-sky=night] .park > path[fill="#99dccc"] + path { stroke:#afb9ed }
+[data-sky=night]:not(.compact) :focus-visible { outline-color:#ffe372 }
+.firework { position:absolute; z-index:2; pointer-events:none }
+.firework i { position:absolute; inset:-6px auto auto -2px; width:4px; height:12px; border-radius:3px; background:currentColor; box-shadow:0 0 3px currentColor }
+@media(max-width:959px) { #sun { top:3%; width:49px; left:44% } }
+@media(max-width:719px) { #sun { width:46px; left:46% } }
+@media(max-width:644px) { .stars { mask-image:linear-gradient(95deg,transparent 57%,black 84%),linear-gradient(transparent 33%,black 50%) } #sun { left:auto; right:3%; top:4%; width:clamp(46px,10vw,59px) } }
+
+/* A folded corner indicates the print can be turned over. */
+.peel {
+  position:absolute; right:6%; top:10%; display:flex; align-items:center; gap:3px;
+  background:#fffbea; color:#3d362e; padding:3px 6px; border-radius:2px;
+  font-size:11px; line-height:1.35; font-weight:700; transform:rotate(4deg);
+  pointer-events:none; box-shadow:0 1px 3px #20182338;
+}
+.peel::before { content:"↶"; font:700 16px/.9 system-ui }
+.shot:not(.current,:hover) .peel, .dragging .peel, .coasting .peel { visibility:hidden }
+.bonus {
+  position:absolute; z-index:2; top:8%; left:34%; transform:rotate(-11deg); touch-action:manipulation;
+  display:grid; place-items:center; gap:4px; padding:7px 10px; color:#181e31; border-radius:3px;
+  background:#ffdf79; border:2px dashed #201d37; outline:2px solid #ffdf79;
+  box-shadow:0 5px 0 #0e112c; font:800 12px/1 ui-monospace,monospace;
+  animation:findFrame .42s cubic-bezier(.15,.75,.24,1.26); transition:rotate .2s;
+}
+.bonus > * { pointer-events:none }
+.bonus:hover { rotate:10deg }
+@keyframes findFrame { from {transform:translateY(-125%) rotate(15deg)} }
+@media(max-width:820px) { .bonus { top:auto; left:auto; bottom:12px; right:16px; transform:rotate(8deg) } }
+@media(max-width:420px) { .peel { font-size:10px; padding:2px 4px } }
+
+/* The room stays put behind a native modal. */
+html:has(#viewer[open]) { overflow:hidden }
+#viewer {
+  position:fixed; inset:0; width:100%; height:100%; height:100dvh; max-width:none; max-height:none;
+  border:0; margin:0; padding:54px clamp(14px,4vw,48px) 36px; color:var(--ink); background:transparent;
+  overflow:auto; overscroll-behavior:contain;
+}
+#viewer[open] { display:flex; flex-direction:column }
+#viewer::backdrop { background:rgba(8,11,32,.91); animation:houseLights .34s ease-out }
+#viewer:has(.postcard:not([hidden]))::backdrop { background:rgba(39,29,22,.79) }
+#viewer.closing::backdrop { animation:bringBack .165s ease-in both }
+#viewer[open] .dismiss { animation:houseLights .18s .14s both }
+#viewer.closing .dismiss { animation:bringBack .12s ease-in both }
+@media(prefers-reduced-motion:reduce) {
+  #viewer::backdrop, #viewer.closing::backdrop { animation:none }
+}
+@keyframes houseLights { from { opacity:0 } }
+@keyframes bringBack { to { opacity:0 } }
+#viewer article { position:relative; flex:none; margin:auto }
+#viewer .dismiss {
+  position:fixed; z-index:4; top:max(10px,env(safe-area-inset-top)); right:max(14px,env(safe-area-inset-right));
+  display:grid; place-items:center; width:42px; height:42px;
+  background:#141830b8; color:white; border:1px solid #fff8; border-radius:50%; transition:background .16s;
+}
+#viewer .dismiss:hover { background:#303659 }
+#viewer :focus-visible { outline-color:#ffcb46 }
+#viewer .imprint { display:flex; align-items:center; gap:8px; font-weight:750; font-size:14px }
+#viewer .serial { font:700 14px/1.3 ui-monospace,Consolas,monospace; letter-spacing:.11em }
+#viewer h2 { font-weight:800; font-size:clamp(22px,3vw,32px); line-height:1.24; overflow-wrap:anywhere; text-wrap:balance }
+#viewer :where(.admit,.open-print,.photo-actions button,.clear-sky) {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap;
+  min-height:44px; padding:0 20px; border:2px solid var(--ink); border-radius:32px;
+  background:#ffdb63; color:var(--ink); font-weight:750; font-size:15px;
+  box-shadow:1px 3px 0 var(--ink); transition:transform .15s,background-color .15s;
+}
+#viewer :where(.admit,.open-print,.photo-actions button,.clear-sky):hover { transform:translateY(-2px); background:#ffea94 }
+#viewer :where(.admit,.open-print,.photo-actions button,.clear-sky):active { transform:translateY(2px); box-shadow:none }
+
+/* The screening and its tear-off ticket. */
+.screening { width:min(100%,760px,max(550px,calc((100dvh - 260px) * 1.49))); isolation:isolate }
+.projection {
+  position:relative; z-index:1; width:100%; aspect-ratio:1100/740; overflow:hidden;
+  background:#14142d; border-radius:8px;
+}
+.projection img { display:block; width:100%; height:100%; object-fit:contain }
+.ticket {
+  --card:#fff6df;
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto;
+  color:#24213c; margin:14px auto 0; filter:drop-shadow(0 8px 8px #03051c38);
+  animation:issueTicket .32s .17s both cubic-bezier(.17,.78,.24,1);
+}
+@keyframes issueTicket { from { transform:translateY(-22px); opacity:0 } }
+.bill, .stub { padding:19px 24px; background:var(--card); border-radius:9px 0 0 9px }
+.bill { mask-image:radial-gradient(10px at right top,transparent 96%,black 100%),radial-gradient(10px at right bottom,transparent 96%,black 100%); mask-composite:intersect }
+.stub {
+  display:grid; justify-items:center; align-content:center; gap:7px; border-radius:0 9px 9px 0;
+  border-left:2px dashed #9d897c99;
+  mask-image:radial-gradient(10px at left top,transparent 96%,black 100%),radial-gradient(10px at left bottom,transparent 96%,black 100%); mask-composite:intersect;
+}
+.bill .imprint { color:#4940a4 }
+.bill .imprint span { padding-left:10px; border-left:1px solid #4940a466; font-size:12px; font-weight:600 }
+.bill h2 { margin:7px 0 5px }
+.bill p { color:#594e49; font-size:14px }
+.barcode {
+  height:18px; width:124px; margin-bottom:3px;
+  background:repeating-linear-gradient(90deg,#24213c 0 1px,transparent 1px 3px,#24213c 3px 6px,transparent 6px 7px,#24213c 7px 9px,transparent 9px 13px,#24213c 13px 14px,transparent 14px 17px);
+}
+#viewer .admit { background:#3e49c6; color:white }
+#viewer .admit:hover { background:#283bb1 }
+#viewer .admit:focus-visible { outline-color:#353da8 }
+
+/* Prints have two real faces. Layout takes the taller face on narrow screens. */
+.postcard { width:min(100%,566px,max(418px,78dvh)) }
+.album { perspective:1400px }
+.print {
+  display:grid; transform-style:preserve-3d; cursor:pointer;
+  transition:transform .48s cubic-bezier(.33,.04,.17,1);
+}
+.turned .print { transform:rotateY(180deg) }
+.front, .back {
+  position:relative; grid-area:1/1; min-width:0; backface-visibility:hidden; border-radius:3px;
+  background:#fffcf1; box-shadow:0 3px 0 #d8cebb,0 12px 40px #16112342;
+}
+.front { display:grid; grid-template-rows:1fr auto; padding:4% 4% 0 }
+.front::after {
+  content:""; position:absolute; top:-3%; left:34%; width:32%; height:10%;
+  background:repeating-linear-gradient(-45deg,#ffdc6cce 0 5px,#ffdf7cce 5px 10px);
+  transform:rotate(-3deg);
+  clip-path:polygon(0 0,100% 0,98% 25%,100% 50%,98% 75%,100% 100%,0 100%,2% 75%,0 50%,2% 25%);
+}
+.photo-window { position:relative; align-self:center; overflow:hidden; width:100%; aspect-ratio:1100/740 }
+.front img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+.front strong { padding:16px 0 18px; font-size:clamp(18px,3vw,23px); text-align:center; line-height:1.3 }
+.back {
+  display:flex; flex-direction:column; padding:clamp(22px,4vw,40px); color:#3e3228;
+  transform:rotateY(180deg);
+  background:radial-gradient(#7048000b 1px,transparent 1.5px) 0 0/5px 5px,#fff8e9;
+}
+#viewer .back .imprint { margin-bottom:40px; font-size:13px; letter-spacing:.04em; color:#8d532f }
+.back h2 { margin-bottom:14px }
+.story, .instructions { font-size:16px; line-height:1.9 }
+.story { margin-bottom:12px }
+.instructions {
+  border-top:1px dashed #bba783; padding-top:12px;
+  color:#374b9a; font-size:15px; font-weight:600;
+}
+.postmark { margin-top:auto; padding-top:24px; display:flex; justify-content:space-between; align-items:end; gap:8px; color:#826344; font-size:13px }
+#viewer .postmark .serial { display:inline-block; color:#43598d; font:italic 700 19px/1.3 "Segoe Print","KaiTi",cursive; transform:rotate(-5deg); letter-spacing:.02em; white-space:nowrap }
+.postage { position:absolute; right:6%; top:6%; transform:rotate(8deg); background:#abddcc; padding:7px; border:3px dotted #fff8e9; outline:1px dashed #8bbcac }
+.postage img { display:block; width:44px }
+.postage::before, .postage::after {
+  content:""; position:absolute; left:-37px; top:8px; width:45px; height:45px;
+  border:2px solid #a7503899; border-radius:50%;
+}
+.postage::after { content:"別 館"; display:grid; place-items:center; left:-32px; top:13px; width:37px; height:37px; border-width:1px; font-size:11px; font-weight:bold; color:#a75038; transform:rotate(-18deg) }
+.postage i { position:absolute; right:calc(100% + 32px); top:24px; width:42px; height:15px; background:repeating-linear-gradient(#a7503899 0 1px,transparent 1px 6px); transform:rotate(-18deg) }
+.photo-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:26px; animation:showTools .28s .17s ease-out both }
+@keyframes showTools { from {opacity:0; transform:translateY(6px)} }
+#viewer .photo-actions button { background:#fff8e9 }
+.turn span { min-width:4em }
+#viewer .photo-actions .icon { width:17px; height:17px }
+#viewer .open-print { background:#ffdb63 }
+
+/* Reel zero */
+.star-studio {
+  width:min(100%,880px); height:clamp(320px,72dvh,620px); color:white; border-radius:20px; isolation:isolate;
+  background:radial-gradient(ellipse at 80% 120%,#df87b5,transparent 44%),radial-gradient(ellipse at 50% 110%,#5b60c8,transparent 70%),linear-gradient(#0c1032,#232f77);
+  box-shadow:inset 0 0 0 1px #fff2;
+}
+.star-studio canvas { position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; touch-action:none; cursor:crosshair }
+.studio-copy { pointer-events:none; user-select:none; position:relative; padding:clamp(18px,4vw,38px); text-shadow:0 1px 4px #141539 }
+.studio-copy span { color:#ffdc78; font-size:13px; font-weight:bold; letter-spacing:.06em }
+.studio-copy h2 { margin:4px 0 8px }
+.studio-copy p { color:#e5eaff; font-size:14px }
+#viewer .clear-sky { position:absolute; bottom:20px; right:20px }
+
+@media(max-width:575px) {
+  #viewer { padding:62px 14px 25px }
+  .ticket { grid-template-columns:100%; margin-top:10px }
+  .stub,.bill { mask-image:none; padding:15px 18px }
+  .bill { border-radius:8px 8px 0 0 }
+  .bill .imprint { gap:6px }
+  .bill .imprint span { padding-left:7px }
+  .stub { border:0; border-top:2px dashed #9d897c88; border-radius:0 0 8px 8px; grid-template-columns:1fr auto; justify-items:start; gap:4px }
+  .barcode { width:92px; height:15px }
+  .admit { grid-column:2; grid-row:1/3 }
+  .postcard { max-width:445px }
+  .postage { transform-origin:top right; transform:scale(.77) rotate(8deg) }
+  .postage i { width:24px }
+  #viewer .back .imprint { margin-bottom:32px; font-size:12px }
+  .story,.instructions { font-size:14px; line-height:1.7 }
+  .back h2 { margin-bottom:10px }
+  .postmark { font-size:12px; padding-top:16px }
+  .photo-actions { gap:8px; margin-top:22px }
+  #viewer :is(.open-print,.photo-actions button) { font-size:13px; gap:4px; padding:0 11px }
+}
+@media(max-width:359px) {
+  #viewer .back h2 { font-size:20px }
+  .back { padding:18px }
+  #viewer .photo-actions .icon { display:none }
+  #viewer .imprint { font-size:12px }
+  .bill,.stub { padding:13px }
+  #viewer .admit { padding:0 15px; font-size:14px }
+}
+@media(min-width:720px) and (min-height:591px) and (max-height:739px) {
+  #viewer { padding-block:22px }
+  #viewer .bill h2 { font-size:24px }
+  .bill,.stub { padding-block:14px }
+}
+@media(max-height:590px) and (min-width:550px) {
+  #viewer { padding:16px 62px 16px 16px }
+  .screening { display:grid; grid-template-columns:minmax(0,1fr) minmax(218px,34%); width:min(100%,990px,215dvh); align-items:center; gap:12px }
+  .ticket { display:block; margin:0; width:100% }
+  .bill,.stub { mask-image:none; padding:13px }
+  .bill { border-radius:8px 8px 0 0 }
+  .bill .imprint span,.barcode { display:none }
+  #viewer .bill h2 { font-size:21px }
+  .admit { grid-column:auto; grid-row:auto }
+  .stub { grid-template-columns:1fr; justify-items:center; border:none; border-top:2px dashed #9d897c88; border-radius:0 0 8px 8px }
+  .postcard { display:flex; align-items:center; width:min(100%,740px,155dvh); gap:16px }
+  .album { min-width:0; flex:1 }
+  .photo-actions { flex-direction:column; margin:0; flex:none }
+  .back { padding:16px 20px }
+  .postage { transform-origin:top right; transform:scale(.64) rotate(8deg) }
+  #viewer .back .imprint { margin-bottom:18px }
+  #viewer .back h2 { font-size:21px; margin-bottom:8px }
+  .story,.instructions { font-size:14px; line-height:1.6 }
+  .postmark { padding-top:10px }
+  .front strong { padding:9px 0 }
+  .star-studio { height:86dvh }
+}

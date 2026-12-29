@@ -2,7 +2,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { PUBLIC_MIME_TYPES as mime } from '../tools/catalog.mjs';
+import { HUB_ASSETS, PUBLIC_MIME_TYPES as mime } from '../tools/catalog.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const exists = async file => { try { return (await stat(file)).isFile(); } catch { return false; } };
@@ -85,7 +85,7 @@ export async function createHub({ port = Number(process.env.PORT || 4200), catal
         res.writeHead(302, { Location: `http://127.0.0.1:${project.port}/${entry}`, 'Cache-Control': 'no-store' });
         return res.end();
       }
-      return serveFile(req, res, path.join(root, 'public'), ['index.html', 'style.css', 'app.js', 'favicon.svg'], ['previews']);
+      return serveFile(req, res, path.join(root, 'public'), ['index.html', ...HUB_ASSETS], ['previews']);
     } catch (error) {
       const message = String(error.message).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
       send(res, 503, `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>暂时无法打开 · 小创意游乐场</title><link rel="stylesheet" href="/style.css"><main class="error-page"><h1>这扇门暂时没打开。</h1><p>${message}</p><a href="/">回到游乐场</a><p>处理后可以刷新此页重试。</p></main></html>`, mime['.html']);

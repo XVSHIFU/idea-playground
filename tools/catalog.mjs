@@ -3,6 +3,8 @@ import { readFile, readdir, realpath, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
+// Same allowlist for Pages and the local server. The HTML is built separately.
+export const HUB_ASSETS = ['style.css', 'entrances.css', 'app.js', 'park.js', 'viewing.js', 'favicon.svg'];
 export const PUBLIC_MIME_TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',

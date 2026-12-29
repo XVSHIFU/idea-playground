@@ -28,11 +28,43 @@ const root = path.resolve(__dirname, '..');
     const catalog = await (await fetch(new URL('catalog.json', preview.url))).json();
     const main = catalog.filter(p => !p.annex);
     assert.equal(await page.locator('.project').count(), main.length);
+    const sky = () => page.locator('.hero').getAttribute('data-sky');
+    const initial = await sky();
+    for (let i = 0; i < 3; i++) {
+      const before = await sky();
+      await page.locator('#sun').click();
+      assert.equal(await sky(), { day: 'dusk', dusk: 'night', night: 'day' }[before]);
+    }
+    assert.equal(await sky(), initial);
     for (const room of ['annex', 'cinema']) {
       await page.locator('[data-room="' + room + '"]').click();
       const expected = room === 'annex' ? catalog.filter(p => p.annex) : main.filter(p => p.category === '科幻放映厅');
       await page.locator(expected.length ? '.project' : '#empty').first().waitFor();
       assert.equal(await page.locator('.project').count(), expected.length);
+      if (!expected.some(p => p.available && p.preview)) continue;
+      const shot = page.locator('.shot.current');
+      const viewer = page.locator('#viewer');
+      const href = await shot.getAttribute('href');
+      const visited = () => page.evaluate(() => localStorage.getItem('idea-hub:visited'));
+      const before = await visited();
+      await shot.click();
+      await viewer.waitFor();
+      const launch = viewer.locator(room === 'annex' ? '.open-print' : '.admit');
+      assert.equal(await launch.getAttribute('href'), href);
+      assert.equal(await launch.getAttribute('target'), '_blank');
+      if (room === 'annex') {
+        assert.equal(await viewer.locator('.back').getAttribute('aria-hidden'), 'false');
+        await viewer.locator('.turn').click();
+        assert.equal(await viewer.locator('.front').getAttribute('aria-hidden'), 'false');
+        if (await viewer.locator('.draw').isVisible()) {
+          await viewer.locator('.draw').click();
+          assert.notEqual(await launch.getAttribute('href'), href);
+        }
+      }
+      await page.keyboard.press('Escape');
+      await viewer.waitFor({ state: 'hidden' });
+      assert.equal(await shot.getAttribute('href'), href);
+      assert.equal(await visited(), before, 'Previewing a work must not mark it as played');
     }
     await page.locator('[data-room="main"]').click();
     await page.locator('.project').first().waitFor();
@@ -59,7 +91,7 @@ const root = path.resolve(__dirname, '..');
       await page.setViewportSize({ width, height: 1000 });
       await page.evaluate(async () => {
         await document.fonts.ready;
-        const images = Array.from(document.images);
+        const images = Array.from(document.querySelectorAll('img[src]'));
         // A full-page capture includes cards below the lazy-loading threshold.
         for (const image of images) image.loading = 'eager';
         await Promise.all(images.map(image => image.decode()));
