@@ -1,0 +1,42 @@
+[
+  {
+    "file": "art/bloom.webp",
+    "origin": "给你六个梦 · six/assets/covers/bloom.webp",
+    "description": "Original portrait cover supplied with the collection. Copied without re-encoding."
+  },
+  {
+    "file": "art/cat.webp",
+    "origin": "给你六个梦 · six/assets/covers/cat.webp",
+    "description": "Original portrait cover supplied with the collection. Copied without re-encoding."
+  },
+  {
+    "file": "art/silk.webp",
+    "origin": "给你六个梦 · six/assets/covers/silk.webp",
+    "description": "Original portrait cover supplied with the collection. Copied without re-encoding."
+  },
+  {
+    "file": "art/june.webp",
+    "origin": "给你六个梦 · six/assets/covers/june.webp",
+    "description": "Original portrait cover supplied with the collection. Copied without re-encoding."
+  },
+  {
+    "file": "art/whale.webp",
+    "origin": "给你六个梦 · six/assets/covers/whale.webp",
+    "description": "Original portrait cover supplied with the collection. Copied without re-encoding."
+  },
+  {
+    "file": "art/summer.webp",
+    "origin": "给你六个梦 · six/assets/covers/summer.webp",
+    "description": "Original portrait cover supplied with the collection. Copied without re-encoding."
+  },
+  {
+    "file": "art/shore.jpg",
+    "origin": "./index.html#sea",
+    "description": "Rendered background canvas of the original six-dreams collection. Captured in Edge with the six windows arranged in one row."
+  },
+  {
+    "file": "art/shore-small.jpg",
+    "origin": "./index.html#sea",
+    "description": "Rendered background canvas of the original six-dreams collection. Captured in Edge with the six windows arranged in two rows."
+  }
+]

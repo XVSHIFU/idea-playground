@@ -1,0 +1,21 @@
+{
+  "id": "touch-screening",
+  "name": "请触摸银幕",
+  "category": "视觉与交互",
+  "description": "掠日、听鱼、光的剖面、第七站台、爆炒节拍、风的字迹。按数字 1 至 6 换幕。",
+  "hint": "按 P 选节目，或从当前一幕自动放映",
+  "label": "六幕展映 · 交互",
+  "color": "#e2e5f1",
+  "directory": "../touch-screening",
+  "port": 4408,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "extras/六幕预览.jpg"
+  ],
+  "identity": "请触摸银幕 · 六部交互作品",
+  "enabled": true
+}

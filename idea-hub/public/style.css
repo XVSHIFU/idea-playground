@@ -232,7 +232,30 @@ kbd { padding: 1px 6px; color: #767b8a; border: 1px solid #e1e2e4; font: 13px/18
 .favorite .icon { width: 18px; height: 18px }
 .favorite[aria-pressed=true] .icon { color: #f44c64; fill: currentColor }
 .info { padding: 12px 2px 0 }
+.downloads { margin-inline: 2px; font-size: 13px }
+.downloads summary, .downloads a { display: flex; gap: 6px; align-items: center; min-height: 38px }
+.downloads summary { cursor: pointer; list-style: none; width: fit-content; color: var(--muted) }
+.downloads summary::-webkit-details-marker { display: none }
+.downloads .icon { width: 14px; height: 14px }
+.downloads[open] .icon { transform: rotate(180deg) }
+.downloads a { justify-content: space-between; border-top: 1px solid var(--line) }
+.downloads a span { overflow-wrap: anywhere }
+.downloads small { color: var(--muted); font-size: 11px }
+.downloads summary:hover, .downloads a:hover { color: var(--blue) }
 .info h3 { font-size: clamp(17px, 1.24vw, 19px); line-height: 1.5; letter-spacing: -.25px }
+.topic-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 9px;
+  color: var(--blue);
+  font-size: .74em;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.info:has(.topic-tag) p { display: block; text-wrap: pretty }
+.topic-tag .icon { width: 1.1em; height: 1.1em; transform: rotate(45deg) }
 .meta { display: flex; align-items: center; gap: 10px; color: var(--muted); margin-top: 6px; font-size: 12px }
 .tag { background: #fff0d8; color: #8c5017; border-radius: 6px; padding: 2px 8px; flex: none; font-weight: 550 }
 .tag.scene { background: #e2f5ec; color: #217856 }
@@ -375,6 +398,7 @@ footer .icon { width: 16px }
   #projects { gap: 21px 12px }
   .preview { aspect-ratio: 1.35 }
   .info h3 { font-size: 14px }
+  .topic-tag { margin-left: 5px; font-size: 11px }
   .favorite { top: 6px; right: 6px; width: 30px; height: 30px }
   .favorite::before { content: ""; position: absolute; inset: -6px }
   .tag { padding: 2px 5px }

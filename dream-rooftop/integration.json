@@ -1,0 +1,22 @@
+{
+  "id": "dream-rooftop",
+  "name": "鲸鱼落在了我的屋顶",
+  "category": "互动叙事",
+  "description": "轻碰鲸鱼的眼睛，拨开鱼群，去海底的花园点亮灯塔，再回一趟屋顶。",
+  "hint": "轻碰鲸鱼的眼睛",
+  "label": "给你六个梦 · 鲸歌",
+  "color": "#bfdbef",
+  "directory": "../dream-rooftop",
+  "port": 4403,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "OFL.txt",
+    "THREE-LICENSE.txt"
+  ],
+  "identity": "鲸鱼落在了我的屋顶",
+  "enabled": true
+}

@@ -208,8 +208,8 @@ html:has(#viewer[open]) { overflow:hidden }
 }
 #viewer .back .imprint { margin-bottom:40px; font-size:13px; letter-spacing:.04em; color:#8d532f }
 .back h2 { margin-bottom:14px }
-.story, .instructions { font-size:16px; line-height:1.9 }
-.story { margin-bottom:12px }
+.postcard .story, .instructions { font-size:16px; line-height:1.9 }
+.postcard .story { margin-bottom:12px }
 .instructions {
   border-top:1px dashed #bba783; padding-top:12px;
   color:#374b9a; font-size:15px; font-weight:600;
@@ -258,7 +258,7 @@ html:has(#viewer[open]) { overflow:hidden }
   .postage { transform-origin:top right; transform:scale(.77) rotate(8deg) }
   .postage i { width:24px }
   #viewer .back .imprint { margin-bottom:32px; font-size:12px }
-  .story,.instructions { font-size:14px; line-height:1.7 }
+  .postcard .story,.instructions { font-size:14px; line-height:1.7 }
   .back h2 { margin-bottom:10px }
   .postmark { font-size:12px; padding-top:16px }
   .photo-actions { gap:8px; margin-top:22px }
@@ -294,7 +294,7 @@ html:has(#viewer[open]) { overflow:hidden }
   .postage { transform-origin:top right; transform:scale(.64) rotate(8deg) }
   #viewer .back .imprint { margin-bottom:18px }
   #viewer .back h2 { font-size:21px; margin-bottom:8px }
-  .story,.instructions { font-size:14px; line-height:1.6 }
+  .postcard .story,.instructions { font-size:14px; line-height:1.6 }
   .postmark { padding-top:10px }
   .front strong { padding:9px 0 }
   .star-studio { height:86dvh }

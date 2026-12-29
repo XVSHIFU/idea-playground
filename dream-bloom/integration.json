@@ -1,0 +1,22 @@
+{
+  "id": "dream-bloom",
+  "name": "花开的时候，全世界都知道",
+  "category": "互动叙事",
+  "description": "唤醒玫瑰，让蓝蝴蝶把信送上河面，再跟着纸船去给一颗星球送春天。",
+  "hint": "轻碰玫瑰，或按空格",
+  "label": "给你六个梦 · 花信",
+  "color": "#f7ded4",
+  "directory": "../dream-bloom",
+  "port": 4399,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "OFL.txt",
+    "THREE-LICENSE.txt"
+  ],
+  "identity": "花开的时候，全世界都知道",
+  "enabled": true
+}

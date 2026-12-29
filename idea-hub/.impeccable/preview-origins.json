@@ -712,5 +712,101 @@
     "origin": "http://127.0.0.1:49358/idea-playground/projects/do-not-fold/index.html",
     "captured": "2026-12-28T09:56:19.859Z",
     "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "dream-bloom.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/dream-bloom/index.html",
+    "captured": "2026-12-29T13:30:06.408Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "dream-cat.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/dream-cat/index.html",
+    "captured": "2026-12-29T13:30:12.262Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "dream-silk.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/dream-silk/index.html",
+    "captured": "2026-12-29T13:30:16.583Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "dream-next-bus.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/dream-next-bus/index.html",
+    "captured": "2026-12-29T13:30:21.287Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "dream-rooftop.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/dream-rooftop/index.html",
+    "captured": "2026-12-29T13:30:24.673Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "dream-summer.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/dream-summer/index.html",
+    "captured": "2026-12-29T13:30:29.782Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "six-dreams.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/six-dreams/index.html",
+    "captured": "2026-12-29T13:30:32.461Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "borrowed-moon.png",
+    "origin": "http://127.0.0.1:4201/idea-playground/projects/borrowed-moon/index.html",
+    "captured": "2026-12-29T13:48:26.849Z",
+    "description": "First slide as displayed in the web reader. Captured from #page in an isolated browser context without the toolbar."
+  },
+  {
+    "file": "lift-89.png",
+    "origin": "http://127.0.0.1:4201/idea-playground/projects/lift-89/index.html",
+    "captured": "2026-12-29T13:48:27.230Z",
+    "description": "First slide as displayed in the web reader. Captured from #page in an isolated browser context without the toolbar."
+  },
+  {
+    "file": "touch-screening.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/touch-screening/index.html#1",
+    "captured": "2026-12-29T13:30:37.696Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "before-whalefall.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/before-whalefall/index.html",
+    "captured": "2026-12-29T13:30:41.882Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "wokfu.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/wokfu/index.html",
+    "captured": "2026-12-29T13:30:43.718Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "butterfly-dream.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/butterfly-dream/index.html",
+    "captured": "2026-12-29T13:30:46.194Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "goose-train.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/goose-train/index.html",
+    "captured": "2026-12-29T13:30:47.937Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "coastline95.png",
+    "origin": "http://127.0.0.1:60522/idea-playground/projects/coastline95/index.html",
+    "captured": "2026-12-29T13:30:50.952Z",
+    "description": "Actual project screenshot in an isolated browser context; no user profile or existing save data."
+  },
+  {
+    "file": "cinema.jpg",
+    "origin": "http://127.0.0.1:4201/idea-playground/?room=cinema",
+    "captured": "2026-12-29T14:31:09.328Z",
+    "description": "Actual filmstrip in the cinema room, captured in an isolated browser with no saved position."
   }
 ]

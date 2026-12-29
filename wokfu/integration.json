@@ -1,0 +1,27 @@
+{
+  "id": "wokfu",
+  "name": "爆炒弹珠",
+  "category": "游戏与模拟",
+  "description": "用锅铲接住弹珠，挑战三道厨房战书。在第 91 秒的两局彩蛋里接手最后 8 秒。",
+  "hint": "选择开炒或打开战书",
+  "label": "厨房 · 弹珠",
+  "color": "#f5d7a9",
+  "directory": "../wokfu",
+  "port": 4410,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "extras/师傅的结账小票.png",
+    "extras/第91秒·乙局·双台小票.png",
+    "extras/第91秒·甲局·双台小票.png",
+    "extras/01·绝处颠勺.png",
+    "extras/02·一虾三响.png",
+    "extras/03·九秒翻盘.png",
+    "extras/纸上挑战.pdf"
+  ],
+  "identity": "爆炒弹珠 · WOK ’N’ ROLL",
+  "enabled": true
+}

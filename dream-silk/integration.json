@@ -1,0 +1,22 @@
+{
+  "id": "dream-silk",
+  "name": "一针山河",
+  "category": "互动叙事",
+  "description": "牵动绣线，点亮凤凰的眼睛。飞过河谷时，拖动它转向，轻点一下换羽。",
+  "hint": "先把绣线往右牵，再往上提",
+  "label": "给你六个梦 · 刺绣",
+  "color": "#efe1c6",
+  "directory": "../dream-silk",
+  "port": 4401,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "OFL.txt",
+    "THREE-LICENSE.txt"
+  ],
+  "identity": "一针山河",
+  "enabled": true
+}

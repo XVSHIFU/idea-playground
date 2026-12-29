@@ -1,0 +1,20 @@
+// Page text, audio cues and links from the original PowerPoint presentation.
+const pages = [null,
+  {"image": "01.webp", "caption": "请把月亮还给我", "sound": 1},
+  {"image": "02.webp", "caption": "每晚睡前，我都在窗台上接一盆月亮。", "sound": 2},
+  {"image": "03.webp", "caption": "可今晚，盆里多了一只爪子。", "sound": 3},
+  {"image": "04.webp", "caption": "喂！", "sound": 4},
+  {"image": "05.webp", "caption": "请把月亮还给我！", "sound": 5},
+  {"image": "06.webp", "caption": "我追不上它。好在月亮漏了一路。", "sound": 6},
+  {"image": "07.webp", "caption": "最后一滴，落在一扇小门前。", "sound": 7},
+  {"image": "08.webp", "caption": "“妈妈，你把天上的灯摘下来啦！”", "sound": 8},
+  {"image": "09.webp", "caption": "我张了张嘴。“晚安。”", "sound": 9},
+  {"image": "10.webp", "caption": "我回到窗边。月亮比我先到家。", "sound": 10},
+  {"image": "11.webp", "caption": "第二天晚上，它学会了敲窗。", "sound": 11},
+  {"image": "12.webp", "caption": "“能再借一碗吗？”我点了点头。", "sound": 12},
+  {"image": "13.webp", "caption": "“大伙儿，排好队！”", "sound": 13},
+  {"image": "14.webp", "caption": "等等，谁带了口锅？", "sound": 14, "targets": [15]},
+  {"image": "15.webp", "caption": "“我们家，有六张嘴呢！”", "sound": 15, "hidden": true},
+  {"image": "16.webp", "caption": "那一晚，半条街都端着月亮。", "sound": 16},
+  {"image": "17.webp", "caption": "这一碗，留给你。", "sound": 17, "targets": [1]}
+];

@@ -1,0 +1,212 @@
+/* The album's original lettering and illustrations, with its rendered lake behind the windows. */
+@font-face {
+  font-family: "Dream Hall";
+  src: url("./projects/six-dreams/art/hall-540.woff2") format("woff2");
+  font-weight: 540;
+  font-display: swap;
+}
+
+.hero[data-room="dreams"]:not(.compact) {
+  padding: 0;
+  display: block;
+  height: clamp(328px, 35vw, 500px);
+  background: #091525;
+}
+.hero[data-room="dreams"]:not(.compact) .intro { display: none }
+.dream-scene {
+  --gold: #f5d39c;
+  position: relative;
+  height: 100%;
+  color: #fff3d9;
+  background: url("./projects/six-dreams/art/shore.jpg") center / 100% 100% no-repeat;
+  font: 540 16px/1.45 "Dream Hall", "Noto Serif SC", SimSun, serif;
+}
+.dream-scene svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--gold);
+  pointer-events: none;
+}
+.dream-heading, .dream-name, .dream-clue { display: flex; justify-content: center; align-items: center }
+.dream-heading { height: 26%; flex-direction: column; gap: 3px; padding-bottom: 5px }
+.dream-heading .moon { height: 24%; min-height: 21px; width: auto }
+.dream-name { gap: clamp(13px,1.6vw,25px) }
+.dream-name svg { width: clamp(72px,9.5vw,140px) }
+.dream-name svg:last-child { transform: scaleX(-1) }
+#dream-title {
+  font: inherit;
+  line-height: 1.28;
+  font-size: clamp(31px, 3.2vw, 47px);
+  letter-spacing: .26em;
+  text-indent: .26em;
+  text-shadow: 0 3px 18px #02121c;
+}
+.dream-windows {
+  position: absolute;
+  inset: 26% 5% 16%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0,1fr));
+  grid-template-rows: 100%;
+  gap: 1.73%;
+}
+.dream-window {
+  position: relative;
+  border-radius: 50% 50% 0 0 / 50% 50% 0 0;
+  outline-offset: 5px;
+  container-type: inline-size;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dream-window:focus-visible { outline: 0 }
+.dream-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 100vw 100vw 0 0;
+  background: #15233a;
+  transition: transform .5s cubic-bezier(.2,.75,.2,1);
+}
+.dream-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid #ffecbcaa;
+  background: linear-gradient(transparent 46%,#05132470 64%,#060f1fdb 93%,#07101ada);
+  transition: border-color .25s;
+}
+.dream-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  transition: transform .65s cubic-bezier(.22,.72,.22,1), filter .4s;
+}
+.dream-glint {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  top: -9px;
+  left: calc(50% - 9px);
+  filter: drop-shadow(0 0 4px var(--glow));
+  transition: transform .6s cubic-bezier(.2,.75,.2,1);
+}
+.dream-caption {
+  position: absolute;
+  z-index: 1;
+  bottom: 5%;
+  inset-inline: 4%;
+  text-align: center;
+  font-size: clamp(12px,10.1cqw,18px);
+  line-height: 1.52;
+  text-shadow: 0 2px 4px #030c14;
+}
+.dream-caption svg {
+  width: 24%;
+  margin: 0 auto 4%;
+  display: block;
+  stroke-width: 1.65;
+}
+.dream-caption > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  min-height: 3.04em;
+  text-wrap: balance;
+  line-break: strict;
+}
+.dream-window:is([data-id="dream-bloom"],[data-id="dream-rooftop"]) .dream-caption > span { flex-direction: column }
+.dream-caption span span { white-space: nowrap }
+.dream-window::after {
+  content: "";
+  position: absolute;
+  bottom: -16%;
+  left: -6%;
+  right: -6%;
+  height: 18%;
+  background: radial-gradient(ellipse closest-side at center 15%,var(--glow),transparent);
+  mix-blend-mode: screen;
+  opacity: .18;
+  pointer-events: none;
+  transition: opacity .38s, transform .5s;
+}
+.dream-clue {
+  position: absolute;
+  inset: 84% 0 0;
+  gap: 1.2em;
+  font-size: clamp(14px,1.14vw,17px);
+  letter-spacing: .1em;
+  text-shadow: 0 1px 5px #030811;
+}
+.dream-clue svg { width: 11px; height: 11px }
+.dream-tools, .dream-tools a { display: inline-flex; align-items: center; gap: 24px }
+.dream-tools a, .dream-tools #random, .dream-tools #random:is(:hover,:active) {
+  min-height: 40px;
+  height: auto;
+  gap: 7px;
+  font-size: 14px;
+  padding: 0;
+  font-weight: 600;
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+  transform: none;
+  border: 0;
+}
+.dream-tools .icon, .dream-tools #random .icon { height: 19px; width: 19px }
+.dream-tools a:hover, .dream-tools #random:hover { color: var(--blue) }
+.hero[data-room="dreams"] + #collection #projects { grid-template-columns: repeat(3, minmax(0,1fr)) }
+.hero[data-room="dreams"] + #collection .info p { margin-top: 6px; display: block; text-wrap: pretty }
+@media (hover:hover) {
+  .dream-window:hover:not(:focus-visible) .dream-frame { transform: translateY(-2.8%) }
+  .dream-window:hover img { transform: scale(1.06); filter: brightness(1.12) }
+  .dream-window:hover .dream-glint { transform: translateY(-43%) rotate(90deg) scale(1.45) }
+  .dream-window:hover .dream-frame::after { border-color: #fff2ca }
+  .dream-window:hover::after { opacity: .55; transform: scaleY(1.3) }
+}
+.dream-window:focus-visible .dream-frame::after { border: 3px solid #fff5c6 }
+.dream-window:focus-visible .dream-glint { transform: scale(1.7) }
+.dream-window:focus-visible::after { opacity: .55 }
+.dream-window:active .dream-frame { transform: scale(.98) }
+@media (max-width: 719px) {
+  .hero[data-room="dreams"]:not(.compact) { height: clamp(428px, 126vw, 612px) }
+  .dream-scene { background-image: url("./projects/six-dreams/art/shore-small.jpg") }
+  .dream-heading { height: 19% }
+  #dream-title { font-size: clamp(24px, 6.7vw, 36px); letter-spacing: .16em; text-indent: .16em }
+  .dream-name { gap: 3vw }
+  .dream-name svg { width: 15vw }
+  .dream-windows {
+    inset: 19% 4% 12%;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    grid-template-rows: repeat(2, minmax(0,1fr));
+    gap: 3.1%;
+  }
+  .dream-window:nth-child(-n+3)::after { display: none }
+  .dream-glint { width: 14px; height: 14px; left: calc(50% - 7px); top: -7px }
+  .dream-caption { font-size: clamp(12px,9.5cqw,16px); bottom: 4% }
+  .dream-caption svg { width: 21% }
+  .dream-clue { top: 88%; font-size: 13px; letter-spacing: .04em; gap: .65em }
+  .hero[data-room="dreams"] + #collection #projects { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media (max-width: 510px) {
+  .rooms:has([data-room="dreams"]:not([hidden])) {
+    justify-content: space-between;
+    gap: 6px;
+    font-size: clamp(13px, 3.7vw, 14px);
+  }
+  .rooms a { white-space: nowrap }
+  .dream-tools { gap: 13px }
+  .dream-tools a, .dream-tools #random, .dream-tools #random:is(:hover,:active) { font-size: 13px; gap: 4px }
+  .dream-tools .icon, .dream-tools #random .icon { width: 16px; height: 16px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dream-window:hover:not(:focus-visible) .dream-frame, .dream-window:hover img, .dream-window:hover .dream-glint,
+  .dream-window:hover::after, .dream-window:active .dream-frame { transform: none }
+}

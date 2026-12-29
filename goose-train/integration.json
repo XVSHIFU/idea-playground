@@ -1,0 +1,23 @@
+{
+  "id": "goose-train",
+  "name": "94次列车 · 新郎变鹅了！",
+  "category": "互动叙事",
+  "description": "小满只睡了一分钟，对面的新郎就变成了白鹅。拿黄票倒带查案，或用红票看完整故事。",
+  "hint": "选择黄票查案，或选红票自动放映",
+  "label": "像素 · 悬疑喜剧",
+  "color": "#f9d3aa",
+  "directory": "../goose-train",
+  "port": 4412,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "extras/白鹅检票员.pdf",
+    "extras/开场喜票.png",
+    "extras/白鹅检票员.gif"
+  ],
+  "identity": "94次列车 · 新郎变鹅了！",
+  "enabled": true
+}

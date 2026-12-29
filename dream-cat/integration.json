@@ -1,0 +1,22 @@
+{
+  "id": "dream-cat",
+  "name": "猫咪的秘密世界",
+  "category": "互动叙事",
+  "description": "伸手摸摸橘猫，跟随爪印走到街口，挑一块招牌，再去坐摩天轮。",
+  "hint": "从橘猫的额头轻轻蹭过去",
+  "label": "给你六个梦 · 猫街",
+  "color": "#f6d5b9",
+  "directory": "../dream-cat",
+  "port": 4400,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "OFL.txt",
+    "THREE-LICENSE.txt"
+  ],
+  "identity": "猫咪的秘密世界",
+  "enabled": true
+}

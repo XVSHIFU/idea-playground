@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071e22">
+  <title>89号电梯 · 分支故事</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="pages.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <div id="screen">
+      <img id="page" src="pages/01.webp" width="1280" height="720" alt="89号电梯" draggable="false">
+      <div id="choices"></div>
+    </div>
+  </main>
+  <div id="caption" aria-live="polite" aria-atomic="true">89号电梯</div>
+  <footer aria-label="放映控制">
+    <a href="./89号电梯.pptx" download title="下载原版 PowerPoint，在桌面版中观看完整动画" aria-label="下载原版 PowerPoint">
+      <svg><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>原版 PPTX</span>
+    </a>
+    <nav aria-label="分支故事">
+      <button id="restart" aria-label="从头开始" title="从头开始" disabled><svg><path d="M4 5v6h6M4 11a8 8 0 1 1 1.8 6.3"/></svg></button>
+      <button id="go" class="primary"><svg class="play"><path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/></svg><svg class="pause" hidden><path d="M8 5v14M16 5v14" stroke-width="4"/></svg><span>开始乘梯</span></button>
+      <button id="skip" aria-label="下一幕" title="下一幕（→）" disabled><svg><path d="m8 5 7 7-7 7"/></svg></button>
+    </nav>
+    <div class="view">
+      <button id="sound" aria-label="静音" title="静音（M）">
+        <svg><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="m16 9 5 6m0-6-5 6"/></svg>
+      </button>
+      <button id="full" aria-label="全屏" title="全屏（F）"><svg><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+    </div>
+  </footer>
+  <script>
+    for (const svg of document.querySelectorAll('svg')) {
+      svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('aria-hidden','true');
+    }
+    const audio = new Audio();
+    const get = id => document.getElementById(id);
+    const page = get('page'), go = get('go'), choices = get('choices');
+    const sound = get('sound'), full = get('full');
+    function cue(number) {
+      audio.src = 'sounds/' + number + '.mp3';
+      audio.play().catch(() => {});
+    }
+    sound.onclick = () => {
+      audio.muted = !audio.muted;
+      sound.classList.toggle('quiet', audio.muted);
+      sound.ariaLabel = audio.muted ? '开启声音' : '静音';
+      sound.title = sound.ariaLabel + '（M）';
+      if (!audio.muted && !audio.src) cue(1);
+    };
+    if (!document.fullscreenEnabled) full.hidden = true;
+    full.onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(() => {});
+    };
+    document.addEventListener('fullscreenchange', () => {
+      full.ariaLabel = document.fullscreenElement ? '退出全屏' : '全屏';
+      full.title = full.ariaLabel + '（F）';
+    });
+    document.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      if (event.key.toLowerCase() === 'm') sound.click();
+      if (event.key.toLowerCase() === 'f' && !full.hidden) full.click();
+    });
+  </script>
+</body>
+</html>

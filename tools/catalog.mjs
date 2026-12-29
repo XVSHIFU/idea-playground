@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 // Same allowlist for Pages and the local server. The HTML is built separately.
-export const HUB_ASSETS = ['style.css', 'entrances.css', 'worlds.css', 'app.js', 'worlds.js', 'park.js', 'viewing.js', 'favicon.svg'];
+export const HUB_ASSETS = ['style.css', 'entrances.css', 'worlds.css', 'dreams.css', 'app.js', 'worlds.js', 'dreams.js', 'park.js', 'viewing.js', 'favicon.svg', 'cinema.jpg'];
 export const PUBLIC_MIME_TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -14,6 +14,8 @@ export const PUBLIC_MIME_TYPES = {
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.flac': 'audio/flac',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.glb': 'model/gltf-binary',
   '.exr': 'image/x-exr', '.gz': 'application/gzip',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.ply': 'application/octet-stream',
   '.pdf': 'application/pdf', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8'
 };
 export const PUBLIC_EXTENSIONS = new Set(Object.keys(PUBLIC_MIME_TYPES));
@@ -108,13 +110,19 @@ export async function albumMetadata(project, entry) {
   return { volumes: chapters };
 }
 
+// Only files explicitly listed under extras/ get download links on the card.
+export function cardAttachments(project) {
+  const attachments = project.files.filter(file => file.startsWith('extras/'));
+  return attachments.length ? { attachments } : {};
+}
+
 export async function publicProject(project, root = ROOT, mode = 'static') {
   const ready = (await Promise.all(project.required.map(file => exists(path.join(root, project.id, file))))).every(Boolean);
   const entry = ready ? project.entry : project.fallback;
   const image = `previews/${project.id}.png`;
   return {
     id: project.id, ...(project.annex ? { annex: true } : {}), name: project.name, category: project.category, description: project.description,
-    ...await albumMetadata(project, entry),
+    ...await albumMetadata(project, entry), ...cardAttachments(project),
     hint: project.hint, label: project.label, color: project.color, available: !!entry,
     action: entry === project.fallback ? project.fallbackLabel || '打开试玩材料' : '进入体验',
     url: mode === 'static' ? `./projects/${project.id}/${entry}` : `./open/${project.id}`,

@@ -1,6 +1,7 @@
 import { greetCat, setupPark } from './park.js';
 import { createViewer } from './viewing.js';
 import { volumeCards, setupVolumes } from './worlds.js';
+import { dreamCollection, setupDreams } from './dreams.js';
 
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
@@ -9,14 +10,14 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
 
 const featured = [
-  'living-worlds-island', 'living-worlds', 'songjian-tinglan', 'one-more-fish', 'cloudline', 'nightwatch',
+  'cinema', 'living-worlds', 'six-dreams', 'songjian-tinglan', 'one-more-fish', 'cloudline', 'nightwatch',
   'roundland', 'aphelion', 'pelican-bicycle', 'windflower-meadow',
   'paws-pigment', 'swordlife', 'desert-oasis', 'shiokaze-line',
   'mini-world', 'particle-sea', 'yunagi-coast', 'link-creatures'
 ];
 // Center the scene, keeping the original project screenshots intact.
 const framing = {
-  'living-worlds': [1.13, 30, 22],
+  'lift-89': [1, 24, 50], 'borrowed-moon': [1, 26, 50],
   'songjian-tinglan': [1.29, 50, 43], 'one-more-fish': [1.6, 100, 56],
   cloudline: [1.59, 100, 53], nightwatch: [1.61, 98, 48],
   roundland: [1.59, 76, 39], aphelion: [2.2, 56, 46],
@@ -35,7 +36,7 @@ const categoryBreaks = [1100, 960, 814, 488].map(width =>
   matchMedia(`(min-width: ${width}px)`));
 
 const requested = new URLSearchParams(location.search).get('room');
-const room = ['annex', 'cinema', 'worlds'].includes(requested) ? requested : 'main';
+const room = ['annex', 'cinema', 'worlds', 'dreams'].includes(requested) ? requested : 'main';
 const roomLink = document.querySelector('[data-room="' + room + '"]');
 roomLink.setAttribute('aria-current', 'page');
 if (room !== 'main') document.title = roomLink.textContent + ' · 小创意游乐场';
@@ -43,7 +44,8 @@ let projects = [];
 let category = '全部';
 let view = 'discover';
 let loaded = false;
-let randomProject, showcase, album;
+let randomProject, showcase;
+const savedItems = new Map();
 let visibleProjects = [];
 const search = $('#search');
 const sort = $('#sort');
@@ -67,7 +69,7 @@ let favorites = readList('favorites');
 
 function inView() {
   if (view === 'discover') {
-    if (room === 'worlds' || (category === '万物生长' && sort.value === 'curated')) return projects;
+    if (room === 'worlds' || room === 'dreams') return projects;
     if (sort.value === 'oldest' || (room === 'cinema' && category === '微光三部曲' && sort.value === 'curated')) return projects;
     const latest = projects.slice().reverse();
     if (sort.value === 'latest') return latest;
@@ -75,9 +77,7 @@ function inView() {
     return picks.concat(latest.filter(p => !featured.includes(p.id)));
   }
   const ids = view === 'recent' ? visited : favorites;
-  // Keep album bookmarks made before the volumes had individual cards.
-  return ids.slice().reverse().map(id => id === 'living-worlds' && room === 'main' && album
-    ? album : projects.find(p => p.id === id)).filter(Boolean);
+  return ids.slice().reverse().map(id => savedItems.get(id)).filter(Boolean);
 }
 
 // The theater is already a category, so use the series marked on its cards.
@@ -99,7 +99,7 @@ function groupFor(p) {
 }
 
 function buildFilters() {
-  const names = [...new Set(projects.map(groupFor))];
+  const names = room === 'dreams' ? [] : [...new Set(projects.map(groupFor))];
   const icons = room === 'worlds' ? volumeIcons : room === 'cinema' ? cinemaIcons : categoryIcons;
   const primary = [...icons.keys()].filter(c => c === '全部' || names.includes(c));
   const limit = room === 'worlds' ? primary.length : 2 + categoryBreaks.filter(query => query.matches).length;
@@ -139,7 +139,9 @@ function chooseRandom() {
   const single = pool.length === 1;
   link.querySelector('.icon').toggleAttribute('hidden', single);
   link.querySelector('span').textContent = room === 'annex' ? (single ? '查看相片' : '抽张相片') :
-    room === 'cinema' ? (single ? '查看电影票' : '随机看一部') : single ? '打开作品' : '随机玩一个';
+    room === 'cinema' ? (single ? '查看电影票' : '随机看一部') :
+    room === 'dreams' ? (single ? '打开作品' : '随机做个梦') :
+    single ? (pool[0].topic ? '进入专题' : '打开作品') : '随机玩一个';
   const choices = pool.length > 1 ? pool.filter(p => p !== randomProject) : pool;
   randomProject = choices[Math.floor(Math.random() * choices.length)];
   link.href = randomProject.url;
@@ -149,16 +151,29 @@ function chooseRandom() {
   link.removeAttribute('aria-disabled');
 }
 
+function downloadLinks(p) {
+  if (!p.attachments?.length) return '';
+  const files = p.attachments.map(path => {
+    const name = path.split('/').pop();
+    const url = './projects/' + p.id + '/' + path.split('/').map(encodeURIComponent).join('/');
+    const ext = name.lastIndexOf('.');
+    return `<a href="${escape(url)}" download="${escape(name)}"><span>${escape(name.slice(0, ext))}</span>
+      <small>${escape(name.slice(ext + 1).toUpperCase())}</small></a>`;
+  });
+  return `<details class="downloads"><summary>${icon('chevron')}随附文件（${files.length}）</summary>${files.join('')}</details>`;
+}
+
 function projectCard(p) {
   const id = escape(p.id);
   const name = escape(p.name);
   const crop = framing[p.id];
   const imageStyle = crop ? `style="--zoom:${crop[0]};--x:${crop[1]}%;--y:${crop[2]}%"` : '';
-  const link = p.available ? `href="${escape(p.url)}" target="_blank" rel="noopener" title="${escape(p.hint)}"` : 'aria-disabled="true"';
-  const label = p.volume ? 'growth' : categoryIcons.get(p.category) || 'other';
+  const target = p.topic ? '' : 'target="_blank" rel="noopener"';
+  const link = p.available ? `href="${escape(p.url)}" ${target} title="${escape(p.hint)}"` : 'aria-disabled="true"';
+  const label = p.category === '万物生长' ? 'growth' : categoryIcons.get(p.category) || 'other';
   const volume = room === 'worlds';
   const detail = volume ? `<span class="volume-details"><b>${escape(p.chapter)}</b><span>${icon('play')}${escape(p.duration)}</span></span>` : '';
-  const meta = volume ? '' : `<div class="meta"><span class="tag ${label}">${escape(p.category)}</span><span>${p.available ? escape(p.label) : '作品暂不可用'}</span></div>`;
+  const meta = volume || room === 'dreams' ? '' : `<div class="meta"><span class="tag ${label}">${escape(p.tag || p.category)}</span><span>${p.available ? escape(p.label) : '作品暂不可用'}</span></div>`;
   const actions = volume ? `<div class="chapter-actions">
     <a data-id="${id}" href="${escape(p.url)}" target="_blank" rel="noopener" aria-label="${escape(p.action)} · ${name}">${icon('play')}${escape(p.action)}</a>
     ${p.special ? '' : `<a data-id="${id}" href="${escape(p.explore)}" target="_blank" rel="noopener" aria-label="自由探索 · ${name}">${icon('explore')}自由探索</a>`}
@@ -172,12 +187,13 @@ function projectCard(p) {
         ${detail}
       </div>
       <div class="info">
-        <h3>${name}</h3>
+        <h3>${name}${p.topic ? '<span class="topic-tag">专题' + icon('up') + '</span>' : ''}</h3>
         ${meta}
         <p>${escape(p.description)}</p>
       </div>
     </a>
     ${actions}
+    ${downloadLinks(p)}
     <button class="favorite" aria-pressed="${favorites.includes(p.id)}" aria-label="收藏${name}">${icon('heart')}</button>
   </article>`;
 }
@@ -197,7 +213,7 @@ function render() {
   showcase?.sync(visibleProjects, compact);
   summary.hidden = !compact;
   summary.textContent = view === 'discover' ? '搜索结果' : view === 'recent' ? '最近玩过' : '我的收藏';
-  $('.sort').hidden = room === 'worlds' || view !== 'discover';
+  $('.sort').hidden = room === 'worlds' || room === 'dreams' || view !== 'discover';
   updateFilters(matches.length);
   $('#result-count').textContent = `${category}，${visibleProjects.length} 个小创意`;
   $('#empty').hidden = visibleProjects.length > 0;
@@ -218,6 +234,36 @@ function render() {
   chooseRandom();
 }
 
+// Keep each collection searchable by its individual titles, captions and aliases.
+function topicCard(destination, card, members) {
+  return {
+    ...card, topic: true, url: '?room=' + destination, action: '进入专题',
+    keywords: ['专题', card.keywords, ...members.flatMap(p =>
+      [p.name, p.description, p.label, p.category, p.keywords])].join(' ')
+  };
+}
+
+function mainCards(main, films, album, volumes, dreams) {
+  return main.flatMap(p => {
+    if (p === films[0]) return [topicCard('cinema', {
+      id: 'cinema', name: '科幻放映厅', category: '科幻放映厅', tag: '互动电影',
+      available: films.some(film => film.available), color: '#191d48', preview: './cinema.jpg',
+      label: films.length + ' 部作品', hint: '拖动胶片，选一部作品',
+      description: '拖动胶片，从《窗外》飞向银河，或在《梦之海》听大海升空。'
+    }, films)];
+    if (p === album) return [topicCard('worlds', {
+      ...p, name: '万物生长', category: '万物生长', tag: '微缩世界',
+      preview: volumes.find(v => v.slug === 'island')?.preview || p.preview,
+      hint: '翻看十卷微缩世界与圣诞特别篇', label: '十卷与特别篇'
+    }, volumes)];
+    if (p === dreams?.album) return [topicCard('dreams', {
+      ...p, hint: '打开六扇窗，选一篇故事', label: '六篇互动故事'
+    }, dreams.stories)];
+    if (films.includes(p) || dreams?.stories.includes(p)) return [];
+    return [p];
+  });
+}
+
 async function load() {
   $('#status').textContent = '正在打开作品目录…';
   $('#retry').hidden = true;
@@ -225,17 +271,31 @@ async function load() {
     const response = await fetch('./catalog.json');
     if (!response.ok) throw new Error('Catalog unavailable');
     const catalog = await response.json();
-    album = catalog.find(p => p.id === 'living-worlds' && !p.annex && p.available && p.volumes?.length);
+    const main = catalog.filter(p => !p.annex);
+    const films = main.filter(p => p.category === '科幻放映厅');
+    const dreams = dreamCollection(catalog);
+    const album = main.find(p => p.id === 'living-worlds' && p.available && p.volumes?.length);
     const volumes = album ? volumeCards(album) : [];
-    if (room === 'worlds') {
+    if (room === 'dreams') {
+      if (!dreams) throw new Error('Dream collection unavailable');
+      projects = dreams.stories;
+      showcase = setupDreams(hero, dreams);
+    } else if (room === 'worlds') {
       if (!album) throw new Error('Album unavailable');
       projects = volumes;
       showcase = setupVolumes(hero, album, volumes, reduced);
+    } else if (room === 'annex') {
+      projects = catalog.filter(p => p.annex);
+    } else if (room === 'cinema') {
+      projects = films;
     } else {
-      const list = catalog.filter(p => room === 'annex' ? p.annex :
-        !p.annex && (room === 'main' || p.category === '科幻放映厅'));
-      projects = list.flatMap(p => p === album ? volumes : [p]);
+      // Only discovery is grouped. Keep the original IDs for favorites and history.
+      projects = mainCards(main, films, album, volumes, dreams);
+      for (const p of [...films, ...volumes, ...(dreams?.stories || [])]) savedItems.set(p.id, p);
     }
+    for (const p of projects) savedItems.set(p.id, p);
+    if (room === 'dreams') savedItems.set(dreams.album.id, dreams.album);
+    $('.rooms [data-room="dreams"]').hidden = !dreams;
     $('.rooms [data-room="worlds"]').hidden = !album;
     $('#worlds-link').hidden = room !== 'main' || !album;
   } catch {
@@ -318,6 +378,10 @@ document.addEventListener('click', event => {
   if (menu && !menu.contains(event.target)) menu.open = false;
   const link = event.target.closest('a[data-id][href]');
   if (!link) return;
+  if (link.getAttribute('href').startsWith('?room=')) {
+    if (link.id === 'random') setTimeout(chooseRandom, 0);
+    return;
+  }
   const id = link.dataset.id;
   // Keep alternate clicks and the links in the viewer as ordinary new-tab links.
   const peek = !event.defaultPrevented && !event.button && !event.ctrlKey && !event.metaKey &&
@@ -374,7 +438,7 @@ if (room === 'main') {
 } else {
   $('#intro-title').textContent = roomLink.textContent;
   $('.intro-copy').hidden = true;
-  if (room !== 'worlds') showcase = setupShowcase();
+  if (room === 'cinema' || room === 'annex') showcase = setupShowcase();
 }
 
 // Keep the film and prints attached to a continuous position in frame widths.

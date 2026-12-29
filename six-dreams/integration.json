@@ -1,0 +1,31 @@
+{
+  "id": "six-dreams",
+  "name": "给你六个梦",
+  "category": "互动叙事",
+  "description": "推开六扇窗，去看一只橘猫、一只绣出来的凤凰，或外婆家的夏天。",
+  "hint": "点窗户或按 1 至 6 进入，按 B 返回",
+  "label": "六篇合集 · 互动短片",
+  "color": "#e3def5",
+  "directory": "../six-dreams",
+  "port": 4405,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "OFL.txt",
+    "THREE-LICENSE.txt",
+    "art/bloom.webp",
+    "art/cat.webp",
+    "art/silk.webp",
+    "art/june.webp",
+    "art/whale.webp",
+    "art/summer.webp",
+    "art/hall-540.woff2",
+    "art/shore.jpg",
+    "art/shore-small.jpg"
+  ],
+  "identity": "给你六个梦",
+  "enabled": true
+}

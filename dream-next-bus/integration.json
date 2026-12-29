@@ -1,0 +1,22 @@
+{
+  "id": "dream-next-bus",
+  "name": "等下一班",
+  "category": "互动叙事",
+  "description": "翻开后排的两张车票，戴上耳机，拼好课桌。十七路开走后，再看一眼晚霞。",
+  "hint": "先看看黑板，再到教室后排翻车票",
+  "label": "给你六个梦 · 青春",
+  "color": "#fce4b5",
+  "directory": "../dream-next-bus",
+  "port": 4402,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "OFL.txt",
+    "THREE-LICENSE.txt"
+  ],
+  "identity": "等下一班",
+  "enabled": true
+}

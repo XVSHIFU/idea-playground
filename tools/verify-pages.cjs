@@ -28,8 +28,21 @@ const root = path.resolve(__dirname, '..');
     const catalog = await (await fetch(new URL('catalog.json', preview.url))).json();
     const main = catalog.filter(p => !p.annex);
     const album = main.find(p => p.id === 'living-worlds' && p.available);
-    const cards = main.flatMap(p => p.volumes || [p]);
-    assert.equal(await page.locator('.project').count(), cards.length);
+    const dreamIds = ['dream-bloom', 'dream-cat', 'dream-silk', 'dream-next-bus', 'dream-rooftop', 'dream-summer'];
+    const stories = dreamIds.map(id => main.find(p => p.id === id && p.available));
+    const dreams = stories.every(Boolean) && main.find(p => p.id === 'six-dreams' && p.available);
+    const films = main.filter(p => p.category === '科幻放映厅');
+    const cards = main.filter(p => !films.includes(p) && (!dreams || !stories.includes(p)));
+    const ids = cards.map(p => p.id);
+    if (films.length) ids.push('cinema');
+    const displayed = await page.locator('.project').evaluateAll(list => list.map(p => p.dataset.id));
+    assert.deepEqual(displayed.sort(), ids.sort(), 'Each topic replaces its members only in the main grid');
+    const visited = () => page.evaluate(() => localStorage.getItem('idea-hub:visited'));
+    const downloads = page.locator('.project .downloads a[download]');
+    const expected = main.flatMap(p => (p.attachments || []).map(file => './projects/' + p.id + '/' + file));
+    const links = await downloads.evaluateAll(items => items.map(a => decodeURI(a.getAttribute('href'))));
+    assert.deepEqual(links.sort(), expected.sort());
+    for (const href of links) assert.equal((await fetch(new URL(href, preview.url), { method: 'HEAD' })).status, 200, href);
     const sky = () => page.locator('.hero').getAttribute('data-sky');
     const initial = await sky();
     for (let i = 0; i < 3; i++) {
@@ -38,12 +51,35 @@ const root = path.resolve(__dirname, '..');
       assert.equal(await sky(), { day: 'dusk', dusk: 'night', night: 'day' }[before]);
     }
     assert.equal(await sky(), initial);
+    if (dreams) {
+      const topic = page.locator('.project[data-id="six-dreams"] > a');
+      for (const id of dreamIds) assert.equal(await page.locator('.project[data-id="' + id + '"]').count(), 0);
+      assert.equal(await topic.getAttribute('href'), '?room=dreams');
+      await page.getByRole('searchbox').fill(stories[1].name);
+      assert.equal(await page.locator('.project').count(), 1);
+      const before = await visited();
+      await topic.click();
+      await page.locator('.dream-window').last().waitFor();
+      assert.equal(await page.locator('.rooms [aria-current]').getAttribute('data-room'), 'dreams');
+      assert.deepEqual(await page.locator('.project h3').allTextContents(), stories.map(p => p.name));
+      assert.equal(await page.locator('.dream-album').getAttribute('href'), dreams.url);
+      const windows = await page.locator('.dream-window').evaluateAll(all => all.map(a => [a.dataset.id, a.getAttribute('href')]));
+      assert.deepEqual(windows, stories.map(p => [p.id, p.url]));
+      await page.locator('.dream-frame img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+      assert.equal(await visited(), before, 'Entering the topic must not count as playing a story');
+      await page.locator('.rooms [data-room="main"]').click();
+      await page.locator('.project').first().waitFor();
+    }
     if (album) {
       const { volumes } = album;
       assert.equal(volumes.filter(v => !v.special).length, 10);
-      assert.equal(await page.locator('.project[data-id="living-worlds"]').count(), 0);
-      assert.equal(await page.locator('.project[data-id^="living-worlds-"]').count(), volumes.length);
-      await page.locator('#worlds-link').click();
+      const topic = page.locator('.project[data-id="living-worlds"] > a');
+      assert.equal(await page.locator('#worlds-link').getAttribute('href'), '?room=worlds');
+      assert.equal(await topic.getAttribute('href'), '?room=worlds');
+      await page.getByRole('searchbox').fill(volumes[0].name);
+      assert.equal(await page.locator('.project').count(), 1);
+      const before = await visited();
+      await topic.click();
       const stage = page.locator('.volume');
       const scene = v => stage.locator(`.volume-art[data-id="living-worlds-${v.slug}"] img`).waitFor();
       const url = v => './projects/living-worlds/worlds/' + v.file;
@@ -52,8 +88,6 @@ const root = path.resolve(__dirname, '..');
       assert.deepEqual(await page.locator('.project h3').allTextContents(), volumes.map(v => v.name));
       assert.equal(await page.locator('.album-link').getAttribute('href'), album.url);
       assert.equal(await page.locator('.tour').getAttribute('href'), url(volumes[0]) + '?play=1&tour=1');
-      const visited = () => page.evaluate(() => localStorage.getItem('idea-hub:visited'));
-      const before = await visited();
       await stage.locator('[data-step="1"]').click();
       await scene(volumes[1]);
       assert.equal(await stage.locator('.watch').getAttribute('href'), url(volumes[1]) + '?play=1');
@@ -68,16 +102,24 @@ const root = path.resolve(__dirname, '..');
       assert.equal(await visited(), before, 'Browsing volumes must not mark a scene as played');
     }
     for (const room of ['annex', 'cinema']) {
-      await page.locator('.rooms [data-room="' + room + '"]').click();
-      const expected = room === 'annex' ? catalog.filter(p => p.annex) : main.filter(p => p.category === '科幻放映厅');
+      const before = await visited();
+      if (room === 'cinema' && films.length) {
+        await page.locator('.rooms [data-room="main"]').click();
+        const topic = page.locator('.project[data-id="cinema"] > a');
+        assert.equal(await topic.getAttribute('href'), '?room=cinema');
+        await page.getByRole('searchbox').fill(films[0].name);
+        assert.equal(await page.locator('.project').count(), 1);
+        await topic.click();
+      } else {
+        await page.locator('.rooms [data-room="' + room + '"]').click();
+      }
+      const expected = room === 'annex' ? catalog.filter(p => p.annex) : films;
       await page.locator(expected.length ? '.project' : '#empty').first().waitFor();
       assert.equal(await page.locator('.project').count(), expected.length);
       if (!expected.some(p => p.available && p.preview)) continue;
       const shot = page.locator('.shot.current');
       const viewer = page.locator('#viewer');
       const href = await shot.getAttribute('href');
-      const visited = () => page.evaluate(() => localStorage.getItem('idea-hub:visited'));
-      const before = await visited();
       await shot.click();
       await viewer.waitFor();
       const launch = viewer.locator(room === 'annex' ? '.open-print' : '.admit');
@@ -103,7 +145,7 @@ const root = path.resolve(__dirname, '..');
     await page.getByRole('searchbox').fill('not-a-project'); assert.equal(await page.locator('#empty').isVisible(), true);
     await page.locator('#clear').click();
     const popupPromise = page.waitForEvent('popup'); await page.locator('#random').click();
-    const popup = await popupPromise; await popup.waitForLoadState(); assert.ok(popup.url().includes('/idea-playground/projects/')); await popup.close();
+    const popup = await popupPromise; await popup.waitForLoadState(); assert.ok(popup.url().includes('/idea-playground/projects/') || ['dreams', 'worlds', 'cinema'].some(room => popup.url() === preview.url + '?room=' + room)); await popup.close();
     const queue = catalog.map(project => new URL(project.url, preview.url).href);
     while (queue.length) {
       const url = queue.shift().split('#')[0]; if (checked.has(url)) continue; checked.add(url);
@@ -113,7 +155,7 @@ const root = path.resolve(__dirname, '..');
         const parsed = new URL(link); const clean = parsed.origin + parsed.pathname;
         if (parsed.origin !== new URL(preview.url).origin || !parsed.pathname.startsWith('/idea-playground/')) continue;
         if (parsed.pathname.endsWith('.html') && !checked.has(clean)) queue.push(clean);
-        if (/\.(pdf|md|txt)$/.test(parsed.pathname)) assert.equal((await fetch(clean)).status, 200, clean);
+        if (/\.(pdf|md|txt|pptx)$/i.test(parsed.pathname)) assert.equal((await fetch(clean, { method: 'HEAD' })).status, 200, clean);
       }
       await trial.close();
     }

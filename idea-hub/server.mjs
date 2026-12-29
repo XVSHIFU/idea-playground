@@ -2,7 +2,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { albumMetadata, HUB_ASSETS, PUBLIC_MIME_TYPES as mime } from '../tools/catalog.mjs';
+import { albumMetadata, cardAttachments, HUB_ASSETS, PUBLIC_MIME_TYPES as mime } from '../tools/catalog.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const exists = async file => { try { return (await stat(file)).isFile(); } catch { return false; } };
@@ -73,10 +73,27 @@ export async function createHub({ port = Number(process.env.PORT || 4200), catal
         const publicProjects = await Promise.all(projects.map(async p => {
           const entry = await entryFor(p);
           return { id: p.id, ...(p.annex ? { annex: true } : {}), name: p.name, category: p.category, description: p.description, hint: p.hint, label: p.label, color: p.color,
-            ...await albumMetadata(p, entry),
+            ...await albumMetadata(p, entry), ...cardAttachments(p),
             available: !!entry, action: entry === p.fallback ? p.fallbackLabel : '进入体验', url: `./open/${p.id}`, preview: await exists(path.join(root, 'public/previews', `${p.id}.png`)) ? `./previews/${p.id}.png` : null };
         }));
         return send(res, 200, JSON.stringify(publicProjects), mime['.json']);
+      }
+      // Keep downloads same-origin, including PNGs that contain replay data.
+      const attachment = route.match(/^\/projects\/([a-z0-9-]+)\/(extras\/.+)$/);
+      if (attachment) {
+        const project = projects.find(p => p.id === attachment[1]);
+        if (!project) return send(res, 404, 'Not found');
+        const { attachments = [] } = cardAttachments(project);
+        return serveFile({ method: req.method, url: '/' + attachment[2] }, res,
+          path.resolve(baseDirectory, project.directory), attachments);
+      }
+      // The room uses only the album artwork. Leave the stories on their own origins.
+      const dreamArt = '/projects/six-dreams/art/';
+      if (route.startsWith(dreamArt)) {
+        const project = projects.find(p => p.id === 'six-dreams');
+        if (!project) return send(res, 404, 'Not found');
+        return serveFile({ method: req.method, url: '/art/' + route.slice(dreamArt.length) }, res,
+          path.resolve(baseDirectory, project.directory), project.files);
       }
       // Match Pages URLs for volume artwork. Open the actual scenes on their
       // own local server so storage and navigation keep the original origin.

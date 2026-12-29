@@ -1,0 +1,21 @@
+{
+  "id": "coastline95",
+  "name": "一笔飞驰",
+  "category": "游戏与模拟",
+  "description": "画出一条赛道，开着 95 号赛车去试跑。也能沿风蚀湾看一部 95 秒的公路片。",
+  "hint": "按 D 画路，按空格看风蚀湾，回车接管方向盘",
+  "label": "手绘 · 赛车",
+  "color": "#c1dded",
+  "directory": "../coastline95",
+  "port": 4413,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "extras/发车.webp"
+  ],
+  "identity": "一笔飞驰 · COASTLINE 95",
+  "enabled": true
+}

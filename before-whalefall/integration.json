@@ -1,0 +1,21 @@
+{
+  "id": "before-whalefall",
+  "name": "鲸落之前",
+  "category": "互动叙事",
+  "description": "小镇搬空的那天，人们把三种声音留在了鲸背上。提起灯，走访电车、钟表铺和风铃巷。",
+  "hint": "亲自掌灯或自动放映，在灯塔前选一条航路",
+  "label": "声音 · 双航路",
+  "color": "#c4e1e7",
+  "directory": "../before-whalefall",
+  "port": 4409,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "extras/鲸落之前·海报.jpg"
+  ],
+  "identity": "鲸落之前 · Before Whalefall",
+  "enabled": true
+}

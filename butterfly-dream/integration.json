@@ -1,0 +1,23 @@
+{
+  "id": "butterfly-dream",
+  "name": "梦蝶",
+  "category": "视觉与交互",
+  "description": "转动九万二千颗珠子组成的光影雕塑，追踪一颗珠子，或者刻下自己的图案。",
+  "hint": "按空格放映，拖动切换角度",
+  "label": "光影 · 点云",
+  "color": "#dcd6ef",
+  "directory": "../butterfly-dream",
+  "port": 4411,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "extras/入梦.webp",
+    "extras/梦蝶.ply",
+    "extras/第49043颗.png"
+  ],
+  "identity": "梦蝶 · 九万二千粒",
+  "enabled": true
+}

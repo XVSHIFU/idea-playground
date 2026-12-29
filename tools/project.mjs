@@ -28,8 +28,8 @@ export async function createProject(id, { root = ROOT, name = id } = {}) {
   const catalog = await readJson(path.join(root, 'idea-hub/projects.json'));
   if (catalog.some(project => project.id === id)) throw new Error(`Project already registered: ${id}`);
   const used = new Set(catalog.map(project => project.port));
-  let port = 4300; while (used.has(port) && port < 4400) port++;
-  if (port === 4400) throw new Error('No unused template port left; assign a port manually');
+  let port = 4300; while (used.has(port)) port++;
+  if (port > 65535) throw new Error('No unused template port left; assign a port manually');
   const entry = { id, name, category: '互动实验', description: '待填写：用一句话介绍这个创意。', hint: '待填写：第一次可以做什么。', label: '互动实验', color: '#e5eaf5', directory: `../${id}`, port, entry: 'index.html', required: ['index.html', 'style.css', 'app.js'], files: ['index.html', 'style.css', 'app.js'], identity: name, enabled: false };
   await mkdir(directory);
   for (const filename of ['index.html', 'style.css', 'app.js']) {

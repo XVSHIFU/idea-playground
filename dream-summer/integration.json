@@ -1,0 +1,22 @@
+{
+  "id": "dream-summer",
+  "name": "外婆家的夏天",
+  "category": "互动叙事",
+  "description": "挖一勺西瓜，躺上竹床拨动风铃。到了夜里，用指尖划过河面。",
+  "hint": "点一下西瓜，或按空格",
+  "label": "给你六个梦 · 夏夜",
+  "color": "#e2ecca",
+  "directory": "../dream-summer",
+  "port": 4404,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "OFL.txt",
+    "THREE-LICENSE.txt"
+  ],
+  "identity": "外婆家的夏天",
+  "enabled": true
+}

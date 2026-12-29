@@ -7,6 +7,7 @@ import { createProject, registerProject } from '../project.mjs';
 import { HUB_ASSETS, loadProjects, readJson, validateProjects, exists } from '../catalog.mjs';
 import { buildSite } from '../build.mjs';
 import { createPreview } from '../preview.mjs';
+import { createHub } from '../../idea-hub/server.mjs';
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(os.tmpdir(), 'idea-playground-test-'));
@@ -39,6 +40,19 @@ test('initializer creates isolated hidden draft; enabling validates and updates 
   catalog = await loadProjects(root); assert.equal(catalog.length, 1); assert.equal(catalog[0].enabled, true);
   await createProject('next-project', { root });
   catalog = await loadProjects(root); assert.notEqual(catalog[0].port, catalog[1].port);
+});
+
+test('new projects keep a unique port when the original 100 ports are full', async t => {
+  const root = await fixture(t);
+  await createProject('test-project', { root });
+  const [sample] = await loadProjects(root);
+  const catalog = Array.from({ length: 100 }, (_, i) => ({
+    ...sample, id: 'item-' + i, directory: '../item-' + i, port: 4300 + i
+  }));
+  await Promise.all(catalog.map(p => mkdir(path.join(root, p.id))));
+  await writeFile(path.join(root, 'idea-hub/projects.json'), JSON.stringify(catalog));
+  await createProject('next-project', { root });
+  assert.equal((await loadProjects(root)).at(-1).port, 4400);
 });
 
 test('build exports only declared assets, rewrites entry, and serves under repository subpath', async t => {
@@ -95,6 +109,41 @@ test('serves declared GLB, compressed GLB, EXR and FLAC assets at the project su
     assert.equal(response.headers.get('content-type'), type);
     assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [0, 128, 255]);
   }
+});
+
+test('card downloads expose only listed extras, with matching paths on both servers', async t => {
+  const root = await fixture(t);
+  await createProject('test-project', { root });
+  const directory = path.join(root, 'test-project');
+  const manifest = await readJson(path.join(directory, 'integration.json'));
+  const extras = ['extras/挑战 1.png', 'extras/模型.ply'];
+  const bytes = Buffer.from([0, 128, 255]);
+  await mkdir(path.join(directory, 'extras'));
+  for (const name of [...extras, 'extras/private.png', '原件.pptx']) {
+    await writeFile(path.join(directory, name), bytes);
+  }
+  manifest.files.push(...extras, '原件.pptx');
+  await writeFile(path.join(directory, 'integration.json'), JSON.stringify(manifest));
+  const project = await registerProject('test-project', { root, enable: true });
+  const hub = await createHub({ port: 0, catalog: [project], baseDirectory: path.join(root, 'idea-hub') });
+  t.after(hub.close);
+  const preview = await createPreview({ root: await buildSite(root), port: 0 });
+  t.after(preview.close);
+  for (const base of [hub.url, preview.url]) {
+    const [card] = await (await fetch(new URL('catalog.json', base))).json();
+    assert.deepEqual(card.attachments, extras);
+    const file = name => fetch(new URL('projects/test-project/' + name, base));
+    for (const [i, name] of extras.entries()) {
+      const response = await file(name);
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-type'), ['image/png', 'application/octet-stream'][i]);
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes);
+    }
+    assert.equal((await file('extras/private.png')).status, 404);
+  }
+  const slides = await fetch(new URL('projects/test-project/原件.pptx', preview.url));
+  assert.equal(slides.headers.get('content-type'), 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+  assert.deepEqual(Buffer.from(await slides.arrayBuffer()), bytes);
 });
 
 test('incomplete primary app can publish explicitly declared usable fallback', async t => {
