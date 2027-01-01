@@ -1,0 +1,21 @@
+{
+  "id": "borrowed-sun",
+  "name": "借日",
+  "category": "互动叙事",
+  "description": "从「旧」里取出「日」，借给青、月、生。放飞纸鸢，点亮河灯，画出自己的星座。",
+  "hint": "先把「日」借给「月」，在桥下放一盏河灯",
+  "label": "活字 · 三维交互",
+  "color": "#c9e3e4",
+  "directory": "../borrowed-sun",
+  "port": 4414,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "extras/借日·试印（含结尾）.png"
+  ],
+  "identity": "借日",
+  "enabled": true
+}

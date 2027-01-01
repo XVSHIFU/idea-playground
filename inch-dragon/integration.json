@@ -1,0 +1,21 @@
+{
+  "id": "inch-dragon",
+  "name": "一寸龙",
+  "category": "互动叙事",
+  "description": "除夕夜，阿梨想给江对岸的外婆舞龙，手中的龙却只有一寸长。看完八折戏，接过戏杆亲自舞龙。",
+  "hint": "点「看戏」欣赏全剧，或选「操影」牵引龙珠",
+  "label": "皮影 · 互动戏台",
+  "color": "#f5d7aa",
+  "directory": "../inch-dragon",
+  "port": 4415,
+  "entry": "index.html",
+  "required": [
+    "index.html"
+  ],
+  "files": [
+    "index.html",
+    "extras/一寸龙·纸影小戏台.pdf"
+  ],
+  "identity": "一寸龙",
+  "enabled": true
+}

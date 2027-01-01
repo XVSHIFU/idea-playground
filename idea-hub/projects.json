@@ -3392,5 +3392,47 @@
     ],
     "identity": "一笔飞驰 · COASTLINE 95",
     "enabled": true
+  },
+  {
+    "id": "borrowed-sun",
+    "name": "借日",
+    "category": "互动叙事",
+    "description": "从「旧」里取出「日」，借给青、月、生。放飞纸鸢，点亮河灯，画出自己的星座。",
+    "hint": "先把「日」借给「月」，在桥下放一盏河灯",
+    "label": "活字 · 三维交互",
+    "color": "#c9e3e4",
+    "directory": "../borrowed-sun",
+    "port": 4414,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html",
+      "extras/借日·试印（含结尾）.png"
+    ],
+    "identity": "借日",
+    "enabled": true
+  },
+  {
+    "id": "inch-dragon",
+    "name": "一寸龙",
+    "category": "互动叙事",
+    "description": "除夕夜，阿梨想给江对岸的外婆舞龙，手中的龙却只有一寸长。看完八折戏，接过戏杆亲自舞龙。",
+    "hint": "点「看戏」欣赏全剧，或选「操影」牵引龙珠",
+    "label": "皮影 · 互动戏台",
+    "color": "#f5d7aa",
+    "directory": "../inch-dragon",
+    "port": 4415,
+    "entry": "index.html",
+    "required": [
+      "index.html"
+    ],
+    "files": [
+      "index.html",
+      "extras/一寸龙·纸影小戏台.pdf"
+    ],
+    "identity": "一寸龙",
+    "enabled": true
   }
 ]
